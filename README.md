@@ -361,7 +361,7 @@ Links in the info column of the footer are set via `[[menus.footer]]`:
   weight = 20
 ```
 
-Footer columns are only rendered when they have content. One column uses a restrained, left-aligned width; two or three share the responsive grid. Long contact text wraps inside its column. The bottom credit is localized: “Nettside levert av Balevik IT”.
+Footer columns are only rendered when they have content. One column uses a restrained, left-aligned width; two or three share the responsive grid. Long contact text wraps inside its column. Contact rows include decorative 20px inline SVG icons; social links use named icon tiles with 24px icons and at least 44×44px targets. TripAdvisor remains a text tile. Social links open in a new tab with `rel="noopener"`. Tiles use `on-secondary/10`; for a configured secondary where that tint would lower text contrast below 4.5:1, they retain the secondary surface. CSS-only colour overrides require their own contrast check. The bottom credit is localized: “Nettside levert av Balevik IT”.
 
 ### Mixed columns
 

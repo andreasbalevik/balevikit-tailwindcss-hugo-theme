@@ -118,13 +118,47 @@ test('Demo uses real translated navigation, mixed footers, profiles, site-owned 
   }
 });
 
+test('Footer keeps contact text and gives social icon tiles accessible names', () => {
+  withSite(`[params]\nemail='a-very-long-email-address-for-a-mobile-footer@example.org'\nphone='+47 900 00 000'\naddress='Test address'\norgnr='123456789'\n[params.social]\nyoutube='https://example.org/youtube'\ninstagram='https://example.org/instagram'\nfacebook='https://example.org/facebook'\nlinkedin='https://example.org/linkedin'\ntwitter='https://example.org/twitter'\ntripadvisor='https://example.org/tripadvisor'`, (result, source) => {
+    assert.equal(result.status, 0, result.stderr);
+    const footer = readFileSync(join(source, 'public/index.html'), 'utf8').match(/<footer[\s\S]*?<\/footer>/)[0];
+    const contact = footer.match(/<address[\s\S]*?<\/address>/)[0];
+    assert.equal((contact.match(/<svg[^>]*aria-hidden="true"/g) || []).length, 3);
+    assert.match(contact, /<span[^>]*wrap-anywhere[^>]*>a-very-long-email-address-for-a-mobile-footer@example.org/);
+    assert.match(footer, /<p class="flex items-center gap-3">[\s\S]*?<svg[^>]*aria-hidden="true"[\s\S]*?123456789/);
+    for (const label of ['YouTube', 'Instagram', 'Facebook', 'LinkedIn', 'Twitter / X', 'TripAdvisor']) {
+      const tile = footer.match(new RegExp(`<a[^>]*aria-label="${label}"[^>]*>[\\s\\S]*?<\\/a>`))[0];
+      assert.match(tile, /min-h-11 min-w-11/);
+      assert.match(tile, /target="_blank" rel="noopener"/);
+      assert.match(tile, /focus-visible:outline-2/);
+      if (label === 'TripAdvisor') {
+        assert.match(tile, />\s*TripAdvisor\s*</);
+        assert.doesNotMatch(tile, /<svg/);
+      } else {
+        assert.match(tile, /<svg class="h-6 w-6 shrink-0"[^>]*aria-hidden="true"/);
+      }
+    }
+  });
+});
+
+test('Footer avoids a tinted tile when it would reduce configured text contrast below 4.5:1', () => {
+  withSite("[params.social]\nfacebook='https://example.org/facebook'\n[params.design]\nsecondary='#777777'", (result, source) => {
+    assert.equal(result.status, 0, result.stderr);
+    const footer = readFileSync(join(source, 'public/index.html'), 'utf8').match(/<footer[\s\S]*?<\/footer>/)[0];
+    const tile = footer.match(/<a[^>]*aria-label="Facebook"[^>]*>/)[0];
+    assert.match(tile, /bg-secondary/);
+    assert.doesNotMatch(tile, /bg-on-secondary\/10/);
+    assert.ok(contrast('#000000', '#777777') >= 4.5);
+  });
+});
+
 test('Legacy contact, social and footer menu still work without design configuration or JavaScript', () => {
   withSite(`[params]\nemail = 'long-contact@example.org'\nphone = '+47 900 00 000'\nprivacyUrl = '/privacy/'\n[params.social]\nfacebook = 'https://www.facebook.com/'\n[[menus.main]]\nname = 'Home'\npageRef = '/'\n[[menus.footer]]\nname = 'Information'\nurl = '/info/'`, (result, source) => {
     assert.equal(result.status, 0, result.stderr);
     const html = readFileSync(join(source, 'public/index.html'), 'utf8');
     assert.match(html, /mailto:long-contact@example.org/);
     assert.match(html, /href="tel:(?:\+|&#43;)4790000000"/);
-    assert.match(html, />Facebook<\/a>/);
+    assert.match(html, /aria-label="Facebook"/);
     assert.match(html, /href="\/privacy\/"/);
     assert.match(html, /href="\/info\/"/);
     assert.doesNotMatch(html, /design-nb/);
