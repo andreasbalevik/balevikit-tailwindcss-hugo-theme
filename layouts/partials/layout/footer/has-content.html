@@ -1,0 +1,16 @@
+{{ $hasContent := or .text .partial }}
+{{ if and .contact (or site.Params.email site.Params.phone site.Params.address site.Params.orgnr) }}
+  {{ $hasContent = true }}
+{{ end }}
+{{ range .links }}
+  {{ if and .label .url }}{{ $hasContent = true }}{{ end }}
+{{ end }}
+{{ if .social }}
+  {{ range slice "youtube" "instagram" "facebook" "linkedin" "twitter" "tripadvisor" }}
+    {{ if index (site.Params.social | default dict) . }}{{ $hasContent = true }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ range .hours }}
+  {{ if and .label .value }}{{ $hasContent = true }}{{ end }}
+{{ end }}
+{{ return $hasContent }}

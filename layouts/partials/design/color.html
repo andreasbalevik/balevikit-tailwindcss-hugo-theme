@@ -1,0 +1,14 @@
+{{ $hex := lower . }}
+{{ if not (findRE `^#[0-9a-f]{6}$` $hex) }}
+  {{ errorf "params.design colors must use #RRGGBB, got %q" . }}
+{{ end }}
+{{ $luminance := 0.0 }}
+{{ range $index, $weight := slice 0.2126 0.7152 0.0722 }}
+  {{ $channel := div (float (int (printf "0x%s" (substr $hex (add 1 (mul $index 2)) 2)))) 255.0 }}
+  {{ $linear := div $channel 12.92 }}
+  {{ if gt $channel 0.04045 }}{{ $linear = math.Pow (div (add $channel 0.055) 1.055) 2.4 }}{{ end }}
+  {{ $luminance = add $luminance (mul $linear $weight) }}
+{{ end }}
+{{ $white := div 1.05 (add $luminance 0.05) }}
+{{ $black := div (add $luminance 0.05) 0.05 }}
+{{ return (dict "hex" $hex "luminance" $luminance "white" $white "black" $black "foreground" (cond (ge $black $white) "#000000" "#ffffff")) }}

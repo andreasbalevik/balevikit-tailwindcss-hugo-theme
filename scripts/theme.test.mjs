@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { test } from 'node:test';
+
+const root = resolve(import.meta.dirname, '..');
+
+function withSite(config, check, customCss = '') {
+  const source = mkdtempSync(join(root, '.theme-check-'));
+
+  try {
+    mkdirSync(join(source, 'content'));
+    mkdirSync(join(source, 'assets/css'), { recursive: true });
+    mkdirSync(join(source, 'themes'));
+    symlinkSync(root, join(source, 'themes/balevikit-tailwindcss-hugo-theme'), 'dir');
+    writeFileSync(join(source, 'assets/css/custom.css'), customCss);
+    writeFileSync(join(source, 'content/_index.md'), '---\ntitle: Test site\n---\nReadable content.');
+    writeFileSync(join(source, 'hugo.toml'), `
+baseURL = 'https://example.org/'
+title = 'Test site'
+theme = 'balevikit-tailwindcss-hugo-theme'
+defaultContentLanguage = 'nb'
+[build.buildStats]
+  enable = true
+${config}
+[[module.mounts]]
+  source = 'assets'
+  target = 'assets'
+[[module.mounts]]
+  source = 'hugo_stats.json'
+  target = 'assets/notwatching/hugo_stats.json'
+  disableWatch = true
+`);
+
+    const result = spawnSync('hugo', [], { cwd: source, encoding: 'utf8' });
+    check(result, source);
+  } finally {
+    rmSync(source, { recursive: true, force: true });
+  }
+}
+
+test('Demo uses real translated navigation, mixed footers, two profiles and unchanged image/SEO output', () => {
+  execFileSync('hugo', [], { cwd: join(root, 'exampleSite'), stdio: 'pipe' });
+  const nb = readFileSync(join(root, 'exampleSite/public/index.html'), 'utf8');
+  const en = readFileSync(join(root, 'exampleSite/public/en/index.html'), 'utf8');
+  const de = readFileSync(join(root, 'exampleSite/public/de/index.html'), 'utf8');
+  const contact = readFileSync(join(root, 'exampleSite/public/kontakt/index.html'), 'utf8');
+  const header = html => html.match(/<header[\s\S]*?<\/header>/)[0];
+  const footer = html => html.match(/<footer[\s\S]*?<\/footer>/)[0];
+
+  assert.match(header(nb), /href="tel:(?:\+|&#43;)4790000000"/);
+  assert.doesNotMatch(header(en), /Send forespørsel|Ring oss/);
+  assert.match(header(de), /Anfrage senden/);
+  assert.match(header(contact), /href="\/en\/kontakt\/"/);
+  assert.match(header(contact), /href="\/kontakt\/"[^>]*aria-current="page"/);
+  assert.match(footer(nb), /<dl[\s\S]*Mandag–fredag/);
+  assert.match(footer(nb), /lokal innholdspartial/);
+  assert.match(footer(nb), /demonstrasjon-med-en-svaert-lang-epostadresse@example.org/);
+  assert.match(footer(en), /Website by Balevik IT/);
+  assert.match(footer(de), /Website von Balevik IT/);
+  assert.match(nb, /design-nb/);
+  assert.match(en, /design-en/);
+  assert.doesNotMatch(de, /design-de/);
+  assert.equal((nb.match(/<picture>/g) || []).length, 4);
+  assert.match(nb, /type="image\/webp"/);
+  assert.match(nb, /type="image\/jpeg"/);
+  assert.match(nb, /rel="canonical" href="https:\/\/example.org\/"/);
+  assert.match(nb, /hreflang="en-GB"/);
+  assert.match(nb, /application\/ld\+json/);
+  assert.doesNotMatch(nb + en + de, /ZgotmplZ/);
+
+  const cssPath = nb.match(/href="(\/css\/styles[^\"]+)"/)[1];
+  const css = readFileSync(join(root, 'exampleSite/public', cssPath), 'utf8');
+  assert.match(css, /\.min-h-11\{/);
+  assert.match(css, /\.bg-secondary\{/);
+});
+
+test('Legacy contact, social and footer menu still work without design configuration or JavaScript', () => {
+  withSite(`[params]\nemail = 'long-contact@example.org'\nphone = '+47 900 00 000'\nprivacyUrl = '/privacy/'\n[params.social]\nfacebook = 'https://www.facebook.com/'\n[[menus.main]]\nname = 'Home'\npageRef = '/'\n[[menus.footer]]\nname = 'Information'\nurl = '/info/'`, (result, source) => {
+    assert.equal(result.status, 0, result.stderr);
+    const html = readFileSync(join(source, 'public/index.html'), 'utf8');
+    assert.match(html, /mailto:long-contact@example.org/);
+    assert.match(html, /href="tel:(?:\+|&#43;)4790000000"/);
+    assert.match(html, />Facebook<\/a>/);
+    assert.match(html, /href="\/privacy\/"/);
+    assert.match(html, /href="\/info\/"/);
+    assert.doesNotMatch(html, /design-nb/);
+    assert.match(html, /<button[^>]*data-collapse-toggle[^>]*hidden/);
+    assert.match(html, /<nav id="navbar-sticky"[^>]*>/);
+    assert.doesNotMatch(html.match(/<nav id="navbar-sticky"[^>]*>/)[0], /hidden/);
+
+    const cssPath = html.match(/href="(\/css\/styles[^\"]+)"/)[1];
+    const css = readFileSync(join(source, 'public', cssPath), 'utf8');
+    assert.match(css, /\.min-h-11\{/);
+  });
+});
+
+test('Empty footer data keeps the credit without title-only or incomplete columns', () => {
+  for (const config of [
+    '[params.footer]\ncolumns = []',
+    '[[params.footer.columns]]\ntitle = "Empty contact"\ncontact = true\nsocial = true\n[[params.footer.columns]]\ntitle = "Incomplete links and hours"\nlinks = [{label = "Missing URL"}]\nhours = [{label = "Missing value"}]'
+  ]) {
+    withSite(config, (result, source) => {
+      assert.equal(result.status, 0, result.stderr);
+      const html = readFileSync(join(source, 'public/index.html'), 'utf8');
+      const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+      assert.match(footer, /Nettside levert av Balevik IT/);
+      assert.doesNotMatch(footer, /<h2|grid-cols/);
+    });
+  }
+});
+
+test('Font-only configuration preserves custom.css colours and the inherited body font', () => {
+  const customCss = '@theme { --color-primary: #7c2d12; --font-sans: Georgia, serif; }';
+
+  withSite('[params.design]\nfont_heading = "sans"', (result, source) => {
+    assert.equal(result.status, 0, result.stderr);
+    const html = readFileSync(join(source, 'public/index.html'), 'utf8');
+    const stylesPath = html.match(/href="(\/css\/styles[^\"]+)"/)[1];
+    const designPath = html.match(/href="(\/css\/design-nb[^\"]+)"/)[1];
+    const styles = readFileSync(join(source, 'public', stylesPath), 'utf8');
+    const design = readFileSync(join(source, 'public', designPath), 'utf8');
+
+    assert.match(styles, /--color-primary:#7c2d12/);
+    assert.match(styles, /--font-sans:Georgia,\s*serif/);
+    assert.match(design, /--font-heading:system-ui/);
+    assert.doesNotMatch(design, /--color-|--font-body:/);
+  }, customCss);
+});
+
+test('Mixed footer columns omit absent optional blocks without losing available contact content', () => {
+  const config = '[params]\nemail = "hello@example.org"\n[[params.footer.columns]]\ncontact = true\nsocial = true\nlinks = [{label = "Missing URL"}]\nhours = [{label = "Missing value"}]';
+
+  withSite(config, (result, source) => {
+    assert.equal(result.status, 0, result.stderr);
+    const html = readFileSync(join(source, 'public/index.html'), 'utf8');
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+    assert.match(footer, /mailto:hello@example.org/);
+    assert.doesNotMatch(footer, /<ul|<dl|Missing URL|Missing value/);
+  });
+});
+
+for (const [name, config, error] of [
+  ['Reject action URLs with unsupported schemes', '[params.header.primary]\nlabel = "Action"\nurl = "javascript:alert(1)"', /unsupported scheme/],
+  ['Reject accent colours without readable white action text', '[params.design]\naccent = "#ffffff"', /needs 4.5:1/],
+  ['Reject malformed design colours', '[params.design]\ndominant = "not a colour"', /must use #RRGGBB/],
+  ['Reject fonts without a supported stack', '[params.design]\nfont_heading = "Unavailable font"', /must be sans or serif/]
+]) {
+  test(name, () => {
+    withSite(config, result => {
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr + result.stdout, error);
+    });
+  });
+}

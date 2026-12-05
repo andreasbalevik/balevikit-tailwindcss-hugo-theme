@@ -12,76 +12,18 @@ Les også:
 
 ## Designfilosofi og prinsipper
 
-Dette er *hvorfor-et* bak reglene lenger ned. Når en konkret regel mangler, avgjør
-prinsippene her. Alt er skrevet for å gi et rolig, redaksjonelt og «gjennomført»
-inntrykk der innholdet — ikke grensesnittet — er helten.
+`DESIGN.md` er den felles visuelle retningen: rolig, tydelig, personlig og jordnær,
+med Balestrand/Balevik IT som referanse. Innholdet skal få plass, ikke konkurrere
+med grensesnittet.
 
-Inspirasjon (referanser for tone, seksjonsrytme og fargeoppdeling):
-- `https://www.havilavoyages.com/nb` — tydelige fargesoner, konsekvente eyebrow-labels,
-  mørkt statement-anker og rolig redaksjonell rytme.
-
-### 1. Enkelhet skaper følelser
-
-Utgangspunktet er å fjerne, ikke legge til. Bilder, historier og tydelige valg bærer
-opplevelsen; UI-et skal tre i bakgrunnen. Er du i tvil, forenkle. Én tydelig handling
-slår tre konkurrerende. Hvitrom er et virkemiddel, ikke tomrom.
-
-### 2. Rolig, skandinavisk uttrykk
-
-- Dempet primærfarge som gjennomgående aksent, aldri skrikende.
-- Sjenerøs luft, moderate skygger (`shadow-sm`/`shadow`), konsistente `rounded-lg`.
-- Rolige overganger (`transition-all duration-300`), aldri raske eller sprettende.
-- Farge og kontrast brukes bevisst, ikke dekorativt.
-
-### 3. Rytme gjennom fargesoner
-
-Siden skal lese som bevisste, vekslende soner — ikke en flate.
-- Alterner seksjonsbakgrunner; **to identiske bakgrunner skal aldri ligge inntil hverandre**.
-- Standardveksling er `bg-white` og en svak primærtint (`bg-primary/2-5`).
-- Bruk et sjeldent mørkt «statement»-anker (maks ett per side) som visuell pustepause.
-- Når to nære lyse toner møtes, marker grensen med en diskret hårlinje-border.
-
-### 4. Konsistens gir gjennomført inntrykk
-
-- Gjentatt eyebrow-label på hver seksjon: `text-primary`, `uppercase`, `tracking-widest`.
-- Samme heading-skala og spacing overalt; ikke la mønstre drive fra side til side.
-- Gjenbruk `components/section-heading` fremfor å hardkode overskriftsstruktur.
-
-### 5. Stabilt grensesnitt — ingen bevegelse på hover
-
-Hover og fokus gir tilbakemelding gjennom farge eller skygge, **aldri** gjennom
-`translate`, `scale` eller annen bevegelse. Grensesnittet skal ikke «hoppe» når det
-berøres. Dette er en hard regel.
-
-### 6. Innhold og tilgjengelighet først
-
-- Prose-first: løpende innhold gjennom `components/prose-content.html`.
-- Semantisk markup, synlig fokus-tilstand, kontrast på AA/AAA-nivå.
-- Dekorative ikoner er `aria-hidden`; labels er alltid synlige.
-
-### 7. Gjenbruk og komponerbarhet
-
-Små, sammensettbare partials som gjør én ting og tar data via parametere, slår
-engangskomponenter. Bygg for flere kontekster, ikke for én enkelt side.
-
-### 8. Redaksjonell tyngde: skala, kontrast, bilde, luft
-
-Uttrykket skal oppleves *tydelig og bold* — men tyngden kommer fra **skala,
-kontrast, bilder og luft**, aldri fra tung skriftvekt. (Referansen Havila setter selv
-hero-overskrifter i vekt 400; effekten ligger i størrelse og kontrast, ikke fett.)
-Fire bærebjelker:
-
-- **Skala foran vekt.** Store, luftige display-overskrifter i `font-medium`. Impact
-  skapes av størrelse og linjeføring, ikke av `font-bold`. Se display-tier i Typografi.
-- **Høy kontrast.** Nær-svart display-tekst på lys bakgrunn; `text-white` kun over
-  mørknet bilde-overlay. Unngå grå på grå i det som skal bære blikket.
-- **Kontrastrike, kant-til-kant bilder.** Full-bleed hero/anker med mørkt slør er
-  signaturen (se hero-mønster i Komponentmønstre). Bildet bærer dramaet; UI-et trer tilbake.
-- **Luft.** Få, tydelige elementer med sjenerøs spacing rundt. Tomrom er bevisst pust,
-  ikke noe som skal fylles.
-
-Dette utvider — motsier ikke — prinsipp 1–2: fortsatt rolig og dempet i farge, men
-kompromissløst tydelig i skala og kontrast.
+- Én tydelig oppgave om gangen, lesbar tekst og sjenerøs luft.
+- Gjenkjennelig header/footer, men frihet i kundens innhold og seksjoner.
+- 60–30–10 beskriver balansen mellom dominant, secondary og accent, ikke pikselkvoter.
+- Ekte, relevante bilder og moderat avrunding; unngå tunge skygger.
+- Eyebrows, kort, full-bleed hero, statement-seksjoner og vekslende bakgrunner er ikke obligatoriske.
+- Hover/fokus gir stabil tilbakemelding, aldri translate/scale eller hopp.
+- Prose-first, semantikk, lokaliserte labels, synlig fokus og målt kontrast.
+- Gjenbruk det temaet har før nye partials. Ikke redesign kunden ved en integrasjon.
 
 ---
 
@@ -139,54 +81,36 @@ layouts/
 Bruk theme som standard før du bygger lokalt rundt det.
 
 Typisk minimum:
-- `hugo.toml`
+- `hugo.toml` med theme, buildStats/cachebusters og stats/asset-mounts fra README
+- `package.json` med install i theme-mappen og Tailwind/CLI i prosjektet
 - `content/_index.md`
-- eventuelt `assets/css/custom.css` hvis primærfargen må overstyres
+- valgfrie `params.design`, header-handlinger og footer-kolonner
+- eventuelt `assets/css/custom.css` for egne tokens/fonter
 
 Ikke legg til lokale `layouts/`, egne header/footer, ekstra CSS-filer eller parallelle designsystemer uten tydelig grunn.
 
 ### Styling og farger
 
-Arkitekturprinsipp:
-
-> Endre `--color-primary`. Ingenting annet.
-
-```css
-@theme {
-  --color-primary: oklch(/* L C H */);
-}
-```
+Bruk `params.design` for enkel palett/fontkonfig og custom.css for eksisterende
+eller egne tokens. Eksplisitte config-egenskaper vinner; utelatte egenskaper arver.
+Fontvalg alene endrer ikke paletten. Se README for hele kontrakten.
 
 Regler:
-- bruk Tailwinds utility-klasser
-- ikke lag egne CSS-klasser eller `@apply`-blokker
+- bruk Tailwinds utility-klasser i templates, ikke egne CSS-klasser eller `@apply`
 - ikke legg `<style>`-tagger i templates
-- bruk `assets/css/custom.css` for delte tokens, ikke nye stilark
-- bruk arbitrære verdier som `min-h-[600px]` heller enn egne CSS-variabler
+- bruk `assets/css/custom.css` for delte tokens og eventuelle lisensierte lokale fonter
+- hold skygger/rundinger moderate og overganger stabile
+- bruk primærhandlinger sparsomt; ikke legg til fargesoner for å fylle en kvote
+- mål tekst, lenker, handlinger og fokus mot deres faktiske bakgrunn
 
-Praktiske valg:
-- alterner seksjonsbakgrunner med `bg-white` og `bg-primary/2-5`
-- bruk primærtinter for border, hover og focus
-- hold skygger moderate: `shadow-sm` eller `shadow`
-- hold rundinger moderate og konsistente: `rounded-lg`
-- hold overganger rolige: `transition-all duration-300`
-
-Unngå:
-- nesten bare hvite seksjoner
-- `bg-stone-50`, `bg-gray-50` eller `bg-gray-100` som standard seksjonsbakgrunn
-- grå knapper og grå border som hovedmønster
-- Tailwinds øvrige paletter til strukturell styling
-
-Unntak:
-- metadata kan bruke `text-gray-700`
-- statuser kan bruke `red-*` og `green-*`
-
-`text-white` skal bare brukes på garantert mørk bakgrunn. Mørke seksjoner med lyse kort må sette tekstfarge på barnekomponenter eksplisitt.
+Temaets konfigmålinger gjelder ikke automatisk CSS-overstyringer, kundekomponenter
+eller bildeoverlegg. `text-white` krever mørk nok bakgrunn. Lyse kort på mørke
+seksjoner må ha eksplisitt tekstfarge. Ikke bruk opasitet som eneste fokusmarkør.
 
 ### Typografi
 
 Standard:
-- font: Inter
+- font: system sans som standard; valgfri serif/system-stack via params.design, eller lokal font med faktisk ressurs og fallback
 - vekter: 400 for brødtekst, 500 for overskrifter, 600 for labels og knapper
 - unngå `font-bold`, `text-justify` og `text-sm` for løpende tekst
 
@@ -205,10 +129,8 @@ Heading-regler:
 - ingress under heading på seksjonsnivå: `text-lg md:text-xl`
 - kortinnhold: `text-base md:text-lg`
 
-Kontrast (jf. prinsipp 8): display- og seksjonsoverskrifter skal ha høy kontrast —
-nær-svart på lys bakgrunn, `text-white` kun over mørknet bilde-overlay. Ikke demp
-det som skal bære blikket til grått. Display-tieren beholder `font-medium`; tyngden
-kommer fra skala, ikke vekt.
+Overskrifter skal være tydelige og ha målt kontrast mot sin bakgrunn. Bruk stor
+display-tekst bare når innholdet trenger det; ikke gjør alle sider til landingssider.
 
 Ikke hopp over et Tailwind-steg mellom breakpoints. Hold lang tekst innenfor `max-w-*`.
 
@@ -232,17 +154,17 @@ Hver seksjon skal ha én jobb:
 
 Bruk hero bare når siden trenger rask orientering og tydelig retning.
 
-Full-bleed hero (signatur, jf. prinsipp 8):
+Valgfri full-bleed hero, når innholdet trenger den:
 - kant-til-kant, kontrastrikt bilde som fyller bredden
-- mørkt slør over bildet så teksten får kontrast (f.eks. et mørkt overlay på ~25–45 %)
+- tekstoverlegg krever målt kontrast mot det faktiske bildet; en fast overlay-prosent er ingen garanti
 - stor display-overskrift i `text-white`, `font-medium`, med sjenerøs luft rundt
 - få elementer: overskrift, kort ingress, maks én primærhandling
 
 ### Komponentmønstre
 
 Kort:
-- på `bg-white`, bruk kort med svak primærtint
-- på `bg-primary/2-5`, bruk hvitt kort
+- bruk bare når en tydelig gruppering hjelper leseren
+- velg en rolig flate og eksplisitt lesbar tekst; kort er ikke obligatoriske
 
 Knapper:
 - maks én primærhandling per seksjon
@@ -267,7 +189,8 @@ Bilder:
 
 ### Arbeidsflyt
 
-- Løsningen er ikke ferdig før `hugo --minify` er uten feil
+- Bygg fra prosjektroten, verifiser faktisk utility-CSS og kontroller 320px/zoom, fokus/tastatur og uten JS
+- Temarepoets demo: `npm ci`, `npm run dev`, `npm run build`, `npm test`
 - Oppdater theme-dokumentasjon når du endrer noe som hører hjemme i `balevikit-tailwindcss-hugo-theme`
 - Bygg først med eksisterende struktur; utvid deretter kun det som trengs
 

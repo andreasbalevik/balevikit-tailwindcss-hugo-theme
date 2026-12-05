@@ -1,0 +1,26 @@
+- id: menu
+  translation: "Meny"
+- id: navigation
+  translation: "Hovudmeny"
+- id: language
+  translation: "Språk"
+- id: open-menu
+  translation: "Opne hovudmeny"
+- id: close-menu
+  translation: "Lukk hovudmeny"
+- id: skip-content
+  translation: "Hopp til hovudinnhald"
+- id: rights-reserved
+  translation: "Alle rettar reserverte."
+- id: site-credit
+  translation: "Nettside levert av Balevik IT"
+- id: org-number
+  translation: "Org.nr."
+- id: followUs
+  translation: "Følg oss"
+- id: information
+  translation: "Informasjon"
+- id: privacyPolicy
+  translation: "Personvernerklæring"
+- id: scrollToTop
+  translation: "Gå til toppen"

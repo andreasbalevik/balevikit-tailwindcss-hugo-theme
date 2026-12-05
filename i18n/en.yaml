@@ -32,3 +32,15 @@
   translation: "Information"
 - id: privacyPolicy
   translation: "Privacy Policy"
+- id: close-menu
+  translation: "Close menu"
+- id: skip-content
+  translation: "Skip to main content"
+- id: rights-reserved
+  translation: "All rights reserved."
+- id: site-credit
+  translation: "Website by Balevik IT"
+- id: org-number
+  translation: "Company registration no."
+- id: demo-image
+  translation: "Image cropping demonstration"

@@ -1,0 +1,57 @@
+# Felles ramme, eget innhold
+
+Temaet gir Balevik IT-nettsidene en gjenkjennelig ramme uten å gjøre dem like. Referansen er det rolige, personlige og jordnære uttrykket i Balestrand og Balevik IT: tydelig tekst, ekte bilder og plass til innholdet. Header og footer er felles. Kundens innhold og forretningslogikk er ikke temakonfigurasjon.
+
+## Formspråk
+
+- Prioriter én tydelig oppgave om gangen. La overskrift, tekst og neste steg få luft.
+- Bruk lesbar brødtekst, rolig overskriftsskala og moderat avrunding. Unngå tunge skygger og konkurrerende dekorasjon.
+- Hold sammenlignbare kanter og avstander like. Bruk temaets container og Tailwinds eksisterende skala.
+- Bruk ekte, relevante bilder med korrekt alternativtekst. Bilder er ikke obligatoriske i hver seksjon.
+- Hover og fokus gir stabil tilbakemelding, ikke løft, skalering eller hopp. Respekter redusert bevegelse.
+- Eyebrows, kort, full-bleed hero, mørke statement-seksjoner og vekslende bakgrunner er muligheter, ikke krav.
+
+## 60–30–10 som komposisjon
+
+`params.design` har tre valgfrie farger:
+
+| Rolle | Bruk |
+| --- | --- |
+| `dominant` | Den store, rolige flaten: sidebakgrunn, header og tilhørende tekst. |
+| `secondary` | Den samlende kontrastflaten: særlig footer. |
+| `accent` | Sparsom fremheving: primærhandlinger, eksisterende primary-stiler og lesbare prose-lenker. |
+
+60–30–10 beskriver visuell balanse, ikke en pikselkvote. En tekstside og en bildeside trenger ikke samme fordeling. Ikke legg til seksjoner for å oppnå prosentene.
+
+Farger oppgis som `#RRGGBB`. Temaet beregner sRGB-kontrast, velger svart eller hvit tekst på dominant/secondary og avviser accent med mindre enn 4,5:1 mot hvit. Dette bevarer eksisterende knapper med hvit tekst. Prose-lenker får en målt lesbar farge og er alltid understreket. Fokus i header/footer bruker flatens tekstfarge uten redusert opasitet.
+
+Dette er **ikke** en automatisk kontrastgaranti for alle kundekomponenter, bildeoverlegg, hover-varianter eller CSS-overstyringer. Kontroller deres faktiske bakgrunn, tekst, lenker og fokus separat. Uendrede komponenter med egne lyse flater skal beholde eksplisitte tekstfarger, særlig ved mørk dominant.
+
+## Fontvalg med reell fallback
+
+- `sans`: operativsystemets UI-font med Segoe UI/sans-serif som fallback.
+- `serif`: Georgia med Times New Roman/serif som fallback.
+- `font_body` og `font_heading` velges uavhengig. Utelatte valg arver eksisterende fonttokens.
+- Ingen ekstern fonttjeneste eller bestemt font er obligatorisk.
+- Egen lokal font kan defineres med dokumenterte bruksrettigheter og `@font-face`/tokens i prosjektets `assets/css/custom.css`. Lever fontfilen og fallback; et fontnavn alene laster ingen ressurs.
+
+Se README for eksakte tokens og presedens. Fontvalg alene skal ikke endre nettstedets eksisterende palett.
+
+## Felles regler og kundens frihet
+
+**Temaet eier:** base-layout, header, footer-ramme, container, grunnleggende typografi, bilde- og SEO-partials. Headeren bruker Hugo-menyen, valgfrie handlinger og faktiske sideoversettelser. Den er ikke en modal og låser ikke tastaturfokus. Uten JavaScript er navigasjonen synlig.
+
+**Nettsiden eier:** tekst, bilder, menydata, kontaktdata, åpningstider, kundeseksjoner, booking og øvrig forretningslogikk. Footerens inntil tre kolonner kan blande enkle innholdstyper. En lokal partial kan fylle kolonneinnhold, men erstatter ikke footer-rammen.
+
+Ikke kopier temaets base/header/footer lokalt. En eksisterende lokal override må vurderes ved integrasjon; bare oppdatering av submodulen gjør ikke at override-filen forsvinner. Bevar kundens reelle data og arbeidsflyt.
+
+## Føringer for AI og vedlikehold
+
+1. Les behov og eksisterende innhold før en visuell endring. Ikke gjør en generell redesign ved en temaintegrasjon.
+2. Bruk konfigurasjon og eksisterende partials før ny markup. Lokale templates definerer bare `main`.
+3. Ikke krev kort, hero, eyebrows eller effekter for å fylle en side. Forenkle når flere elementer konkurrerer.
+4. Bruk Tailwind-utilities i templates og delte tokens i custom.css; ikke nye parallelle CSS-systemer.
+5. Kontroller ekte output: bygg, faktisk generert CSS, 320 px, zoom, lange tekster, tastatur, fokus, Escape, resize og uten JavaScript.
+6. Skill målt geometri/kontrast fra visuell og hjelpemiddelbasert vurdering. Ikke erklær sistnevnte kontrollert uten faktisk inspeksjon.
+
+`exampleSite/` viser den virkelige rammen med fjord- og jordprofil, ulike fonter, 0/1/2 handlinger og 1/2/3 footer-kolonner. Det er et lite arbeidsverksted, ikke et nytt komponentrammeverk.

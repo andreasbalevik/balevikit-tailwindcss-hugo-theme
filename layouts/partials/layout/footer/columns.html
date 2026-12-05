@@ -1,0 +1,32 @@
+{{ $columns := slice }}
+{{ $footer := site.Params.footer | default dict }}
+{{ if isset $footer "columns" }}
+  {{ range $footer.columns }}
+    {{ if or .text .contact .links .social .hours .partial }}
+      {{ $columns = $columns | append . }}
+    {{ end }}
+  {{ end }}
+{{ else }}
+  {{ $columns = $columns | append (dict "title" site.Title "contact" true) }}
+  {{ with site.Params.social }}
+    {{ $hasSocial := false }}
+    {{ range slice "youtube" "instagram" "facebook" "linkedin" "twitter" "tripadvisor" }}
+      {{ if index site.Params.social . }}{{ $hasSocial = true }}{{ end }}
+    {{ end }}
+    {{ if $hasSocial }}{{ $columns = $columns | append (dict "title" (i18n "followUs") "social" true) }}{{ end }}
+  {{ end }}
+  {{ if or site.Menus.footer site.Params.privacyUrl }}
+    {{ $links := slice }}
+    {{ range site.Menus.footer.Sort }}{{ $links = $links | append (dict "label" .Name "url" .URL) }}{{ end }}
+    {{ with site.Params.privacyUrl }}{{ $links = $links | append (dict "label" (i18n "privacyPolicy") "url" .) }}{{ end }}
+    {{ $columns = $columns | append (dict "title" (i18n "information") "links" $links) }}
+  {{ end }}
+{{ end }}
+{{ $visibleColumns := slice }}
+{{ range $columns }}
+  {{ if partial "layout/footer/has-content.html" . }}
+    {{ $visibleColumns = $visibleColumns | append . }}
+  {{ end }}
+{{ end }}
+{{ if gt (len $visibleColumns) 3 }}{{ errorf "params.footer.columns supports at most three non-empty columns" }}{{ end }}
+{{ return $visibleColumns }}

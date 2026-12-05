@@ -1,0 +1,6 @@
+{{ $url := . }}
+{{ $parsed := urls.Parse $url }}
+{{ if not (in (slice "" "http" "https" "tel" "mailto") (lower $parsed.Scheme)) }}
+  {{ errorf "Header/footer URL uses an unsupported scheme: %q" $url }}
+{{ end }}
+{{ return ($url | safeURL) }}

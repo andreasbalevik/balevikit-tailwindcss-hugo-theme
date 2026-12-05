@@ -1,0 +1,36 @@
+{{ $column := .column }}
+<div class="space-y-4">
+  {{ with $column.text }}<p>{{ . }}</p>{{ end }}
+  {{ if and $column.contact (partial "layout/footer/has-content.html" (dict "contact" true)) }}
+  <address class="not-italic">
+    {{ with site.Params.email }}<a href="mailto:{{ . }}" class="flex min-h-11 min-w-0 items-center rounded-md underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ . }}</a>{{ end }}
+    {{ with site.Params.phone }}<a href="tel:{{ replaceRE `[^+0-9]` "" . }}" class="flex min-h-11 items-center rounded-md underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ . }}</a>{{ end }}
+    {{ with site.Params.address }}<p class="py-2">{{ . }}</p>{{ end }}
+  </address>
+  {{ with site.Params.orgnr }}<p>{{ i18n "org-number" }}: {{ . }}</p>{{ end }}
+  {{ end }}
+  {{ if partial "layout/footer/has-content.html" (dict "links" $column.links) }}
+  <ul>
+    {{ range $column.links }}
+      {{ if and .label .url }}<li><a href="{{ partial "layout/link.html" .url }}" class="flex min-h-11 items-center rounded-md underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ .label }}</a></li>{{ end }}
+    {{ end }}
+  </ul>
+  {{ end }}
+  {{ if and $column.social (partial "layout/footer/has-content.html" (dict "social" true)) }}
+  <ul class="flex flex-wrap gap-x-6">
+    {{ range slice "youtube" "instagram" "facebook" "linkedin" "twitter" "tripadvisor" }}
+      {{ $labels := dict "youtube" "YouTube" "instagram" "Instagram" "facebook" "Facebook" "linkedin" "LinkedIn" "twitter" "Twitter / X" "tripadvisor" "TripAdvisor" }}
+      {{ $label := index $labels . }}
+      {{ with index site.Params.social . }}<li><a href="{{ . }}" class="flex min-h-11 min-w-11 items-center rounded-md underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ $label }}</a></li>{{ end }}
+    {{ end }}
+  </ul>
+  {{ end }}
+  {{ if partial "layout/footer/has-content.html" (dict "hours" $column.hours) }}
+  <dl class="space-y-3">
+    {{ range $column.hours }}
+      {{ if and .label .value }}<div class="flex flex-wrap justify-between gap-x-6 gap-y-1"><dt>{{ .label }}</dt><dd class="tabular-nums">{{ .value }}</dd></div>{{ end }}
+    {{ end }}
+  </dl>
+  {{ end }}
+  {{ with $column.partial }}{{ partial . (dict "page" $.page "column" $column) }}{{ end }}
+</div>

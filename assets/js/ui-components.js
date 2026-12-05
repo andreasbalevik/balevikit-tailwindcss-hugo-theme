@@ -161,38 +161,52 @@ function setupMobileMenu() {
   const menu = document.getElementById('navbar-sticky');
   if (!button || !menu) return;
 
-  function setMenu(open) {
-    if (open) {
-      menu.classList.remove('hidden');
-      button.setAttribute('aria-expanded', 'true');
-      button.setAttribute('aria-label', 'Lukk navigasjonsmeny');
-      button.querySelector('.closed-icon')?.classList.add('hidden');
-      button.querySelector('.open-icon')?.classList.remove('hidden');
-    } else {
-      menu.classList.add('hidden');
-      button.setAttribute('aria-expanded', 'false');
-      button.setAttribute('aria-label', 'Åpne navigasjonsmeny');
-      button.querySelector('.closed-icon')?.classList.remove('hidden');
-      button.querySelector('.open-icon')?.classList.add('hidden');
-    }
+  const desktop = window.matchMedia('(min-width: 1024px)');
+  const header = button.closest('header');
+  if (!header) return;
+
+  function setMenu(open, restoreFocus = false) {
+    menu.classList.remove('hidden');
+    menu.hidden = !desktop.matches && !open;
+    button.setAttribute('aria-expanded', String(open));
+    const label = open ? button.dataset.closeLabel : button.dataset.openLabel;
+    if (label) button.setAttribute('aria-label', label);
+
+    if (restoreFocus) button.focus();
   }
 
-  let locked = false;
+  function resetMenu() {
+    const focusWillBeHidden = !desktop.matches && menu.contains(document.activeElement);
+    const toggleHadFocus = desktop.matches && document.activeElement === button;
+    setMenu(false, focusWillBeHidden);
 
-  button.addEventListener('click', function() {
-    if (locked) return;
-    setMenu(menu.classList.contains('hidden'));
+    if (toggleHadFocus) menu.querySelector('a[href]')?.focus();
+  }
+
+  button.hidden = false;
+  resetMenu();
+  button.addEventListener('click', () => {
+    setMenu(button.getAttribute('aria-expanded') !== 'true');
   });
 
-  menu.querySelectorAll('a[href]').forEach(function(link) {
-    link.addEventListener('click', function() {
-      if (window.innerWidth < 1024) {
-        setMenu(false);
-        locked = true;
-        setTimeout(function() { locked = false; }, 400);
-      }
+  header.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !desktop.matches && !menu.hidden) {
+      event.preventDefault();
+      setMenu(false, true);
+    }
+  });
+
+  header.addEventListener('focusout', event => {
+    if (!desktop.matches && !header.contains(event.relatedTarget)) setMenu(false);
+  });
+
+  menu.querySelectorAll('a[href]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (!desktop.matches) setMenu(false, true);
     });
   });
+
+  desktop.addEventListener('change', resetMenu);
 }
 
 // ============================================================================

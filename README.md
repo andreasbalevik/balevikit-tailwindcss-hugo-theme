@@ -2,7 +2,7 @@
 
 A minimal, opinionated Hugo theme for business and service websites, built with [Tailwind CSS v4](https://tailwindcss.com/).
 
-[![Hugo](https://img.shields.io/badge/Hugo-≥0.116-ff4088?style=flat-square&logo=hugo)](https://gohugo.io/)
+[![Hugo](https://img.shields.io/badge/Hugo-≥0.158.0-ff4088?style=flat-square&logo=hugo)](https://gohugo.io/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
@@ -21,14 +21,35 @@ mitt-prosjekt/
 - **Tailwind CSS v4** — processed directly by Hugo, no PostCSS config required
 - **Responsive header & footer** — fully configured via `hugo.toml`, no template work needed
 - **Image pipeline** — automatic WebP conversion and resizing via Hugo's image processing
-- **Multilingual** — built-in translations for English, German, and Norwegian Bokmål
+- **Multilingual** — English, German and Norwegian Bokmål, plus Nynorsk labels for the shared frame
 - **Tailwind Typography** — beautiful prose styling for markdown content out of the box
 - **Lucide icons** — icon set included, used throughout the theme
 
 ## Requirements
 
-- Hugo **≥ 0.116** (extended version not required)
-- Node.js (for installing Tailwind CSS dependencies)
+- Hugo **≥ 0.158.0**. Builds verified with extended **0.158.0** and **0.160.1**; non-extended is not verified. Earlier support is not claimed: 0.147.9 fails on the existing SEO `Language.Locale` API.
+- Node.js **≥22**; clean install/dev/build verified with **26.4.0**, npm **11.17.0**, Tailwind/CLI **4.2.2**, Typography **0.5.19**. Node 22/24 are not independently verified.
+- Tailwind v4 requires modern browsers (Safari 16.4+, Chrome 111+, Firefox 128+).
+
+## Run the component showcase
+
+From this theme repository:
+
+```bash
+npm ci
+npm run dev     # http://localhost:1313/
+npm run build   # exampleSite/public/index.html
+npm test        # small real-build regression checks; Node's built-in test runner
+```
+
+The scripts run **inside exampleSite**, so Tailwind reads that site's `hugo_stats.json`. Do not run `hugo --source exampleSite` from the theme root and assume the CSS is equivalent: the Tailwind working directory matters. No copied header/footer or new demo framework is used.
+
+- `/`: fjord palette, system sans, two actions, three mixed footer columns.
+- `/en/`: earth palette, serif headings, no actions, two columns.
+- `/de/`: unconfigured default profile, one action, one column.
+- Contact pages show the active menu and links to translations of that same page.
+
+Read [DESIGN.md](DESIGN.md) for the shared visual rules and customer freedom.
 
 ## Getting Started
 
@@ -86,7 +107,7 @@ theme = 'balevikit-tailwindcss-hugo-theme'
   [build.buildStats]
     enable = true
   [[build.cachebusters]]
-    source = 'hugo_stats\.json'
+    source = 'assets/notwatching/hugo_stats\.json'
     target = 'css'
   [[build.cachebusters]]
     source = '(postcss|tailwind)\.config\.js'
@@ -95,33 +116,24 @@ theme = 'balevikit-tailwindcss-hugo-theme'
     source = 'layouts/.*'
     target = 'css'
 
+[module]
+  [[module.mounts]]
+    source = 'assets'
+    target = 'assets'
+  [[module.mounts]]
+    source = 'hugo_stats.json'
+    target = 'assets/notwatching/hugo_stats.json'
+    disableWatch = true
+
 [params]
   description = 'Short description of the business.'
-  email = 'post@example.com'
-  phone = '+47 900 00 000'
-  orgnr = '123 456 789'
-  logo = 'favicon/logo.png'
-  logo_title = false
-  brand_image = 'favicon/logo.png'
-  ogimage = '/images/og-image.jpg'
-  privacyUrl = '/privacy'
-  theme_color = '#0369a1'   # browser chrome color — set to match your primary color
 
-[params.social]
-  youtube     = 'https://www.youtube.com/@example'
-  instagram   = 'https://www.instagram.com/example/'
-  facebook    = 'https://www.facebook.com/example'
-  linkedin    = 'https://www.linkedin.com/company/example'
-  twitter     = 'https://twitter.com/example'
-  tripadvisor = 'https://www.tripadvisor.com/...'
-
-[[menus.footer]]
-  name   = 'Home'
-  url    = '/'
-  weight = 10
+[[menus.main]]
+  name = 'Home'
+  pageRef = '/'
 ```
 
-The `build` configuration above is required for the Tailwind/Hugo pipeline.
+The `build` configuration **and stats mount** above are required for the Tailwind/Hugo pipeline. The theme defers CSS processing until all pages have rendered, then scans their actual classes. Keep a mount for local `assets` so adding the stats mount does not hide your custom.css or images. Run Hugo from the consumer root.
 
 ### 4. Create homepage content
 
@@ -166,6 +178,30 @@ Create `assets/css/custom.css`:
 
 The theme imports this file automatically. No other CSS files are needed.
 
+### A small design profile
+
+Use optional `params.design` rather than duplicating the frame:
+
+```toml
+[params.design]
+  dominant = '#f0f7fb'
+  secondary = '#1d3640'
+  accent = '#175a6c'
+  font_body = 'sans'
+  font_heading = 'serif'
+```
+
+All five fields are independent and optional. `dominant` controls the page/header surface, `secondary` the footer, and `accent` primary actions and existing primary-token styles. 60–30–10 is a composition guide, not a quota. Fonts are real system stacks: `sans` uses system-ui/Segoe UI/sans-serif; `serif` uses Georgia/Times New Roman/serif. No font service is loaded.
+
+- Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, system sans.
+- Colours accept `#RRGGBB`. Dominant/secondary get measured black or white text. Accent must contrast at least 4.5:1 against white; invalid values fail the build. Prose links are underlined and get a readable foreground if the accent lacks contrast on the dominant surface.
+- Configuration overrides **only supplied properties** after custom.css. Explicit `accent` also overrides `--color-primary`. Font-only configuration does not change colours.
+- Without a configured font, `--font-body`/`--font-heading` inherit `--font-sans`; existing custom.css font/primary tokens continue to work. For a licensed local font, supply `@font-face`, the local asset and fallback in custom.css rather than inventing a config font name.
+- For CSS-only frame colours use `--color-dominant`, `--color-on-dominant`, `--color-secondary`, `--color-on-secondary`, `--color-accent`, `--color-on-accent`; CSS overrides are not automatically measured. Mixing CSS surface overrides with a partial config also needs a site-level contrast check.
+- This is not a contrast guarantee for unchanged components, image overlays or local markup. Keep their own surfaces/text explicit and test the resulting site.
+
+Profiles, menu data and frame text can be supplied under `[languages.<code>.params]`. The demo shows two profiles and real translated pages.
+
 ## Header
 
 The header is provided by the theme and configured entirely via `[params]` in `hugo.toml`.
@@ -201,7 +237,7 @@ By default only the logo is shown. Set `logo_title = true` to display the logo a
 
 ### Navigation
 
-Header menu links are set via `[[menus.main]]`:
+Header menu links are set via `[[menus.main]]` (prefer `pageRef` for language-aware pages). Current pages and ancestors are marked; one child level is rendered as regular links, not a JavaScript dropdown:
 
 ```toml
 [[menus.main]]
@@ -211,6 +247,23 @@ Header menu links are set via `[[menus.main]]`:
 ```
 
 ---
+
+### Optional actions and translations
+
+```toml
+[params.header.secondary]
+  label = 'Call us'
+  url = 'tel:+4790000000'
+[params.header.primary]
+  label = 'Send an enquiry'
+  url = '/contact/'
+```
+
+An action needs both label and URL; either or both may be omitted. Header action/footer link URLs support relative paths, fragments, HTTP(S), `tel:` and `mailto:`; unsupported schemes fail the build. Localize action labels and URLs under language-specific params. To disable an inherited action, set its label or URL to an empty string.
+
+Language links appear only for actual `.Translations` of the current page, with `lang` and `hreflang`; no fabricated same-language home link replaces a missing translation.
+
+At mobile widths, actions remain visible and navigation is a disclosure. Without JavaScript the toggle is hidden and all navigation stays visible. Escape closes and returns focus; leaving the header closes the disclosure; breakpoint changes reset it. There is no modal, focus trap or body lock. The natural-height header is sticky at desktop (1024px+), not fixed on mobile.
 
 ## Footer
 
@@ -267,7 +320,32 @@ Links in the info column of the footer are set via `[[menus.footer]]`:
   weight = 20
 ```
 
-Footer columns are only rendered when they have content. A footer with only contact info automatically uses a centered single-column layout.
+Footer columns are only rendered when they have content. One column uses a restrained, left-aligned width; two or three share the responsive grid. Long contact text wraps inside its column. The bottom credit is localized: “Nettside levert av Balevik IT”.
+
+### Mixed columns
+
+Omit `params.footer.columns` to keep the existing automatic contact/social/footer-menu/privacy layout. An explicit array replaces that layout, with at most **three non-empty columns**:
+
+```toml
+[[params.footer.columns]]
+  title = 'Contact'
+  text = 'A short introduction.'
+  contact = true
+
+[[params.footer.columns]]
+  title = 'Find us'
+  links = [{label = 'Contact', url = '/contact/'}]
+  social = true
+
+[[params.footer.columns]]
+  title = 'Opening hours'
+  hours = [{label = 'Monday–Friday', value = '09–16'}, {label = 'Weekend', value = 'Closed'}]
+  partial = 'components/footer-note.html'
+```
+
+Each column may combine `text` (plain escaped text), `contact`, `links`, `social`, `hours` and `partial`. `contact` and `social` reuse existing site params. Links need both `label` and `url`; hours need both `label` and `value`. Title-only and empty-data columns are omitted. Set `columns = []` under `[params.footer]` to leave only the credit row.
+
+The optional local `layouts/partials/components/footer-note.html` receives a dictionary with `.page` and `.column`. It supplies column content only; use semantic markup and inherit the footer colours. It is an escape hatch, not a page builder.
 
 ---
 
@@ -519,7 +597,7 @@ When setting up the project automatically, follow this order:
 1. Create a new Hugo project.
 2. Add the theme as a git submodule.
 3. Create `package.json` in the project root with the Tailwind devDependencies and the `install` script.
-4. Create `hugo.toml` with `theme` and `build`.
+4. Create `hugo.toml` with `theme`, `build` and the stats/asset mounts shown above.
 5. Create `content/_index.md`.
 6. Run `npm install`.
 7. Run `hugo --minify`.
@@ -549,7 +627,7 @@ When you need a local template, it should only define the `main` block:
 {{ end }}
 ```
 
-For example, to override the homepage create `layouts/index.html`:
+For example, to override the homepage create `layouts/_default/home.html`:
 
 ```go-html-template
 {{ define "main" }}

@@ -1,4 +1,5 @@
 node_modules
+.codegraph/
 public
 .hugo_build.lock
 assets/css/style.css

@@ -32,3 +32,15 @@
   translation: "Informasjon"
 - id: privacyPolicy
   translation: "Personvernerklæring"
+- id: close-menu
+  translation: "Lukk hovedmeny"
+- id: skip-content
+  translation: "Hopp til hovedinnhold"
+- id: rights-reserved
+  translation: "Alle rettigheter reservert."
+- id: site-credit
+  translation: "Nettside levert av Balevik IT"
+- id: org-number
+  translation: "Org.nr."
+- id: demo-image
+  translation: "Demo av bildebeskjæring"

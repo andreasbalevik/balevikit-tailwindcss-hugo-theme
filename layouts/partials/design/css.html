@@ -1,0 +1,42 @@
+{{ with site.Params.design }}
+  {{ $variables := slice }}
+  {{ $rules := slice }}
+  {{ $dominant := partial "design/color.html" (.dominant | default "#ffffff") }}
+  {{ $accent := partial "design/color.html" (.accent | default "#164e63") }}
+
+  {{ with .dominant }}
+    {{ $variables = $variables | append (printf "--color-dominant:%s;--color-on-dominant:%s" $dominant.hex $dominant.foreground) }}
+    {{ $rules = $rules | append "html{background-color:var(--color-dominant)}body,h1,h2,h3,h4,h5,h6{color:var(--color-on-dominant)}.prose{--tw-prose-body:var(--color-on-dominant);--tw-prose-headings:var(--color-on-dominant);--tw-prose-bold:var(--color-on-dominant);--tw-prose-counters:var(--color-on-dominant);--tw-prose-bullets:var(--color-on-dominant);--tw-prose-quotes:var(--color-on-dominant);--tw-prose-captions:var(--color-on-dominant);--tw-prose-code:var(--color-on-dominant)}" }}
+  {{ end }}
+
+  {{ with .secondary }}
+    {{ $secondary := partial "design/color.html" . }}
+    {{ $variables = $variables | append (printf "--color-secondary:%s;--color-on-secondary:%s" $secondary.hex $secondary.foreground) }}
+  {{ end }}
+
+  {{ with .accent }}
+    {{ if lt $accent.white 4.5 }}{{ errorf "params.design.accent %s has %.2f:1 contrast with white; needs 4.5:1 for existing primary actions" $accent.hex $accent.white }}{{ end }}
+    {{ $variables = $variables | append (printf "--color-accent:%s;--color-on-accent:#fff;--color-primary:%s" $accent.hex $accent.hex) }}
+  {{ end }}
+
+  {{ if or .dominant .accent }}
+    {{ $link := $dominant.foreground }}
+    {{ $linkContrast := div (add (math.Max $dominant.luminance $accent.luminance) 0.05) (add (math.Min $dominant.luminance $accent.luminance) 0.05) }}
+    {{ if and .accent (ge $linkContrast 4.5) }}{{ $link = $accent.hex }}{{ end }}
+    {{ $rules = $rules | append (printf ".prose{--tw-prose-links:%s}" $link) }}
+  {{ end }}
+
+  {{ $fonts := dict "sans" "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" "serif" "Georgia, 'Times New Roman', serif" }}
+  {{ range $param, $token := dict "font_body" "--font-body" "font_heading" "--font-heading" }}
+    {{ with index site.Params.design $param }}
+      {{ if not (isset $fonts .) }}{{ errorf "params.design.%s must be sans or serif, got %q" $param . }}{{ end }}
+      {{ $variables = $variables | append (printf "%s:%s" $token (index $fonts .)) }}
+    {{ end }}
+  {{ end }}
+
+  {{ if or $variables $rules }}
+    {{ $css := printf ":root{%s}%s" (delimit $variables ";") (delimit $rules "") }}
+    {{ $resource := resources.FromString (printf "css/design-%s.css" site.Language.Lang) $css | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $resource.RelPermalink }}" integrity="{{ $resource.Data.Integrity }}" crossorigin="anonymous">
+  {{ end }}
+{{ end }}

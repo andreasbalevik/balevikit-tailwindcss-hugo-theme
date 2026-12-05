@@ -1,0 +1,134 @@
+baseURL = 'https://example.org/'
+title = 'Balevik IT · Temaverksted'
+defaultContentLanguage = 'nb'
+disableKinds = ['taxonomy', 'term']
+
+[build]
+  [build.buildStats]
+    enable = true
+  [[build.cachebusters]]
+    source = 'assets/notwatching/hugo_stats\.json'
+    target = 'css'
+  [[build.cachebusters]]
+    source = 'layouts/.*'
+    target = 'css'
+
+# Mount the real theme, not copied demo components.
+[module]
+  [[module.mounts]]
+    source = 'hugo_stats.json'
+    target = 'assets/notwatching/hugo_stats.json'
+    disableWatch = true
+  [[module.mounts]]
+    source = 'layouts'
+    target = 'layouts'
+  [[module.mounts]]
+    source = '../layouts'
+    target = 'layouts'
+  [[module.mounts]]
+    source = '../assets'
+    target = 'assets'
+  [[module.mounts]]
+    source = '../static'
+    target = 'static'
+  [[module.mounts]]
+    source = '../i18n'
+    target = 'i18n'
+  [[module.mounts]]
+    source = '../data'
+    target = 'data'
+
+[params]
+  description = 'Et lite verksted for felles header, footer, bilder og lesbar tekst.'
+  email = 'demonstrasjon-med-en-svaert-lang-epostadresse@example.org'
+  phone = '+47 900 00 000'
+  address = 'Eksempelvegen 1, 6800 Førde'
+  orgnr = 'Eksempeldata – ikke en virkelig bedrift'
+  ogimage = 'images/example1.jpg'
+
+[params.social]
+  instagram = 'https://www.instagram.com/'
+
+[languages.nb]
+  languageName = 'Norsk'
+  languageCode = 'nb-NO'
+  weight = 1
+  [languages.nb.params.design]
+    dominant = '#f0f7fb'
+    secondary = '#1d3640'
+    accent = '#175a6c'
+    font_body = 'sans'
+    font_heading = 'sans'
+  [languages.nb.params.header.secondary]
+    label = 'Ring oss'
+    url = 'tel:+4790000000'
+  [languages.nb.params.header.primary]
+    label = 'Send forespørsel'
+    url = '/kontakt/'
+  [[languages.nb.params.footer.columns]]
+    title = 'Et lite temaverksted'
+    text = 'Illustrative kontaktdata. Temaet eier rammen; nettsiden fyller den med sitt eget innhold.'
+    contact = true
+  [[languages.nb.params.footer.columns]]
+    title = 'Finn fram'
+    links = [{label = 'Komponenter', url = '/'}, {label = 'Kontakt', url = '/kontakt/'}]
+    social = true
+  [[languages.nb.params.footer.columns]]
+    title = 'Når du når oss'
+    hours = [{label = 'Mandag–fredag', value = '09–16'}, {label = 'Helg', value = 'Stengt'}]
+    partial = 'components/footer-note.html'
+  [[languages.nb.menus.main]]
+    name = 'Komponenter'
+    pageRef = '/'
+    weight = 1
+  [[languages.nb.menus.main]]
+    name = 'Kontakt'
+    pageRef = '/kontakt'
+    weight = 2
+
+[languages.en]
+  languageName = 'English'
+  languageCode = 'en-GB'
+  weight = 2
+  [languages.en.params.design]
+    dominant = '#fbf6ef'
+    secondary = '#382d27'
+    accent = '#75412f'
+    font_body = 'sans'
+    font_heading = 'serif'
+  [[languages.en.params.footer.columns]]
+    title = 'A small workshop'
+    text = 'Illustrative contact details, not a real business.'
+    contact = true
+  [[languages.en.params.footer.columns]]
+    title = 'Visit and get in touch'
+    links = [{label = 'Components', url = '/en/'}, {label = 'Contact', url = '/en/kontakt/'}]
+    hours = [{label = 'Monday–Friday', value = '09–16'}, {label = 'Weekend', value = 'Closed'}]
+  [[languages.en.menus.main]]
+    name = 'Components'
+    pageRef = '/'
+    weight = 1
+  [[languages.en.menus.main]]
+    name = 'Contact'
+    pageRef = '/kontakt'
+    weight = 2
+
+[languages.de]
+  languageName = 'Deutsch'
+  languageCode = 'de-DE'
+  weight = 3
+  [languages.de.params.header.primary]
+    label = 'Anfrage senden'
+    url = '/de/kontakt/'
+  [[languages.de.params.footer.columns]]
+    title = 'Kontakt'
+    text = 'Beispieldaten, kein echtes Unternehmen. Diese Seite zeigt das Standarddesign ohne Designkonfiguration.'
+    contact = true
+  [[languages.de.menus.main]]
+    name = 'Komponenten'
+    pageRef = '/'
+    weight = 1
+  [[languages.de.menus.main]]
+    name = 'Kontakt'
+    pageRef = '/kontakt'
+    weight = 2

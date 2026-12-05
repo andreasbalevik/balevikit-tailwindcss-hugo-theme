@@ -26,3 +26,19 @@
   translation: "Information"
 - id: privacyPolicy
   translation: "Datenschutzerklärung"
+- id: menu
+  translation: "Menü"
+- id: navigation
+  translation: "Hauptnavigation"
+- id: close-menu
+  translation: "Menü schließen"
+- id: skip-content
+  translation: "Zum Hauptinhalt springen"
+- id: rights-reserved
+  translation: "Alle Rechte vorbehalten."
+- id: site-credit
+  translation: "Website von Balevik IT"
+- id: org-number
+  translation: "Handelsregisternummer"
+- id: demo-image
+  translation: "Beispiel für Bildzuschnitt"
