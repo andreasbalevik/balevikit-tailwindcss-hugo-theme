@@ -29,6 +29,9 @@ disableKinds = ['taxonomy', 'term']
     source = '../assets'
     target = 'assets'
   [[module.mounts]]
+    source = 'assets'
+    target = 'assets'
+  [[module.mounts]]
     source = '../static'
     target = 'static'
   [[module.mounts]]

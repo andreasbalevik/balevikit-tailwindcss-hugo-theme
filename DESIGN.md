@@ -27,6 +27,15 @@ Farger oppgis som `#RRGGBB`. Temaet beregner sRGB-kontrast, velger svart eller h
 
 Dette er **ikke** en automatisk kontrastgaranti for alle kundekomponenter, bildeoverlegg, hover-varianter eller CSS-overstyringer. Kontroller deres faktiske bakgrunn, tekst, lenker og fokus separat. Uendrede komponenter med egne lyse flater skal beholde eksplisitte tekstfarger, særlig ved mørk dominant.
 
+## Dybde i paletten
+
+- Behold de tre rollene. Ekstra toner tilhører nettstedets `assets/css/custom.css`, ikke temakonfigurasjonen. Begrens paletten til tre roller, ett nøytralt tekstlag, 2–4 avledede toner og maks én signalfarge.
+- Avled lyse tint og mørke skygger av egen grunnkulør, ikke nye, urelaterte farger. Bruk lyse toner på rolige seksjoner, mørke på tydelige band, mellomtoner på kanter og signal sparsomt som merket aksent. Header/footer bruker fortsatt bare de tre rollene.
+- Hver egen mørk eller farget flate skal deklarere tekstfarge, også på overskrifter og lenker, og måles. Temaets globale overskriftsfarge kan ikke vite hvilken bakgrunn nettstedet legger under.
+- Flere navn er ikke mer dybde: Sognefjords `--color-fjord-deep` dupliserer verdien til `secondary`; `signal` brukes bare til fokusring, ikke som innholdsflate. Ikke legg til duplikater eller ubrukte farger for å gjøre paletten større.
+
+Norsk demo viser oppskriften med egne utilities, to avledede flater og én merket signalfarge. Det er innhold, ikke et nytt komponent- eller konfigurasjons-API.
+
 ## Fontvalg med reell fallback
 
 - `sans`: operativsystemets UI-font med Segoe UI/sans-serif som fallback.

@@ -43,7 +43,7 @@ ${config}
   }
 }
 
-test('Demo uses real translated navigation, mixed footers, two profiles and unchanged image/SEO output', () => {
+test('Demo uses real translated navigation, mixed footers, profiles, site-owned colour utilities and unchanged image/SEO output', () => {
   execFileSync('hugo', [], { cwd: join(root, 'exampleSite'), stdio: 'pipe' });
   const nb = readFileSync(join(root, 'exampleSite/public/index.html'), 'utf8');
   const en = readFileSync(join(root, 'exampleSite/public/en/index.html'), 'utf8');
@@ -101,6 +101,11 @@ test('Demo uses real translated navigation, mixed footers, two profiles and unch
   const css = readFileSync(join(root, 'exampleSite/public', cssPath), 'utf8');
   assert.match(css, /\.min-h-11\{/);
   assert.match(css, /\.bg-secondary\{/);
+  assert.match(nb, /id="palette-depth"/);
+  assert.doesNotMatch(en + de, /id="palette-depth"/);
+  for (const utility of ['bg-workshop-mist', 'bg-workshop-deep', 'bg-workshop-signal', 'text-workshop-ink', 'text-workshop-paper']) {
+    assert.ok(css.includes(`.${utility}{`), `Demo's own ${utility} must be generated from its local custom.css`);
+  }
 });
 
 test('Legacy contact, social and footer menu still work without design configuration or JavaScript', () => {

@@ -4,7 +4,12 @@
     <h1 class="mt-0 mb-6 text-3xl font-medium leading-tight text-balance md:text-4xl lg:text-5xl">{{ .Title }}</h1>
     {{ partial "components/prose-content.html" . }}
   </div>
-  <section aria-labelledby="images-title" class="mt-12">
+</div>
+{{ if eq .Language.Lang "nb" }}
+  {{ partial "components/palette-depth.html" . }}
+{{ end }}
+<div class="container">
+  <section aria-labelledby="images-title">
     <h2 id="images-title" class="mt-0 mb-6 text-2xl font-medium md:text-3xl">{{ i18n "image" }}</h2>
     <div class="grid gap-8 md:grid-cols-2">
       {{ range slice "card" "square" "thumbnail" }}
