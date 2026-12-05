@@ -43,7 +43,7 @@
     {{ end }}
 
     {{ if $actions }}
-    <div data-header-actions class="group/actions flex min-w-0 max-w-full items-center gap-3 data-[layout=inline]:max-w-none data-[layout=inline]:shrink-0 data-[layout=inline]:ml-auto data-[measuring]:w-max!">
+    <div data-header-actions class="group/actions flex min-w-0 max-w-full items-center gap-4 data-[layout=inline]:max-w-none data-[layout=inline]:shrink-0 data-[layout=inline]:ml-auto data-[measuring]:w-max!">
       {{ range slice "secondary" "primary" }}
         {{ $kind := . }}
         {{ with index $header . }}
@@ -55,7 +55,7 @@
     </div>
     {{ end }}
 
-    <div data-header-tools class="ml-auto group-has-[>[data-header-actions][data-layout=inline]]/row:ml-0 flex data-[measuring]:flex! shrink-0 items-center gap-[8px] {{ if not $page.Translations }}group-data-[layout=inline]/header:hidden{{ end }}">
+    <div data-header-tools class="ml-auto group-has-[>[data-header-actions][data-layout=inline]]/row:ml-0 flex data-[measuring]:flex! shrink-0 items-center gap-4 {{ if not $page.Translations }}group-data-[layout=inline]/header:hidden{{ end }}">
       {{ if $navigation }}{{ partial "layout/mobile-menu-button.html" . }}{{ end }}
       {{ with $page.Translations }}{{ partial "layout/language.html" . }}{{ end }}
     </div>
