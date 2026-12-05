@@ -49,4 +49,4 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 
 - Konsument: `hugo --minify` fra prosjektroten må bygge uten feil og generere faktisk utility-CSS.
 - Temarepo: `npm ci`, `npm run dev`, `npm run build`, `npm test`. Demoen bruker ekte header/footer og kjøres fra exampleSite.
-- Verifisert Hugo extended 0.158.0/0.160.1, Node 26.4.0 og Tailwind/CLI 4.2.2. Kontroller 320px, zoom, tastatur/fokus, uten JS og faktisk kontrast før utrulling.
+- Minste støttede Hugo-versjon er 0.160.1, verifisert med extended 0.160.1, Node 26.4.0 og Tailwind/CLI 4.2.2. Kontroller 320px, zoom, tastatur/fokus, uten JS og faktisk kontrast før utrulling.

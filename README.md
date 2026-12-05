@@ -2,7 +2,7 @@
 
 A minimal, opinionated Hugo theme for business and service websites, built with [Tailwind CSS v4](https://tailwindcss.com/).
 
-[![Hugo](https://img.shields.io/badge/Hugo-≥0.158.0-ff4088?style=flat-square&logo=hugo)](https://gohugo.io/)
+[![Hugo](https://img.shields.io/badge/Hugo-≥0.160.1-ff4088?style=flat-square&logo=hugo)](https://gohugo.io/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
@@ -27,7 +27,7 @@ mitt-prosjekt/
 
 ## Requirements
 
-- Hugo **≥ 0.158.0**. Builds verified with extended **0.158.0** and **0.160.1**; non-extended is not verified. Earlier support is not claimed: 0.147.9 fails on the existing SEO `Language.Locale` API.
+- Hugo **≥ 0.160.1**. Builds verified with extended **0.160.1**; non-extended is not verified. Earlier versions are not supported.
 - Node.js **≥22**; clean install/dev/build verified with **26.4.0**, npm **11.17.0**, Tailwind/CLI **4.2.2**, Typography **0.5.19**. Node 22/24 are not independently verified.
 - Tailwind v4 requires modern browsers (Safari 16.4+, Chrome 111+, Firefox 128+).
 
