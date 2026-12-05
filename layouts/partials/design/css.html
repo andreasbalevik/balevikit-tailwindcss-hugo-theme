@@ -3,6 +3,20 @@
   {{ $rules := slice }}
   {{ $dominant := partial "design/color.html" (.dominant | default "#ffffff") }}
   {{ $accent := partial "design/color.html" (.accent | default "#164e63") }}
+  {{ $extended := false }}
+  {{ range slice "surface-tint" "text-muted" "border-subtle" "border-strong" "accent-strong" "success" "warning" "error" "focus" }}
+    {{ if isset site.Params.design . }}{{ $extended = true }}{{ end }}
+  {{ end }}
+  {{ $contentRoles := slice }}
+  {{ $tint := $dominant }}
+  {{ if $extended }}
+    {{ $contentRoles = partial "design/roles.html" . }}
+    {{ range $contentRoles }}
+      {{ if strings.HasPrefix . "--color-surface-tint:" }}
+        {{ $tint = partial "design/color.html" (strings.TrimPrefix "--color-surface-tint:" .) }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
 
   {{ with .dominant }}
     {{ $variables = $variables | append (printf "--color-dominant:%s;--color-on-dominant:%s" $dominant.hex $dominant.foreground) }}
@@ -19,7 +33,30 @@
     {{ $variables = $variables | append (printf "--color-accent:%s;--color-on-accent:#fff;--color-primary:%s" $accent.hex $accent.hex) }}
   {{ end }}
 
-  {{ if or .dominant .accent }}
+  {{ if or $extended (isset . "prose_links") }}
+    {{ $link := partial "design/color.html" $dominant.foreground }}
+    {{ if isset . "prose_links" }}
+      {{ $link = partial "design/color.html" .prose_links }}
+    {{ else }}
+      {{ $candidates := slice }}
+      {{ with .accent }}{{ $candidates = $candidates | append $accent.hex }}{{ end }}
+      {{ $candidates = $candidates | append $dominant.foreground "#000000" "#ffffff" }}
+      {{ $found := false }}
+      {{ range $candidates }}
+        {{ $candidate := partial "design/color.html" . }}
+        {{ $onDominant := div (add (math.Max $candidate.luminance $dominant.luminance) 0.05) (add (math.Min $candidate.luminance $dominant.luminance) 0.05) }}
+        {{ $onTint := div (add (math.Max $candidate.luminance $tint.luminance) 0.05) (add (math.Min $candidate.luminance $tint.luminance) 0.05) }}
+        {{ if and (not $found) (ge $onDominant 4.5) (ge $onTint 4.5) }}
+          {{ $link = $candidate }}{{ $found = true }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{ range $surface := slice $dominant $tint }}
+      {{ $contrast := div (add (math.Max $link.luminance $surface.luminance) 0.05) (add (math.Min $link.luminance $surface.luminance) 0.05) }}
+      {{ if lt $contrast 4.5 }}{{ errorf "params.design.prose_links %s has %.2f:1 contrast on %s; needs 4.5:1" $link.hex $contrast $surface.hex }}{{ end }}
+    {{ end }}
+    {{ $rules = $rules | append (printf ".prose:not(.prose-invert){--tw-prose-links:%s}" $link.hex) }}
+  {{ else if or .dominant .accent }}
     {{ $link := $dominant.foreground }}
     {{ $linkContrast := div (add (math.Max $dominant.luminance $accent.luminance) 0.05) (add (math.Min $dominant.luminance $accent.luminance) 0.05) }}
     {{ if and .accent (ge $linkContrast 4.5) }}{{ $link = $accent.hex }}{{ end }}
@@ -34,13 +71,7 @@
     {{ end }}
   {{ end }}
 
-  {{ $extended := false }}
-  {{ range slice "surface-tint" "text-muted" "border-subtle" "border-strong" "accent-strong" "success" "warning" "error" "focus" }}
-    {{ if isset site.Params.design . }}{{ $extended = true }}{{ end }}
-  {{ end }}
-  {{ if $extended }}
-    {{ range partial "design/roles.html" . }}{{ $variables = $variables | append . }}{{ end }}
-  {{ end }}
+  {{ range $contentRoles }}{{ $variables = $variables | append . }}{{ end }}
 
   {{ if or $variables $rules }}
     {{ $css := printf ":root{%s}%s" (delimit $variables ";") (delimit $rules "") }}

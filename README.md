@@ -202,9 +202,15 @@ All five fields are independent and optional. `dominant` controls the page/heade
 - For CSS-only frame colours use `--color-dominant`, `--color-on-dominant`, `--color-secondary`, `--color-on-secondary`, `--color-accent`, `--color-on-accent`; CSS overrides are not automatically measured. Mixing CSS surface overrides with a partial config also needs a site-level contrast check.
 - This is not a contrast guarantee for unchanged components, image overlays or local markup. Keep their own surfaces/text explicit and test the resulting site.
 
+### Site-selected prose links
+
+Set optional `prose_links = '#175a6c'` under `[params.design]` to choose the colour of non-inverted prose links, overriding the generated link colour (not `prose-invert`). It must reach **4.5:1 on both dominant and surface-tint**, or the build fails. Sites requiring 7:1, such as Balestrand, must select and measure their own `prose_links` value.
+
+Without `prose_links` **and** without extra colour roles, the legacy link derivation and generated CSS remain unchanged. With extra roles, the default tries the configured accent, then a readable black/white foreground against both generated surfaces. `prose_links` alone does not activate the content-role set or the global dominant rules; without extra roles the theme's tint aliases dominant. CSS-only surface overrides still need a site-level contrast check.
+
 ### Optional content roles and expression tokens
 
-The original five fields keep their behavior. Supplying **any** extra colour role opts into a complete content-role set, generated after custom.css; omitted content roles use derived/default values. Without an extra role, the generated design CSS stays byte-identical. These roles expose Tailwind utilities; they do not add cards, forms or other theme-owned content components.
+The original five fields keep their behavior. Supplying **any** extra colour role opts into a complete content-role set, generated after custom.css; omitted content roles use derived/default values. Without an extra role or `prose_links`, the generated design CSS stays byte-identical. These roles expose Tailwind utilities; they do not add cards, forms or other theme-owned content components.
 
 ```toml
 [params.design]

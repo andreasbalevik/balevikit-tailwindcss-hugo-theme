@@ -27,6 +27,12 @@ Farger oppgis som `#RRGGBB`. Temaet beregner sRGB-kontrast, velger svart eller h
 
 Dette er **ikke** en automatisk kontrastgaranti for alle kundekomponenter, bildeoverlegg, hover-varianter eller CSS-overstyringer. Kontroller deres faktiske bakgrunn, tekst, lenker og fokus separat. Uendrede komponenter med egne lyse flater skal beholde eksplisitte tekstfarger, særlig ved mørk dominant.
 
+## Nettsidens prosa-lenker
+
+Nettsiden kan sette `prose_links = '#175a6c'` i `[params.design]`. Verdien styrer lenker i ikke-invertert prosa og må ha minst 4,5:1 mot både dominant og surface-tint; ellers feiler bygget. Nettsider med krav om 7:1, som Balestrand, setter og måler `prose_links` selv.
+
+Uten denne nøkkelen og uten ekstra roller beholdes gammel lenkeutledning og identisk design-CSS. Med ekstra roller velges standarden fra faktisk kontrast mot begge genererte flater: først konfigurert accent, deretter lesbar svart/hvit forgrunn. `prose_links` alene aktiverer verken ekstra roller eller globale dominant-regler; temaets tint er da dominant. CSS-overstyrte flater må fortsatt måles lokalt. `prose-invert` er uendret.
+
 ## Dybde i paletten
 
 - Behold de tre rollene. Egne, navngitte toner tilhører nettstedets `assets/css/custom.css`, ikke temakonfigurasjonen. Standardiserte, valgfrie funksjonsroller beskrives under. Begrens paletten til tre roller, ett nøytralt tekstlag, 2–4 avledede toner og maks én signalfarge.

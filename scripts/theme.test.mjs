@@ -232,6 +232,38 @@ test('Translations remain accessible without menu choices or action buttons', ()
   });
 });
 
+for (const [name, config, expected, tint] of [
+  ['site-selected Balestrand links', "dominant='#ffffff'\naccent='#1e6b80'\nprose_links='#175a6c'", '#175a6c', '#ffffff'],
+  ['links readable on an activated tint', "dominant='#ffffff'\naccent='#6b6b6b'\nsurface-tint='#e0e0e0'", '#000000', '#e0e0e0'],
+  ['link-only configuration without a global colour reset', "prose_links='#175a6c'", '#175a6c', '#ffffff'],
+]) {
+  test(`Prose uses ${name}`, () => {
+    withSite(`[params.design]\n${config}`, (result, source) => {
+      assert.equal(result.status, 0, result.stderr);
+      const html = readFileSync(join(source, 'public/index.html'), 'utf8');
+      const path = html.match(/href="(\/css\/design-nb[^"]+)"/)[1];
+      const css = readFileSync(join(source, 'public', path), 'utf8');
+      assert.match(css, new RegExp(`--tw-prose-links:${expected}`));
+      assert.ok(contrast(expected, '#ffffff') >= 4.5);
+      assert.ok(contrast(expected, tint) >= 4.5);
+      if (!config.includes('dominant=')) assert.doesNotMatch(css, /html\{|body,h1/);
+    });
+  });
+}
+
+for (const [name, config, message] of [
+  ['unreadable links on dominant', "prose_links='#ffffff'", /params.design.prose_links.*on #ffffff/],
+  ['unreadable links on tint', "surface-tint='#e0e0e0'\nprose_links='#6b6b6b'", /params.design.prose_links.*on #e0e0e0/],
+  ['empty explicit links', "prose_links=''", /#RRGGBB/],
+]) {
+  test(`Prose rejects ${name}`, () => {
+    withSite(`[params.design]\n${config}`, result => {
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr + result.stdout, message);
+    });
+  });
+}
+
 // Byte snapshots captured from the three-role generator before content roles were added.
 for (const [name, colours, digest] of [
   ['Balevik IT', ['#ffffff', '#111827', '#00578a'], 'ca0a2ab86421341e0655038fffadbd1a25c647cd383762aab7fe87ef2596ed39'],
