@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 const root = resolve(import.meta.dirname, '..');
 
@@ -138,6 +139,70 @@ test('Translations remain accessible without menu choices or action buttons', ()
   }, '', source => {
     writeFileSync(join(source, 'content/_index.en.md'), '---\ntitle: English\n---\nEnglish content.');
   });
+});
+
+test('A mobile close tap closes the menu after focus leaves without a new target', () => {
+  const document = { activeElement: null, addEventListener() {}, fonts: { ready: { then() {} } } };
+  const element = () => ({
+    dataset: {},
+    hidden: false,
+    listeners: {},
+    attributes: {},
+    addEventListener(type, listener) { this.listeners[type] = listener; },
+    getAttribute(name) { return this.attributes[name]; },
+    setAttribute(name, value) { this.attributes[name] = value; },
+    getBoundingClientRect() { return { width: 44 }; },
+    focus() { document.activeElement = this; }
+  });
+  const button = element();
+  const menu = element();
+  const header = element();
+  const row = element();
+  const brand = element();
+  const content = element();
+  const tools = element();
+  const link = element();
+  const nodes = new Map([
+    ['[data-header-row]', row], ['[data-header-brand]', brand],
+    ['[data-header-content]', content], ['[data-header-tools]', tools]
+  ]);
+
+  document.querySelector = () => button;
+  document.getElementById = () => menu;
+  button.closest = () => header;
+  header.querySelector = selector => nodes.get(selector);
+  header.contains = node => [...nodes.values(), button, menu, link].includes(node);
+  menu.contains = node => node === link;
+  menu.querySelector = selector => selector === '[data-header-links]' ? { scrollWidth: 600 } : link;
+  row.clientWidth = 320;
+  brand.getBoundingClientRect = () => ({ width: 205 });
+
+  const source = readFileSync(join(root, 'assets/js/ui-components.js'), 'utf8');
+  const context = {
+    document,
+    window: { addEventListener() {} },
+    ResizeObserver: class { observe() {} },
+    MutationObserver: class { observe() {} },
+    getComputedStyle: () => ({ paddingLeft: '0', paddingRight: '0', columnGap: '16' })
+  };
+  runInNewContext(`${source}\nsetupMobileMenu();`, context);
+
+  button.listeners.click();
+  assert.equal(menu.hidden, false);
+  assert.equal(document.activeElement, link);
+
+  document.activeElement = null;
+  header.listeners.focusout({ relatedTarget: null });
+  button.listeners.click();
+
+  assert.equal(menu.hidden, true);
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+
+  button.listeners.click();
+  header.listeners.focusout({ relatedTarget: element() });
+
+  assert.equal(menu.hidden, true);
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
 });
 
 test('Empty footer data keeps the credit without title-only or incomplete columns', () => {

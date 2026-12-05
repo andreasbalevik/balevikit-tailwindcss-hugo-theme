@@ -356,7 +356,7 @@ function setupMobileMenu() {
   });
 
   header.addEventListener('focusout', event => {
-    if (compact && !header.contains(event.relatedTarget)) setMenu(false);
+    if (compact && event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
   });
 
   document.addEventListener('click', event => {
