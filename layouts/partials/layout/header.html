@@ -3,8 +3,8 @@
 {{ $actions := or (and $header.primary.label $header.primary.url) (and $header.secondary.label $header.secondary.url) }}
 {{ $navigation := or site.Menus.main $actions $page.Translations }}
 <header data-site-header class="group/header relative z-100 border-b border-on-dominant/20 bg-dominant text-on-dominant data-[layout]:sticky data-[layout]:top-0">
-  <div data-header-row class="container py-3! flex flex-wrap items-center justify-between gap-x-4 gap-y-3 group-data-[layout]/header:flex-nowrap">
-    <a data-header-brand href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}" class="flex min-h-11 min-w-0 max-w-full flex-1 items-center gap-3 group-data-[layout=inline]/header:flex-none rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+  <div data-header-row class="container py-3! flex flex-wrap items-center justify-between gap-x-4 gap-y-3 group-data-[layout=inline]/header:flex-nowrap">
+    <a data-header-brand href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}" class="flex min-h-11 w-max max-w-full shrink-0 flex-wrap items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
       {{ $logo := false }}
       {{ with site.Params.logo }}{{ $logo = resources.Get . }}{{ end }}
       {{ with $logo }}
@@ -13,7 +13,7 @@
         <img src="{{ $logo1x.RelPermalink }}" srcset="{{ $logo1x.RelPermalink }} 1x, {{ $logo2x.RelPermalink }} 2x" width="{{ $logo1x.Width }}" height="{{ $logo1x.Height }}" alt="" class="h-9! w-auto shrink-0 object-contain md:h-10!">
       {{ end }}
       {{ if or (not $logo) site.Params.logo_title }}
-        <span class="truncate text-base font-semibold tracking-wide md:text-xl">{{ site.Title }}</span>
+        <span class="min-w-0 max-w-full wrap-anywhere text-base font-semibold tracking-wide md:text-xl">{{ site.Title }}</span>
       {{ end }}
     </a>
 

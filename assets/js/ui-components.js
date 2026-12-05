@@ -232,12 +232,7 @@ function setupMobileMenu() {
     const rowStyle = getComputedStyle(row);
     const available = row.clientWidth
       - parseFloat(rowStyle.paddingLeft) - parseFloat(rowStyle.paddingRight);
-    const brandChildren = [...brand.children];
-    const brandWidth = brandChildren.reduce((width, child) => {
-      const childWidth = Math.max(child.scrollWidth, child.getBoundingClientRect().width);
-
-      return width + childWidth;
-    }, 0) + Math.max(0, brandChildren.length - 1) * parseFloat(getComputedStyle(brand).columnGap);
+    const brandWidth = brand.getBoundingClientRect().width;
     if (language) language.dataset.layout = 'inline';
     const languageWidth = language?.querySelector('summary').getBoundingClientRect().width || 0;
     const rowGap = parseFloat(rowStyle.columnGap);
@@ -257,25 +252,21 @@ function setupMobileMenu() {
     button.hidden = false;
     button.dataset.label = 'hidden';
     const iconWidth = button.getBoundingClientRect().width;
-    const compactGaps = rowGap * (1 + Number(Boolean(actions)));
-    const minimumBrandWidth = brandChildren.reduce((width, child) => {
-      const childWidth = Math.max(child.scrollWidth, child.getBoundingClientRect().width);
-      const canShrink = getComputedStyle(child).flexShrink !== '0';
-
-      return width + (canShrink ? Math.min(childWidth, 44) : childWidth);
-    }, 0) + Math.max(0, brandChildren.length - 1) * parseFloat(getComputedStyle(brand).columnGap);
+    // If even the hamburger cannot fit beside the full brand, controls get their own row.
+    const brandReservation = brandWidth + iconWidth + rowGap <= available ? brandWidth + rowGap : 0;
+    const controlsAvailable = available - brandReservation;
     const keepActions = Boolean(actions)
-      && minimumBrandWidth + actionWidth + iconWidth + compactGaps <= available;
+      && actionWidth + iconWidth + rowGap <= controlsAvailable;
     button.dataset.label = 'visible';
     const labelledButtonWidth = button.getBoundingClientRect().width;
     const retainedActionWidth = keepActions ? actionWidth : 0;
-    const retainedGaps = rowGap * (1 + Number(keepActions));
+    const retainedGaps = rowGap * Number(keepActions);
     const languageGap = parseFloat(getComputedStyle(tools).columnGap);
     const keepLanguage = Boolean(language) && (hasNavigation || required <= available)
-      && minimumBrandWidth + retainedActionWidth + iconWidth + languageWidth + languageGap + retainedGaps <= available;
+      && retainedActionWidth + iconWidth + languageWidth + languageGap + retainedGaps <= controlsAvailable;
     const retainedLanguageWidth = keepLanguage ? languageWidth + languageGap : 0;
-    const showLabel = minimumBrandWidth + retainedActionWidth + labelledButtonWidth
-      + retainedLanguageWidth + retainedGaps <= available;
+    const showLabel = retainedActionWidth + labelledButtonWidth
+      + retainedLanguageWidth + retainedGaps <= controlsAvailable;
 
     compact = required > available;
     header.dataset.layout = compact ? 'compact' : 'inline';
