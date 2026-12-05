@@ -172,19 +172,21 @@ Use optional `params.design` rather than duplicating the frame:
 ```toml
 [params.design]
   dominant = '#f0f7fb'
+  surface = '#dcebf2'
   secondary = '#1d3640'
   accent = '#175a6c'
   font_body = 'sans'
   font_heading = 'serif'
 ```
 
-All five fields are independent and optional. `dominant` controls the page/header surface, `secondary` the footer, and `accent` primary actions and existing primary-token styles. 60–30–10 is a composition guide, not a quota. Fonts are real system stacks: `sans` uses Inter when installed locally, then system-ui/Segoe UI/sans-serif; `serif` uses Georgia/Times New Roman/serif. No font service is loaded.
+All six fields are independent and optional. `dominant` controls the page/header surface, `surface` a calm section/card surface (`bg-surface text-on-surface`), `secondary` the footer, and `accent` primary actions and existing primary-token styles. 60–30–10 is a composition guide, not a quota. Fonts are real system stacks: `sans` uses Inter when installed locally, then system-ui/Segoe UI/sans-serif; `serif` uses Georgia/Times New Roman/serif. No font service is loaded.
 
+- Palette and layers: pick 3–5 harmonious colours (for example from Coolors or Color Hunt). Layer 1, lightest (60 %): `dominant` for page and header. Layer 2, calm surface: `surface` for alternating sections, cards and content boxes. Layer 3, darkest (30 %): `secondary` for footer and dark contrast sections. Layer 4, action (10 %): `accent` for buttons, active menu links and prose links (≥ 4.5:1 against white). Layer 5, optional detail: one supporting colour used sparingly in the site's `custom.css` (badges/details, never body text).
 - Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, system sans.
-- Colours accept `#RRGGBB`. Dominant/secondary get measured black or white text. Accent must contrast at least 4.5:1 against white; invalid values fail the build. Prose links are underlined and get a readable foreground if the accent lacks contrast on the dominant surface.
+- Colours accept `#RRGGBB`. Dominant/surface/secondary get measured black or white text. Accent must contrast at least 4.5:1 against white; invalid values fail the build. Prose links are underlined and get a readable foreground if the accent lacks contrast on the dominant surface.
 - Configuration overrides **only supplied properties** after custom.css. Explicit `accent` also overrides `--color-primary`. Font-only configuration does not change colours. Explicit text-colour utilities remain effective, and `prose-invert` retains its inverse prose colours.
 - Without a configured font, `--font-body`/`--font-heading` inherit `--font-sans`; existing custom.css font/primary tokens continue to work. For a licensed local font, supply `@font-face`, the local asset and fallback in custom.css rather than inventing a config font name.
-- For CSS-only frame colours use `--color-dominant`, `--color-on-dominant`, `--color-secondary`, `--color-on-secondary`, `--color-accent`, `--color-on-accent`; CSS overrides are not automatically measured. Mixing CSS surface overrides with a partial config also needs a site-level contrast check.
+- For CSS-only frame colours use `--color-dominant`, `--color-on-dominant`, `--color-surface`, `--color-on-surface`, `--color-secondary`, `--color-on-secondary`, `--color-accent`, `--color-on-accent`; CSS overrides are not automatically measured. Mixing CSS surface overrides with a partial config also needs a site-level contrast check.
 - This is not a contrast guarantee for unchanged components, image overlays or local markup. Keep their own surfaces/text explicit and test the resulting site.
 
 Profiles, menus and frame text may also be set under `[languages.<code>.params]`. The demo uses different profiles per language to show alternatives; real sites can use one profile for every language.

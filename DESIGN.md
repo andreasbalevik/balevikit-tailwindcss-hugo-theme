@@ -16,19 +16,30 @@ Bruk temaet som submodul og README-oppsettet for `package.json`, `hugo.toml` og 
 
 ## 60–30–10 og fonter
 
-`[params.design]` har bare fem valgfrie nøkler:
+`[params.design]` har bare seks valgfrie nøkler:
 
 | Nøkkel | Bruk |
 | --- | --- |
 | `dominant` | Rolig side-/headerflate. |
+| `surface` | Rolig seksjons-/kortflate for dybde. |
 | `secondary` | Samlende kontrastflate, særlig footer. |
 | `accent` | Sparsom fremheving og primærhandlinger. |
 | `font_body` | `sans` eller `serif` for brødtekst. |
 | `font_heading` | `sans` eller `serif` for overskrifter. |
 
+### Palett og lag
+
+Velg 3–5 harmoniske farger (for eksempel fra Coolors eller Color Hunt) og fordel dem i lag:
+
+1. **Lysest (60 %)** – `dominant`: sidebakgrunn og header.
+2. **Rolig flate** – `surface`: annenhver seksjon, kort og innholdsbokser for dybde. Bruk `bg-surface text-on-surface`.
+3. **Mørkest (30 %)** – `secondary`: footer og mørke kontrastseksjoner.
+4. **Handling (10 %)** – `accent`: knapper, aktive menylenker og prosa-lenker; minst 4,5:1 mot hvit.
+5. **Valgfri detalj** – én støttefarge brukt sparsomt i nettstedets `custom.css` (badges, detaljer), aldri brødtekst.
+
 60–30–10 er visuell balanse, ikke en pikselkvote. Ikke lag seksjoner for å fylle en prosent. Språk og profil er uavhengige valg; demoens oversettelser viser bare ulike alternativer.
 
-Farger bruker `#RRGGBB`. Temaet beregner svart/hvit forgrunn på dominant/secondary og krever minst 4,5:1 mellom accent og hvit for primærhandlinger. Prose-lenker er understreket og bruker accent når den er lesbar mot dominant, ellers flatens forgrunn.
+Farger bruker `#RRGGBB`. Temaet beregner svart/hvit forgrunn på dominant/surface/secondary og krever minst 4,5:1 mellom accent og hvit for primærhandlinger. Prose-lenker er understreket og bruker accent når den er lesbar mot dominant, ellers flatens forgrunn.
 
 Dette er ikke en kontrastgaranti for bildeoverlegg, lokale komponenter eller footerens tonede ikonfliser. Mål tekst, ikoner og fokus mot den faktiske flaten. Egne flater må ha eksplisitt tekstfarge, også på overskrifter.
 

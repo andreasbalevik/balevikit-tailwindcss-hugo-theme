@@ -13,6 +13,11 @@
     {{ $variables = $variables | append (printf "--color-secondary:%s;--color-on-secondary:%s" $secondary.hex $secondary.foreground) }}
   {{ end }}
 
+  {{ with .surface }}
+    {{ $surface := partial "design/color.html" . }}
+    {{ $variables = $variables | append (printf "--color-surface:%s;--color-on-surface:%s" $surface.hex $surface.foreground) }}
+  {{ end }}
+
   {{ with .accent }}
     {{ if lt $accent.white 4.5 }}{{ errorf "params.design.accent %s has %.2f:1 contrast with white; needs 4.5:1 for existing primary actions" $accent.hex $accent.white }}{{ end }}
     {{ $variables = $variables | append (printf "--color-accent:%s;--color-on-accent:#fff;--color-primary:%s" $accent.hex $accent.hex) }}

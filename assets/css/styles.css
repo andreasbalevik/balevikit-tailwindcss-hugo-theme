@@ -9,6 +9,8 @@
   --font-heading: var(--font-sans);
   --color-dominant: #ffffff;
   --color-on-dominant: #111827;
+  --color-surface: #f8fafc;
+  --color-on-surface: #111827;
   --color-secondary: #1d3640;
   --color-on-secondary: #ffffff;
   --color-accent: var(--color-primary);

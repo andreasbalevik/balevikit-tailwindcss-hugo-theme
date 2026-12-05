@@ -58,6 +58,7 @@ disableKinds = ['taxonomy', 'term']
   weight = 1
   [languages.nb.params.design]
     dominant = '#f0f7fb'
+    surface = '#dcebf2'
     secondary = '#1d3640'
     accent = '#175a6c'
     font_body = 'sans'
@@ -99,6 +100,7 @@ disableKinds = ['taxonomy', 'term']
   weight = 2
   [languages.en.params.design]
     dominant = '#fbf6ef'
+    surface = '#f1e6d8'
     secondary = '#382d27'
     accent = '#75412f'
     font_body = 'sans'
