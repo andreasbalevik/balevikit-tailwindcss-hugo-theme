@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -106,6 +107,11 @@ test('Demo uses real translated navigation, mixed footers, profiles, site-owned 
   assert.match(css, /\.bg-secondary\{/);
   assert.match(nb, /id="palette-depth"/);
   assert.doesNotMatch(en + de, /id="palette-depth"/);
+  assert.match(nb, /id="expression-tokens"/);
+  for (const utility of ['bg-surface-tint', 'text-on-surface-tint', 'text-text-muted', 'border-border-subtle', 'border-border-strong', 'bg-accent-strong', 'bg-success', 'text-on-success', 'text-warning', 'bg-error', 'text-on-error', 'text-display', 'text-headline', 'text-title', 'text-body-copy', 'text-ui-label', 'max-w-reading', 'max-w-framed', 'max-w-content']) {
+    assert.ok(css.includes(`.${utility}{`), `Content role ${utility} must be a real generated utility`);
+  }
+  assert.match(css, /\.theme-focus:focus-visible\{[^}]*outline:2px/);
   for (const utility of ['bg-workshop-mist', 'bg-workshop-deep', 'bg-workshop-signal', 'text-workshop-ink', 'text-workshop-paper']) {
     assert.ok(css.includes(`.${utility}{`), `Demo's own ${utility} must be generated from its local custom.css`);
   }
@@ -148,6 +154,89 @@ test('Translations remain accessible without menu choices or action buttons', ()
     writeFileSync(join(source, 'content/_index.en.md'), '---\ntitle: English\n---\nEnglish content.');
   });
 });
+
+// Byte snapshots captured from the three-role generator before content roles were added.
+for (const [name, colours, digest] of [
+  ['Balevik IT', ['#ffffff', '#111827', '#00578a'], 'ca0a2ab86421341e0655038fffadbd1a25c647cd383762aab7fe87ef2596ed39'],
+  ['Fjordapartments', ['#ffffff', '#004553', '#004553'], '3d7739df0d7bfe6c3b70d736df5e4d42e37e7e6c4301868e4884d59666a917c8'],
+  ['Sognefjordangling', ['#f7faf8', '#0d373f', '#1b6f78'], '91b018828b1b27c41806a7e396c23aee78cc37995be03dfbe0281f05054c9139'],
+  ['Balestrand', ['#ffffff', '#101828', '#1e6b80'], '10f1ed23a73cfb4d954fcddd75ab34277a13890e4e91214bf82d52ea78984141'],
+  ['Unconfigured', [], 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'],
+]) {
+  test(`${name} keeps byte-identical design CSS without optional content roles`, () => {
+    const config = colours.length ? `[params.design]\ndominant='${colours[0]}'\nsecondary='${colours[1]}'\naccent='${colours[2]}'` : '';
+    withSite(config, (result, source) => {
+      assert.equal(result.status, 0, result.stderr);
+      const html = readFileSync(join(source, 'public/index.html'), 'utf8');
+      const path = html.match(/href="(\/css\/design-nb[^"]+)"/)?.[1];
+      const css = path ? readFileSync(join(source, 'public', path), 'utf8') : '';
+      assert.equal(createHash('sha256').update(css).digest('hex'), digest);
+    });
+  });
+}
+
+for (const [name, dominant, secondary, focus] of [
+  ['light', '#ffffff', '#1d3640', '#175a6c'],
+  ['dark', '#101828', '#f6f6f6', '#ffffff'],
+]) {
+  test(`Optional roles supply readable ${name} content defaults and paired status foregrounds`, () => {
+    withSite(`[params.design]\ndominant='${dominant}'\nsecondary='${secondary}'\nfocus='${focus}'\nsuccess='#ffff00'\nerror='#111827'`, (result, source) => {
+      assert.equal(result.status, 0, result.stderr);
+      const html = readFileSync(join(source, 'public/index.html'), 'utf8');
+      const path = html.match(/href="(\/css\/design-nb[^"]+)"/)[1];
+      const css = readFileSync(join(source, 'public', path), 'utf8');
+      const variables = Object.fromEntries([...css.matchAll(/--color-([a-z-]+):(#[a-f\d]{6})/g)].map(([, key, value]) => [key, value]));
+      assert.equal(variables.focus, focus);
+      assert.equal(variables['on-success'], '#000000');
+      assert.equal(variables['on-error'], '#ffffff');
+      for (const surface of [dominant, variables['surface-tint']]) {
+        for (const [role, minimum] of [['text-muted', 4.5], ['border-strong', 3], ['focus', 4.5]]) {
+          assert.ok(contrast(variables[role], surface) >= minimum, `${role} must be readable on ${surface}`);
+        }
+      }
+      assert.ok(contrast(variables['accent-strong'], '#ffffff') >= 4.5);
+    });
+  });
+}
+
+test('Extra-role-only configuration does not activate global page or heading colours', () => {
+  withSite("[params.design]\nfocus='#175a6c'", (result, source) => {
+    assert.equal(result.status, 0, result.stderr);
+    const html = readFileSync(join(source, 'public/index.html'), 'utf8');
+    const path = html.match(/href="(\/css\/design-nb[^"]+)"/)[1];
+    const css = readFileSync(join(source, 'public', path), 'utf8');
+    assert.match(css, /--color-focus:#175a6c/);
+    assert.doesNotMatch(css, /html\{|body,h1/);
+  });
+});
+
+for (const [name, config, message] of [
+  ['unreadable muted text', "text-muted='#cccccc'", /params.design.text-muted/],
+  ['unreadable text on tint', "surface-tint='#101828'\ntext-muted='#334b55'", /params.design.text-muted/],
+  ['invisible functional boundary', "border-strong='#eeeeee'", /params.design.border-strong/],
+  ['invisible focus', "focus='#eeeeee'", /params.design.focus/],
+  ['light strong action', "accent-strong='#eeeeee'", /params.design.accent-strong/],
+  ['warning on light secondary', "secondary='#ffffff'\nwarning='#e8b43a'", /params.design.warning/],
+  ['unreadable warning on dark secondary', "warning='#101828'", /params.design.warning/],
+  ['empty explicit colour', "surface-tint=''", /#RRGGBB/],
+]) {
+  test(`Content role configuration rejects ${name}`, () => {
+    withSite(`[params.design]\n${config}`, result => {
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr + result.stdout, message);
+    });
+  });
+}
+
+function contrast(first, second) {
+  const luminance = hex => {
+    const channels = [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16) / 255)
+      .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  };
+  const [a, b] = [luminance(first), luminance(second)];
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
 
 function withHeader({ viewportWidth = 320, brandWidth = 205, linksWidth = 600, waitForParser = false } = {}) {
   const document = { activeElement: null, addEventListener() {}, fonts: { ready: { then() {} } } };

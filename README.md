@@ -195,12 +195,43 @@ All five fields are independent and optional. `dominant` controls the page/heade
 
 - Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, system sans.
 - Colours accept `#RRGGBB`. Dominant/secondary get measured black or white text. Accent must contrast at least 4.5:1 against white; invalid values fail the build. Prose links are underlined and get a readable foreground if the accent lacks contrast on the dominant surface.
-- Configuration overrides **only supplied properties** after custom.css. Explicit `accent` also overrides `--color-primary`. Font-only configuration does not change colours. Explicit text-colour utilities remain effective, and `prose-invert` retains its inverse prose colours.
+- For the original five fields, configuration overrides **only supplied properties** after custom.css. Explicit `accent` also overrides `--color-primary`. Font-only configuration does not change colours. Explicit text-colour utilities remain effective, and `prose-invert` retains its inverse prose colours.
 - Without a configured font, `--font-body`/`--font-heading` inherit `--font-sans`; existing custom.css font/primary tokens continue to work. For a licensed local font, supply `@font-face`, the local asset and fallback in custom.css rather than inventing a config font name.
 - For CSS-only frame colours use `--color-dominant`, `--color-on-dominant`, `--color-secondary`, `--color-on-secondary`, `--color-accent`, `--color-on-accent`; CSS overrides are not automatically measured. Mixing CSS surface overrides with a partial config also needs a site-level contrast check.
 - This is not a contrast guarantee for unchanged components, image overlays or local markup. Keep their own surfaces/text explicit and test the resulting site.
 
-Profiles, menu data and frame text can be supplied under `[languages.<code>.params]`. The demo shows two profiles and real translated pages.
+### Optional content roles and expression tokens
+
+The original five fields keep their behavior. Supplying **any** extra colour role opts into a complete content-role set, generated after custom.css; omitted content roles use derived/default values. Without an extra role, the generated design CSS stays byte-identical. These roles expose Tailwind utilities; they do not add cards, forms or other theme-owned content components.
+
+```toml
+[params.design]
+  dominant = '#f0f7fb'
+  secondary = '#1d3640'
+  accent = '#175a6c'
+  surface-tint = '#e5eef2'
+  text-muted = '#334b55'
+  border-subtle = '#c5d4db'
+  border-strong = '#647c87'
+  accent-strong = '#0f4250'
+  success = '#0b6519'
+  warning = '#e8b43a'
+  error = '#ba1a1a'
+  focus = '#175a6c'
+```
+
+- `surface-tint` defaults to dominant mixed with 5% secondary (or dominant if necessary to preserve foreground contrast). Pair `bg-surface-tint` with `text-on-surface-tint`, including headings.
+- `text-muted` defaults to foreground mixed with 20% dominant, `border-strong` with 30%; both fall back to full foreground when needed. Text needs 4.5:1, functional borders 3:1, and `focus` 4.5:1 against **both dominant and tint**. Invalid configured contrasts fail the build.
+- `border-subtle` defaults to 15% foreground mixed into dominant. It is a decorative divider, **not** a sufficient field/control boundary; it has no minimum contrast requirement.
+- `accent-strong` defaults to accent darkened 15%; use white text (minimum 4.5:1). `success`/`error` default to `#0b6519`/`#ba1a1a`; pair their backgrounds with `text-on-success`/`text-on-error`, whose black/white foreground is calculated. Include a written status, not colour alone.
+- `warning` is **text only on dark secondary**, not on dominant/tint. It defaults to `#e8b43a`, falling back to secondary's foreground if a dark secondary needs more contrast. An explicit warning is validated at 4.5:1 against dark secondary; a light secondary is rejected for this use. Do not use the warning utility on light secondary.
+- `theme-focus` uses `:focus-visible`, a 2px outline and 2px offset. Its default is currentColor; an activated role set uses dominant's foreground unless configured. Use it on dominant/tint content, not arbitrary dark/image backgrounds. Existing header/footer focus markup is unchanged.
+- New additive types: `text-display` 32–48px, `text-headline` 24–36px, `text-title` 20–24px (weight 500), `text-body-copy` 16–18px (line-height 1.625), `text-ui-label` 14px. These do not globally resize headings or require a font.
+- New widths: `max-w-reading` 768px, `max-w-framed` 896px, `max-w-content` 1216px. Existing container and radius utilities are untouched. See DESIGN.md for rhythm and customer freedom.
+
+Only explicit **dominant** activates the global html background and body/heading foreground rules. Font-only or extra-role-only configuration does not reset those existing base colours. CSS-only overrides and other surfaces still require measured site-level contrast checks.
+
+Profiles, menu data and frame text can be supplied under `[languages.<code>.params]`. The demo shows two profiles, real translated pages and a small local content-token example alongside the unchanged site-owned palette-depth example.
 
 ## Header
 

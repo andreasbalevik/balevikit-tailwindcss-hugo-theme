@@ -1,0 +1,9 @@
+{{ $hex := "#" }}
+{{ range $index := slice 0 1 2 }}
+  {{ $offset := add 1 (mul $index 2) }}
+  {{ $first := int (printf "0x%s" (substr $.first $offset 2)) }}
+  {{ $second := int (printf "0x%s" (substr $.second $offset 2)) }}
+  {{ $channel := int (math.Round (add (mul $first (sub 1.0 $.amount)) (mul $second $.amount))) }}
+  {{ $hex = printf "%s%02x" $hex $channel }}
+{{ end }}
+{{ return $hex }}

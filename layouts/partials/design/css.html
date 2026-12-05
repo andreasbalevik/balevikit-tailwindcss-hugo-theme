@@ -34,6 +34,14 @@
     {{ end }}
   {{ end }}
 
+  {{ $extended := false }}
+  {{ range slice "surface-tint" "text-muted" "border-subtle" "border-strong" "accent-strong" "success" "warning" "error" "focus" }}
+    {{ if isset site.Params.design . }}{{ $extended = true }}{{ end }}
+  {{ end }}
+  {{ if $extended }}
+    {{ range partial "design/roles.html" . }}{{ $variables = $variables | append . }}{{ end }}
+  {{ end }}
+
   {{ if or $variables $rules }}
     {{ $css := printf ":root{%s}%s" (delimit $variables ";") (delimit $rules "") }}
     {{ $resource := resources.FromString (printf "css/design-%s.css" site.Language.Lang) $css | minify | fingerprint }}

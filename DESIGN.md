@@ -1,6 +1,6 @@
 # Felles ramme, eget innhold
 
-Temaet gir Balevik IT-nettsidene en gjenkjennelig ramme uten å gjøre dem like. Referansen er det rolige, personlige og jordnære uttrykket i Balestrand og Balevik IT: tydelig tekst, ekte bilder og plass til innholdet. Header og footer er felles. Kundens innhold og forretningslogikk er ikke temakonfigurasjon.
+Temaet gir Balevik IT-nettsidene en gjenkjennelig ramme uten å gjøre dem like. Referansen er det rolige, personlige og jordnære uttrykket i Balestrand, Leikanger Auto og Balevik IT: tydelig tekst, ekte bilder og plass til innholdet. Header og footer er felles. Kundens innhold og forretningslogikk er ikke temakonfigurasjon.
 
 ## Formspråk
 
@@ -29,12 +29,38 @@ Dette er **ikke** en automatisk kontrastgaranti for alle kundekomponenter, bilde
 
 ## Dybde i paletten
 
-- Behold de tre rollene. Ekstra toner tilhører nettstedets `assets/css/custom.css`, ikke temakonfigurasjonen. Begrens paletten til tre roller, ett nøytralt tekstlag, 2–4 avledede toner og maks én signalfarge.
+- Behold de tre rollene. Egne, navngitte toner tilhører nettstedets `assets/css/custom.css`, ikke temakonfigurasjonen. Standardiserte, valgfrie funksjonsroller beskrives under. Begrens paletten til tre roller, ett nøytralt tekstlag, 2–4 avledede toner og maks én signalfarge.
 - Avled lyse tint og mørke skygger av egen grunnkulør, ikke nye, urelaterte farger. Bruk lyse toner på rolige seksjoner, mørke på tydelige band, mellomtoner på kanter og signal sparsomt som merket aksent. Header/footer bruker fortsatt bare de tre rollene.
 - Hver egen mørk eller farget flate skal deklarere tekstfarge, også på overskrifter og lenker, og måles. Temaets globale overskriftsfarge kan ikke vite hvilken bakgrunn nettstedet legger under.
 - Flere navn er ikke mer dybde: Sognefjords `--color-fjord-deep` dupliserer verdien til `secondary`; `signal` brukes bare til fokusring, ikke som innholdsflate. Ikke legg til duplikater eller ubrukte farger for å gjøre paletten større.
 
 Norsk demo viser oppskriften med egne utilities, to avledede flater og én merket signalfarge. Det er innhold, ikke et nytt komponent- eller konfigurasjons-API.
+
+## Funksjonsroller uten nye komponenter
+
+De tre grunnrollene er uendret. Én eksplisitt ekstra rolle aktiverer hele det valgfrie rollesettet; utelatte roller får målte standarder. En gammel tre-fargeprofil gir identisk generert design-CSS. Rollene leses av nye Tailwind-utilities, ikke av nye tema-eide innholdskomponenter.
+
+| Rolle | Kontrakt |
+| --- | --- |
+| `surface-tint` | Rolig innholdsflate, som standard 5 % secondary blandet inn i dominant. Bruk `text-on-surface-tint`, også på overskrifter. |
+| `text-muted` | Sekundær tekst på dominant/tint, minst 4,5:1 på begge. Standard er nedtonet forgrunn; fall tilbake til full forgrunn ved behov. |
+| `border-subtle` / `border-strong` | Første er kun dekorativ skillelinje; andre avgrenser en funksjon med minst 3:1 på dominant/tint. En svak kant må aldri alene identifisere et felt eller en kontroll. |
+| `accent-strong` | Fremheving/aktiv handling med minst 4,5:1 mot hvit; standard er accent mørknet 15 %. |
+| `success` / `error` | Merkede statusflater med beregnet `on-success`/`on-error`. Ikke bruk bare farge til å fortelle status. Standard er grønn `#0b6519` og rød `#ba1a1a`. |
+| `warning` | Gul tekst, kun på mørk secondary, minst 4,5:1. Standard `#e8b43a`, med forgrunn som fallback hvis mørk secondary krever det. Bruk aldri rollen på lys secondary. Ikke på lys flate. |
+| `focus` | `theme-focus`: 2 px outline, 2 px offset, minst 4,5:1 på dominant/tint. Header/footer beholder sin eksisterende forgrunnsbaserte fokusmarkering. |
+
+Egne bildeoverlegg, mørke innholdsflater og CSS-overstyringer må fortsatt måles separat. Ingen ekstra roller endrer header/footer eller gir en global kontrastgaranti. Rolleoppsettet bygger på Balestrands flate-/statusfarger og Leikangers surface/on-surface/outline-vokabular, ikke en obligatorisk Material-komponentmodell.
+
+## Typeskala, rytme og bredder
+
+Bruk additive `text-display` (32–48 px), `text-headline` (24–36 px), `text-title` (20–24 px), `text-body-copy` (16–18 px) og `text-ui-label` (14 px). Overskriftsrollene har vekt 500 og linjehøyde 1,2–1,3; brødtekst 1,625. Skalaen bruker Balestrands intervaller og referansenes felles typeroller; Leikangers installerte størrelser og vekter er ikke identiske. Ingen h1–h6-størrelser eller fontfamilier overstyres globalt.
+
+- Avstander: 4/8 px for tett tilknytning, 16/24/32 px mellom innhold og grid, 48–80 px rundt seksjoner. Velg innenfor rytmen etter innholdet, ikke en ny lokal skala.
+- Radius: Tailwinds eksisterende `rounded-md`/`rounded-lg` (6/8 px); 12 px kun der innholdet trenger det. Leikangers lokale, forskjøvede radiusskala er ikke overskrevet.
+- Blokker: `max-w-reading` 768 px, `max-w-framed` 896 px og `max-w-content` 1216 px. Temaets eksisterende container/padding er uendret. En lang lesetekst trenger ofte en smalere `max-w-prose` enn maksimumsbredden.
+
+Norsk demo viser tokenene som lokalt innhold. Kopier oppskriften, ikke en obligatorisk seksjonsstruktur.
 
 ## Fontvalg med reell fallback
 
@@ -48,7 +74,7 @@ Se README for eksakte tokens og presedens. Fontvalg alene skal ikke endre nettst
 
 ## Felles regler og kundens frihet
 
-**Temaet eier:** base-layout, header, footer-ramme, container, grunnleggende typografi, bilde- og SEO-partials. Headeren bruker Hugo-menyen, valgfrie handlinger og faktiske sideoversettelser. Balestrands rolige, avrundede hover-flater er referansen: primary med 20 % opacity og uendret tekstfarge, ikke en heldekkende handlingsfarge. På desktop åpner en kompakt globusknapp helt til høyre språknavn i en dropdown. I kompakt header beholdes språkvelgeren helt til høyre så lenge den får plass sammen med handlingene og hamburgerikonet. Først når den ikke får plass, flyttes den samme språkvelgeren inn i mobilmenyen etter menyvalg og eventuelle flyttede handlinger. Der vises dropdownen i normal flyt, uten å klippes av menyens scrollområde. Med handlingsknapper sentreres menyvalgene mellom tittelen og knappene; uten handlinger høyrestilles menyen foran språkvelgeren. Når menyvalgene ikke får plass, vises hamburger med etiketten «Meny», og handlingsknappene beholdes i raden så lenge navn, knapper og kontroller får plass. Tittel/logo har alltid førsteprioritet og skal vises fullt, uten å krympes eller forkortes for å bevare kontrollene. I den gjenværende plassen er prioriteten handlinger, språk, så den synlige Meny-etiketten. Språkvalget flyttes bare inn i menyen hvis raden blir for trang. Hvis selv hamburgerikonet ikke får plass ved siden av fullt navn/logo, får kontrollene en egen rad. Et navn som er bredere enn skjermen, brytes over flere linjer uten å skjule tekst. Menyknappen har samme border som språkvelgeren. På smalere skjermer flyttes også handlingene inn i menyen; etiketten «Meny» fjernes bare hvis den ellers fortrenger de gjenværende kontrollene. Begge overgangene bygger på målt innhold, ikke faste skjermbredder. Nye knappikoner er inline SVG. Headeren er ikke en modal og låser ikke tastaturfokus. Uten JavaScript er navigasjon og handlinger synlige.
+**Temaet eier:** base-layout, header, footer-ramme, container, grunnleggende typografi, bilde- og SEO-partials. Headeren bruker Hugo-menyen, valgfrie handlinger og faktiske sideoversettelser. Balestrands rolige, avrundede hover-flater er referansen: primary med 20 % opacity og uendret tekstfarge, ikke en heldekkende handlingsfarge. På desktop åpner en kompakt globusknapp helt til høyre språknavn i en dropdown. I kompakt header beholdes språkvelgeren helt til høyre så lenge den får plass sammen med handlingene og hamburgerikonet. Først når den ikke får plass, flyttes den samme språkvelgeren inn i mobilmenyen etter menyvalg og eventuelle flyttede handlinger. Der vises dropdownen i normal flyt, uten å klippes av menyens scrollområde. Med handlingsknapper sentreres menyvalgene mellom tittelen og knappene; uten handlinger høyrestilles menyen foran språkvelgeren. Når menyvalgene ikke får plass, vises hamburger med etiketten «Meny», og handlingsknappene beholdes i raden så lenge navn, knapper og kontroller får plass. Tittel/logo har alltid førsteprioritet og skal vises fullt, uten å krympes eller forkortes for å bevare kontrollene. I den gjenværende plassen er prioriteten handlinger, språk, så den synlige Meny-etiketten. Språkvalget flyttes bare inn i menyen hvis raden blir for trang. Hvis selv hamburgerikonet ikke får plass ved siden av fullt navn/logo, får kontrollene en egen rad. Et navn som er bredere enn skjermen, brytes over flere linjer uten å skjule tekst. Menyknappen har samme border som språkvelgeren. På smalere skjermer flyttes også handlingene inn i menyen; etiketten «Meny» fjernes bare hvis den ellers fortrenger de gjenværende kontrollene. Under 768 px vises alltid mobilmenyknappen, uansett hvor få menyvalg siden har. Fra 768 px og opp bygger menytilstanden på målt ledig plass. Flytting av handlinger, språk og Meny-etiketten bygger fortsatt på målt innhold. Nye knappikoner er inline SVG. Headeren er ikke en modal og låser ikke tastaturfokus. Uten JavaScript er navigasjon og handlinger synlige.
 
 **Nettsiden eier:** tekst, bilder, menydata, kontaktdata, åpningstider, kundeseksjoner, booking og øvrig forretningslogikk. Footerens inntil tre kolonner kan blande enkle innholdstyper. En lokal partial kan fylle kolonneinnhold, men erstatter ikke footer-rammen.
 
