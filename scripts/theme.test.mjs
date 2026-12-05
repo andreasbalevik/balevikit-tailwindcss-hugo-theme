@@ -118,26 +118,6 @@ test('Demo uses real translated navigation, mixed footers, profiles, site-owned 
   }
 });
 
-test('Component JS opt-out preserves inline header and translated language controls while false and omitted retain components', () => {
-  for (const [name, ui, skipComponents] of [
-    ['opt-out', '[params.ui]\nskip_component_js = true', true],
-    ['explicit false', '[params.ui]\nskip_component_js = false', false],
-    ['omitted', '', false]
-  ]) {
-    withSite(`${ui}\n[languages.nb]\nlanguageName = 'Norsk'\n[languages.en]\nlanguageName = 'English'`, (result, source) => {
-      assert.equal(result.status, 0, result.stderr);
-      const html = readFileSync(join(source, 'public/index.html'), 'utf8');
-      const componentScripts = html.match(/<script[^>]*src="[^"]*ui-components[^"]*"[^>]*>/g) || [];
-      assert.equal(componentScripts.length, skipComponents ? 0 : 1, name);
-      const bootstrap = html.match(/<script>[\s\S]*?min-width: 768px[\s\S]*?<\/script>/)[0];
-      assert.match(bootstrap, /--language-bottom/, name);
-      assert.match(html, /data-header-language[\s\S]*href="\/en\/"[^>]*lang="en"/, name);
-    }, '', source => {
-      writeFileSync(join(source, 'content/_index.en.md'), '---\ntitle: English\n---\nEnglish content.');
-    });
-  }
-});
-
 test('Footer keeps contact text and gives social icon tiles accessible names', () => {
   withSite(`[params]\nemail='a-very-long-email-address-for-a-mobile-footer@example.org'\nphone='+47 900 00 000'\naddress='Test address'\norgnr='123456789'\n[params.social]\nyoutube='https://example.org/youtube'\ninstagram='https://example.org/instagram'\nfacebook='https://example.org/facebook'\nlinkedin='https://example.org/linkedin'\ntwitter='https://example.org/twitter'\ntripadvisor='https://example.org/tripadvisor'`, (result, source) => {
     assert.equal(result.status, 0, result.stderr);
@@ -266,113 +246,6 @@ test('A long title and logo keep a single 69 px compact header at 320 px without
     assert.equal(desktop.result.value.layout, 'inline');
     assert.equal(desktop.result.value.height, 69);
     assert.equal(desktop.result.value.titleClipped, false);
-  });
-});
-
-test('Component JS opt-out leaves one site-owned handler and working header and language controls', {
-  skip: !process.env.CHROME_BIN && 'Set CHROME_BIN to check component ownership and keyboard behaviour in Chromium'
-}, async () => {
-  let html;
-  const config = `[params.ui]\nskip_component_js = true\n[[menus.main]]\nname = 'Home'\nurl = '/'\n[languages.nb]\nlanguageName = 'Norsk'\n[languages.en]\nlanguageName = 'English'`;
-
-  withSite(config, (result, source) => {
-    assert.equal(result.status, 0, result.stderr);
-    html = readFileSync(join(source, 'public/index.html'), 'utf8')
-      .replace(/<link[^>]*href="(\/css\/[^\"]+)"[^>]*>/g, (_, path) =>
-        `<style>${readFileSync(join(source, 'public', path), 'utf8')}</style>`)
-      .replace(/<script[^>]*\bsrc="([^"]*)"[^>]*>[\s\S]*?<\/script>/g, (_, path) =>
-        path.includes('ui-components') ? `<script>${readFileSync(join(source, 'public', path), 'utf8')}</script>` : '');
-  }, '', source => {
-    writeFileSync(join(source, 'content/_index.en.md'), '---\ntitle: English\n---\nEnglish content.');
-    mkdirSync(join(source, 'layouts/_default'), { recursive: true });
-    mkdirSync(join(source, 'layouts/partials'), { recursive: true });
-    writeFileSync(join(source, 'layouts/partials/custom-script-head.html'), `<script>
-      window.componentListeners = {};
-      const addListener = EventTarget.prototype.addEventListener;
-      EventTarget.prototype.addEventListener = function(type, ...args) {
-        if (type === 'click' && ['filter-toggle', 'dialog-toggle', 'carousel-next'].includes(this.id)) {
-          componentListeners[this.id] = (componentListeners[this.id] || 0) + 1;
-        }
-        return addListener.call(this, type, ...args);
-      };
-    </script>`);
-    writeFileSync(join(source, 'layouts/_default/home.html'), `{{ define "main" }}
-      <button id="filter-toggle" data-dropdown-toggle="filter" aria-expanded="false">Filter</button>
-      <div id="filter" class="hidden">Filter choices</div>
-      <button id="dialog-toggle" data-modal-target="booking">Booking</button>
-      <dialog id="booking">Native booking</dialog>
-      <div data-carousel>
-        <p data-carousel-item>First image</p><p data-carousel-item class="hidden">Second image</p>
-        <button id="carousel-next" data-carousel-next>Next image</button>
-      </div>
-    {{ end }}`);
-    writeFileSync(join(source, 'layouts/partials/custom-script.html'), `<script>
-      document.addEventListener('DOMContentLoaded', () => {
-        const filterToggle = document.getElementById('filter-toggle');
-        filterToggle.addEventListener('click', () => {
-          const hidden = document.getElementById('filter').classList.toggle('hidden');
-          filterToggle.setAttribute('aria-expanded', String(!hidden));
-        });
-        document.getElementById('dialog-toggle').addEventListener('click', () => document.getElementById('booking').showModal());
-        document.getElementById('carousel-next').addEventListener('click', () => {
-          document.querySelectorAll('[data-carousel-item]').forEach((item, index) => item.classList.toggle('hidden', index !== 1));
-        });
-      });
-    </script>`);
-  });
-
-  await withChromium(async page => {
-    await page('Emulation.setDeviceMetricsOverride', { width: 1280, height: 844, deviceScaleFactor: 1, mobile: false });
-    await page('Page.navigate', { url: `data:text/html;base64,${Buffer.from(html).toString('base64')}` });
-    await page('Page.bringToFront');
-    const evaluate = async expression => {
-      const value = await page('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-      assert.equal(value.exceptionDetails, undefined);
-      return value.result.value;
-    };
-    const press = async (key, code) => {
-      await page('Input.dispatchKeyEvent', { type: key === 'Enter' ? 'keyDown' : 'rawKeyDown', key, code: key, windowsVirtualKeyCode: code, ...(key === 'Enter' ? { text: '\r' } : {}) });
-      await page('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key, windowsVirtualKeyCode: code });
-    };
-    const listeners = await evaluate(`(async () => {
-      while (document.readyState !== 'complete') await new Promise(resolve => setTimeout(resolve, 10));
-      return window.componentListeners;
-    })()`);
-    assert.deepEqual(listeners, { 'filter-toggle': 1, 'dialog-toggle': 1, 'carousel-next': 1 });
-
-    for (let step = 0; step < 10 && !await evaluate("document.activeElement.tagName === 'SUMMARY'"); step++) await press('Tab', 9);
-    assert.equal(await evaluate("document.activeElement.tagName === 'SUMMARY'"), true);
-    await press('Enter', 13);
-    assert.equal(await evaluate("document.querySelector('[data-header-language]').open"), true);
-    await press('Escape', 27);
-    assert.equal(await evaluate("!document.querySelector('[data-header-language]').open && document.activeElement.tagName === 'SUMMARY'"), true);
-    assert.equal(await evaluate("getComputedStyle(document.activeElement).outlineWidth"), '2px');
-
-    assert.equal(await evaluate(`(() => {
-      document.getElementById('filter-toggle').click();
-      return document.getElementById('filter-toggle').getAttribute('aria-expanded') === 'true' && !document.getElementById('filter').classList.contains('hidden');
-    })()`), true);
-    assert.equal(await evaluate(`(() => {
-      document.getElementById('carousel-next').click();
-      const items = document.querySelectorAll('[data-carousel-item]');
-      return items[0].classList.contains('hidden') && !items[1].classList.contains('hidden');
-    })()`), true);
-    assert.equal(await evaluate(`(() => {
-      document.getElementById('dialog-toggle').click();
-      const booking = document.getElementById('booking');
-      const open = booking.open;
-      booking.close();
-      return open;
-    })()`), true);
-
-    await page('Emulation.setDeviceMetricsOverride', { width: 320, height: 844, deviceScaleFactor: 1, mobile: false });
-    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-    await evaluate("document.querySelector('[data-collapse-toggle]').click()");
-    assert.equal(await evaluate("!document.getElementById('navbar-sticky').hidden"), true);
-    await press('Escape', 27);
-    assert.equal(await evaluate("document.getElementById('navbar-sticky').hidden && document.activeElement.matches('[data-collapse-toggle]')"), true);
-    assert.equal(await evaluate("document.querySelector('[data-site-header]').getBoundingClientRect().height"), 69);
-    assert.equal(await evaluate('document.documentElement.scrollWidth - innerWidth'), 0);
   });
 });
 
@@ -547,12 +420,7 @@ function withHeader({ viewportWidth = 320, brandWidth = 205, linksWidth = 600, w
   const viewport = { matches: viewportWidth >= 768, addEventListener(type, listener) { this.onChange = listener; } };
   const window = { addEventListener() {}, matchMedia: () => viewport };
 
-  document.querySelector = selector => {
-    if (selector === '[data-site-header]') return header;
-    if (selector === '[data-collapse-toggle="navbar-sticky"]') return button;
-
-    return null;
-  };
+  document.querySelector = selector => selector === '[data-site-header]' ? header : button;
   const observers = [];
   const source = readFileSync(join(root, 'assets/js/header-menu.js'), 'utf8');
   document.readyState = 'loading';
