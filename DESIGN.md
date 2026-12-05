@@ -2,6 +2,17 @@
 
 Temaet gir Balevik IT-nettsidene et rolig, tydelig og personlig uttrykk, med Balestrand og Leikanger Auto som referanser. Gjenbruk prinsippene, ikke kundenes seksjoner eller ordlyd. Felles header/footer, lesbar tekst og luft samler identiteten; kundens farger, fonter, bilder og innhold gjør nettstedet unikt.
 
+## Før du starter: still noen få spørsmål
+
+Avklar virksomheten før du velger palett og uttrykk:
+
+1. Hva slags virksomhet er dette, og hva skiller den fra andre?
+2. Hvem er kundene, og hvilken tone skal siden ha (rolig og faglig, varm og personlig, eller praktisk og rett på sak)?
+3. Hva er det viktigste en besøkende skal gjøre (bestille time, ta kontakt, lese priser)?
+4. Finnes det allerede en logo, primærfarge eller ekte bilder å bygge paletten og uttrykket rundt?
+
+Svarene styrer fargetemperatur, fonter og hvilke handlinger som får plass i headeren.
+
 ## Enkel oppstart
 
 Bruk temaet som submodul og README-oppsettet for `package.json`, `hugo.toml` og `content/_index.md`. Start med standardprofilen. Lokale templates definerer bare `main`; ikke kopier base-layout, header eller footer.
