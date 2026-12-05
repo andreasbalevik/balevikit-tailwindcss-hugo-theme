@@ -5,9 +5,8 @@
     {{ partial "components/prose-content.html" . }}
   </div>
 </div>
-<div class="bg-surface text-on-surface">
-<div class="container">
-  <section aria-labelledby="images-title">
+<section aria-labelledby="images-title" class="bg-surface text-on-surface">
+  <div class="container">
     <h2 id="images-title" class="mt-0 mb-6 text-2xl font-medium text-on-surface md:text-3xl">{{ i18n "image" }}</h2>
     <div class="grid gap-8 md:grid-cols-2">
       {{ range slice "card" "square" "thumbnail" }}
@@ -21,7 +20,6 @@
       {{ partial "components/images/image.html" (dict "src" "images/example1.jpg" "alt" (i18n "demo-image") "preset" "hero" "imgClass" "w-full h-auto rounded-md object-cover") }}
       <figcaption class="mt-3">hero · {{ i18n "image" }}</figcaption>
     </figure>
-  </section>
-</div>
-</div>
+  </div>
+</section>
 {{ end }}
