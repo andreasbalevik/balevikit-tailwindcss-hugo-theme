@@ -11,9 +11,9 @@
       {{ end }}
     </div>
     {{ end }}
-    <div class="flex flex-col gap-4 border-t border-current/30 pt-6 text-sm md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-4 border-t border-on-secondary/30 pt-6 text-sm text-on-secondary/80 md:flex-row md:items-center md:justify-between">
       <p class="wrap-anywhere">&copy; {{ now.Year }} {{ site.Title }}. {{ i18n "rights-reserved" }}</p>
-      <a href="https://balevikit.no/" class="inline-flex min-h-11 items-center rounded-md underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ i18n "site-credit" }}</a>
+      <a href="https://balevikit.no/" class="inline-flex min-h-11 items-center rounded-md text-on-secondary/80 hover:text-on-secondary transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ i18n "site-credit" }}</a>
     </div>
   </div>
   {{ partial "components/to-top-button.html" . }}

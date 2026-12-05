@@ -1,16 +1,16 @@
 {{ $column := .column }}
-<div class="space-y-4">
+<div class="space-y-4 text-on-secondary/80">
   {{ with $column.text }}<p>{{ . }}</p>{{ end }}
   {{ if and $column.contact (partial "layout/footer/has-content.html" (dict "contact" true)) }}
   <address class="not-italic">
     {{ with site.Params.email }}
-    <a href="mailto:{{ . }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-md underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+    <a href="mailto:{{ . }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-md text-on-secondary/80 hover:text-on-secondary transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
       <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
       <span class="min-w-0 wrap-anywhere">{{ . }}</span>
     </a>
     {{ end }}
     {{ with site.Params.phone }}
-    <a href="tel:{{ replaceRE `[^+0-9]` "" . }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-md underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+    <a href="tel:{{ replaceRE `[^+0-9]` "" . }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-md text-on-secondary/80 hover:text-on-secondary transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
       <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
       <span class="min-w-0 wrap-anywhere">{{ . }}</span>
     </a>
@@ -32,7 +32,7 @@
   {{ if partial "layout/footer/has-content.html" (dict "links" $column.links) }}
   <ul>
     {{ range $column.links }}
-      {{ if and .label .url }}<li><a href="{{ partial "layout/link.html" .url }}" class="flex min-h-11 items-center rounded-md underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ .label }}</a></li>{{ end }}
+      {{ if and .label .url }}<li><a href="{{ partial "layout/link.html" .url }}" class="flex min-h-11 items-center rounded-md text-on-secondary/80 hover:text-on-secondary transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ .label }}</a></li>{{ end }}
     {{ end }}
   </ul>
   {{ end }}
@@ -49,7 +49,7 @@
       {{ $network := . }}
       {{ $label := index $labels . }}
       {{ with index site.Params.social . }}
-      <li><a href="{{ . }}" class="flex min-h-11 min-w-11 items-center justify-center rounded-md bg-on-secondary/10 p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" aria-label="{{ $label }}" target="_blank" rel="noopener">
+      <li><a href="{{ . }}" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-on-secondary/10 p-2.5 hover:bg-on-secondary/20 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" aria-label="{{ $label }}" target="_blank" rel="noopener">
         {{ if eq $network "tripadvisor" }}
           {{ $label }}
         {{ else }}
