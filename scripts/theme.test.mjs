@@ -61,12 +61,25 @@ test('Demo uses real translated navigation, mixed footers, two profiles and unch
   assert.match(languageNavigation, /aria-current="true"[^>]*>Norsk<\/span>/);
   assert.match(languageNavigation, /href="\/en\/"[^>]*lang="en"[^>]*>English<\/a>/);
   assert.match(languageNavigation, /href="\/de\/"[^>]*lang="de"[^>]*>Deutsch<\/a>/);
-  assert.ok(header(nb).indexOf(languageNavigation) < header(nb).indexOf('id="navbar-sticky"'));
+  assert.ok(header(nb).indexOf(languageNavigation) > header(nb).indexOf('id="navbar-sticky"'));
+  assert.ok(header(nb).indexOf('data-collapse-toggle') < header(nb).indexOf(languageNavigation));
+  assert.match(header(nb).match(/<ul data-header-links[^>]*>/)[0], /justify-center/);
+  assert.doesNotMatch(header(en).match(/<ul data-header-links[^>]*>/)[0], /justify-center/);
   const toggle = header(nb).match(/<button[\s\S]*?<\/button>/)[0];
   assert.equal((toggle.match(/<svg /g) || []).length, 2);
   assert.doesNotMatch(toggle, /data-lucide|<use /);
   const navigation = header(nb).match(/<nav id="navbar-sticky"[\s\S]*?<\/nav>/)[0];
-  assert.match(navigation, /Ring oss[\s\S]*Send forespørsel/);
+  assert.doesNotMatch(navigation, /Ring oss|Send forespørsel/);
+  assert.match(header(nb), /<div data-header-actions[\s\S]*Ring oss[\s\S]*Send forespørsel/);
+  assert.equal((navigation.match(/<li>/g) || []).length, 6);
+  assert.match(toggle, /data-menu-label[^>]*>Meny<\/span>/);
+  assert.match(toggle, /border border-on-dominant\/30/);
+  assert.match(header(en), /data-menu-label[^>]*>Menu<\/span>/);
+  assert.match(header(de), /data-menu-label[^>]*>Menü<\/span>/);
+  for (const anchor of ['images-title', 'card-example', 'square-example', 'hero-example']) {
+    assert.match(navigation, new RegExp(`href="/#${anchor}"`));
+    assert.match(nb, new RegExp(`id="${anchor}"`));
+  }
   assert.match(footer(nb), /<dl[\s\S]*Mandag–fredag/);
   assert.match(footer(nb), /lokal innholdspartial/);
   assert.match(footer(nb), /demonstrasjon-med-en-svaert-lang-epostadresse@example.org/);

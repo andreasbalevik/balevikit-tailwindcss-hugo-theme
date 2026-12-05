@@ -8,13 +8,13 @@
     <h2 id="images-title" class="mt-0 mb-6 text-2xl font-medium md:text-3xl">{{ i18n "image" }}</h2>
     <div class="grid gap-8 md:grid-cols-2">
       {{ range slice "card" "square" "thumbnail" }}
-      <figure class="min-w-0">
+      <figure id="{{ . }}-example" class="min-w-0 scroll-mt-24">
         {{ partial "components/images/image.html" (dict "src" "images/example1.jpg" "alt" (i18n "demo-image") "preset" . "imgClass" "w-full h-auto rounded-md object-cover") }}
         <figcaption class="mt-3">{{ . }}</figcaption>
       </figure>
       {{ end }}
     </div>
-    <figure class="mt-8">
+    <figure id="hero-example" class="mt-8 scroll-mt-24">
       {{ partial "components/images/image.html" (dict "src" "images/example1.jpg" "alt" (i18n "demo-image") "preset" "hero" "imgClass" "w-full h-auto rounded-md object-cover") }}
       <figcaption class="mt-3">hero · {{ i18n "image" }}</figcaption>
     </figure>

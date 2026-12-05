@@ -42,3 +42,6 @@
   translation: "Handelsregisternummer"
 - id: demo-image
   translation: "Beispiel für Bildzuschnitt"
+
+- id: menu
+  translation: "Menü"

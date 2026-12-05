@@ -4,7 +4,7 @@
 {{ $navigation := or site.Menus.main $actions }}
 <header data-site-header class="group/header relative z-100 border-b border-on-dominant/20 bg-dominant text-on-dominant data-[layout]:sticky data-[layout]:top-0">
   <div data-header-row class="container py-3! flex flex-wrap items-center justify-between gap-x-4 gap-y-3 group-data-[layout]/header:flex-nowrap">
-    <a data-header-brand href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}" class="flex min-h-11 min-w-0 max-w-full flex-1 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+    <a data-header-brand href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}" class="flex min-h-11 min-w-0 max-w-full flex-1 items-center gap-3 group-data-[layout=inline]/header:flex-none rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
       {{ $logo := false }}
       {{ with site.Params.logo }}{{ $logo = resources.Get . }}{{ end }}
       {{ with $logo }}
@@ -17,25 +17,20 @@
       {{ end }}
     </a>
 
-    <div data-header-tools class="flex shrink-0 items-center gap-[8px] {{ if not $page.Translations }}group-data-[layout=inline]/header:hidden{{ end }}">
-      {{ with $page.Translations }}{{ partial "layout/language.html" . }}{{ end }}
-      {{ if $navigation }}{{ partial "layout/mobile-menu-button.html" . }}{{ end }}
-    </div>
-
     {{ if $navigation }}
-    <nav id="navbar-sticky" aria-label="{{ i18n "navigation" }}" class="w-full group-data-[layout=inline]/header:w-auto group-data-[layout=compact]/header:absolute group-data-[layout=compact]/header:inset-x-0 group-data-[layout=compact]/header:top-full group-data-[layout=compact]/header:max-h-[calc(100dvh-100%)] group-data-[layout=compact]/header:overflow-y-auto group-data-[layout=compact]/header:border-b group-data-[layout=compact]/header:border-on-dominant/20 group-data-[layout=compact]/header:bg-dominant group-data-[layout=compact]/header:p-4 data-[measuring]:absolute data-[measuring]:invisible">
-      <div data-header-content class="group/nav flex flex-col gap-4 data-[layout=inline]:w-max data-[layout=inline]:flex-row data-[layout=inline]:items-center">
+    <nav id="navbar-sticky" aria-label="{{ i18n "navigation" }}" class="min-w-0 w-full group-data-[layout=inline]/header:w-auto group-data-[layout=inline]/header:flex-1 group-data-[layout=compact]/header:absolute group-data-[layout=compact]/header:inset-x-0 group-data-[layout=compact]/header:top-full group-data-[layout=compact]/header:max-h-[calc(100dvh-100%)] group-data-[layout=compact]/header:overflow-y-auto group-data-[layout=compact]/header:border-b group-data-[layout=compact]/header:border-on-dominant/20 group-data-[layout=compact]/header:bg-dominant group-data-[layout=compact]/header:p-4 data-[measuring]:absolute data-[measuring]:invisible">
+      <div data-header-content class="group/nav flex flex-col gap-4 data-[layout=inline]:w-full data-[layout=inline]:flex-row data-[layout=inline]:items-center data-[layout=inline]:justify-end data-[measuring]:w-max!">
         {{ with site.Menus.main }}
-        <ul class="flex flex-col gap-2 group-data-[layout=inline]/nav:flex-row group-data-[layout=inline]/nav:items-start">
+        <ul data-header-links class="flex flex-col gap-2 group-data-[layout=inline]/nav:flex-row group-data-[layout=inline]/nav:items-start {{ if $actions }}group-data-[layout=inline]/nav:flex-1 group-data-[layout=inline]/nav:justify-center{{ end }}">
           {{ range .Sort }}
             {{ $active := or ($page.IsMenuCurrent "main" .) (eq $page.RelPermalink .URL) }}
             {{ $ancestor := $page.HasMenuCurrent "main" . }}
             <li>
-              <a href="{{ .URL }}" class="flex min-h-11 min-w-11 items-center rounded-md px-3 py-2 text-lg tracking-wide wrap-anywhere underline-offset-4 hover:bg-accent hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant group-data-[layout=inline]/nav:whitespace-nowrap {{ if or $active $ancestor }}font-semibold underline{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
+              <a href="{{ .URL }}" class="flex min-h-11 min-w-11 items-center rounded-md px-3 py-2 text-lg tracking-wide wrap-anywhere underline-offset-4 hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant group-data-[layout=inline]/nav:whitespace-nowrap {{ if or $active $ancestor }}font-semibold underline{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
               {{ with .Children }}
               <ul class="pl-4">
                 {{ range . }}
-                <li><a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 wrap-anywhere underline-offset-4 hover:bg-accent hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant group-data-[layout=inline]/nav:whitespace-nowrap" {{ if $page.IsMenuCurrent "main" . }}aria-current="page"{{ end }}>{{ .Name }}</a></li>
+                <li><a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 wrap-anywhere underline-offset-4 hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant group-data-[layout=inline]/nav:whitespace-nowrap" {{ if $page.IsMenuCurrent "main" . }}aria-current="page"{{ end }}>{{ .Name }}</a></li>
                 {{ end }}
               </ul>
               {{ end }}
@@ -43,21 +38,26 @@
           {{ end }}
         </ul>
         {{ end }}
-
-        {{ if $actions }}
-        <div class="flex items-center gap-3">
-          {{ range slice "secondary" "primary" }}
-            {{ $kind := . }}
-            {{ with index $header . }}
-              {{ if and .label .url }}
-              <a href="{{ partial "layout/link.html" .url }}" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-4 py-2 font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant group-data-[layout=inline]/nav:whitespace-nowrap {{ if eq $kind "primary" }}border-accent bg-accent text-on-accent{{ else }}border-current{{ end }}">{{ .label }}</a>
-              {{ end }}
-            {{ end }}
-          {{ end }}
-        </div>
-        {{ end }}
       </div>
     </nav>
     {{ end }}
+
+    {{ if $actions }}
+    <div data-header-actions class="group/actions flex min-w-0 max-w-full items-center gap-3 data-[layout=inline]:max-w-none data-[layout=inline]:shrink-0 data-[measuring]:w-max!">
+      {{ range slice "secondary" "primary" }}
+        {{ $kind := . }}
+        {{ with index $header . }}
+          {{ if and .label .url }}
+          <a href="{{ partial "layout/link.html" .url }}" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-4 py-2 font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant group-data-[layout=inline]/actions:whitespace-nowrap {{ if eq $kind "primary" }}border-accent bg-accent text-on-accent{{ else }}border-current hover:bg-primary/20{{ end }}">{{ .label }}</a>
+          {{ end }}
+        {{ end }}
+      {{ end }}
+    </div>
+    {{ end }}
+
+    <div data-header-tools class="ml-auto flex data-[measuring]:flex! shrink-0 items-center gap-[8px] {{ if not $page.Translations }}group-data-[layout=inline]/header:hidden{{ end }}">
+      {{ if $navigation }}{{ partial "layout/mobile-menu-button.html" . }}{{ end }}
+      {{ with $page.Translations }}{{ partial "layout/language.html" . }}{{ end }}
+    </div>
   </div>
 </header>

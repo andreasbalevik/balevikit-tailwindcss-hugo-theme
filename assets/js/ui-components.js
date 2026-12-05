@@ -199,8 +199,10 @@ function setupMobileMenu() {
   const row = header?.querySelector('[data-header-row]');
   const brand = header?.querySelector('[data-header-brand]');
   const content = menu?.querySelector('[data-header-content]');
+  const actions = header?.querySelector('[data-header-actions]');
+  const tools = header?.querySelector('[data-header-tools]');
 
-  if (!button || !menu || !header || !row || !brand || !content) return;
+  if (!button || !menu || !header || !row || !brand || !content || !tools) return;
 
   let compact = false;
   let scheduled = false;
@@ -223,6 +225,7 @@ function setupMobileMenu() {
     menu.dataset.measuring = '';
     menu.hidden = false;
     content.dataset.layout = 'inline';
+    content.dataset.measuring = '';
 
     const rowStyle = getComputedStyle(row);
     const available = row.clientWidth
@@ -234,19 +237,62 @@ function setupMobileMenu() {
       return width + childWidth;
     }, 0) + Math.max(0, brandChildren.length - 1) * parseFloat(getComputedStyle(brand).columnGap);
     const languageWidth = header.querySelector('[data-header-language]')?.getBoundingClientRect().width || 0;
-    const gaps = parseFloat(rowStyle.columnGap) * (languageWidth ? 2 : 1);
-    const required = brandWidth + content.scrollWidth + languageWidth + gaps;
+    const rowGap = parseFloat(rowStyle.columnGap);
+
+    if (actions) {
+      actions.dataset.layout = 'inline';
+      actions.dataset.measuring = '';
+    }
+
+    const actionWidth = actions?.getBoundingClientRect().width || 0;
+    const linksWidth = menu.querySelector('[data-header-links]')?.scrollWidth || 0;
+    const inlineGaps = rowGap * (1 + Number(Boolean(actions)) + Number(Boolean(languageWidth)));
+    const required = brandWidth + linksWidth + actionWidth + languageWidth + inlineGaps;
+
+    tools.dataset.measuring = '';
+    button.hidden = false;
+    button.dataset.label = 'visible';
+    const compactGaps = rowGap * (1 + Number(Boolean(actions)));
+    const minimumBrandWidth = brandChildren.reduce((width, child) => {
+      const childWidth = Math.max(child.scrollWidth, child.getBoundingClientRect().width);
+      const canShrink = getComputedStyle(child).flexShrink !== '0';
+
+      return width + (canShrink ? Math.min(childWidth, 44) : childWidth);
+    }, 0) + Math.max(0, brandChildren.length - 1) * parseFloat(getComputedStyle(brand).columnGap);
+    const labelledToolsWidth = tools.getBoundingClientRect().width;
+    const showLabel = minimumBrandWidth + labelledToolsWidth + rowGap <= available;
+    button.dataset.label = showLabel ? 'visible' : 'hidden';
+    const keepActions = minimumBrandWidth + actionWidth + tools.getBoundingClientRect().width + compactGaps <= available;
 
     compact = required > available;
     header.dataset.layout = compact ? 'compact' : 'inline';
     content.dataset.layout = header.dataset.layout;
+    button.dataset.label = compact && showLabel ? 'visible' : 'hidden';
     delete menu.dataset.measuring;
+    delete content.dataset.measuring;
     button.hidden = !compact;
+    delete tools.dataset.measuring;
+
+    if (actions) {
+      const actionParent = compact && !keepActions ? content : row;
+
+      if (actions.parentElement !== actionParent) {
+        if (actionParent === row) row.insertBefore(actions, tools);
+        else content.append(actions);
+      }
+
+      actions.dataset.layout = compact && !keepActions ? 'compact' : 'inline';
+      delete actions.dataset.measuring;
+    }
 
     const open = compact && wasCompact && wasOpen;
     setMenu(open, compact && !open && menu.contains(focused));
 
-    if (!compact && focused === button) menu.querySelector('a[href]')?.focus();
+    if (actions?.contains(focused) && (!menu.hidden || actions.parentElement === row)) focused.focus();
+    if (!compact && focused === button) {
+      const firstLink = menu.querySelector('a[href]') || actions?.querySelector('a[href]');
+      firstLink?.focus();
+    }
   }
 
   function scheduleLayout() {
@@ -272,7 +318,10 @@ function setupMobileMenu() {
 
   button.addEventListener('click', () => {
     if (language) language.open = false;
-    setMenu(button.getAttribute('aria-expanded') !== 'true');
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    setMenu(open);
+
+    if (open) menu.querySelector('a[href]')?.focus();
   });
 
   header.addEventListener('keydown', event => {
@@ -290,10 +339,8 @@ function setupMobileMenu() {
     if (compact && !header.contains(event.target)) setMenu(false);
   });
 
-  menu.querySelectorAll('a[href]').forEach(link => {
-    link.addEventListener('click', () => {
-      if (compact) setMenu(false, true);
-    });
+  menu.addEventListener('click', event => {
+    if (compact && event.target.closest('a[href]')) setMenu(false, true);
   });
 }
 

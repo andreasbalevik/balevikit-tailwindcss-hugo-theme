@@ -44,3 +44,6 @@
   translation: "Company registration no."
 - id: demo-image
   translation: "Image cropping demonstration"
+
+- id: menu
+  translation: "Menu"

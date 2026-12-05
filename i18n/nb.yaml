@@ -44,3 +44,6 @@
   translation: "Org.nr."
 - id: demo-image
   translation: "Demo av bildebeskjæring"
+
+- id: menu
+  translation: "Meny"

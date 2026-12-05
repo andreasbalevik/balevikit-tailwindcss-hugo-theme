@@ -24,3 +24,6 @@
   translation: "Personvernerklæring"
 - id: scrollToTop
   translation: "Gå til toppen"
+
+- id: menu
+  translation: "Meny"
