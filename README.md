@@ -252,7 +252,9 @@ Language links appear only for actual `.Translations` of the current page, with 
 
 The header uses a regular **1024px (`lg:`) breakpoint**. Below it, JavaScript shows a menu button and toggles navigation and actions together. Above it, navigation and actions are visible and may wrap when content needs more space. The brand title may truncate; its accessible name remains complete. There is no width measurement, DOM relocation, fixed-height promise or first-paint bootstrap.
 
-One deferred `ui-components.js` owns the mobile menu, language selector and existing dropdown/modal/carousel behaviour. Do not initialize the same controls in a local script. Opening the menu focuses its first link; Escape closes it and returns focus to the button. Outside click and focus leaving the header close it. There is no modal, focus trap or body lock for navigation. Without JavaScript, the menu button is hidden and navigation/actions remain visible in normal flow.
+One deferred `assets/js/theme.js` owns the mobile menu, language selector and the theme carousel with its fullscreen view (`components/images/carousel.html`). Do not initialize the same controls in a local script. Opening the menu focuses its first link; Escape closes it and returns focus to the button. Outside click and focus leaving the header close it. There is no modal, focus trap or body lock for navigation. Without JavaScript, the menu button is hidden and navigation/actions remain visible in normal flow.
+
+`theme.js` contains only JavaScript that is part of the theme. Site-specific JavaScript, such as booking modals, filters, custom galleries or native `<dialog>` handling, belongs in the site's own file (for example `assets/js/site.js`) loaded from the site's `layouts/partials/custom-script.html`. Do not override `layouts/partials/utils/js.html` or put site logic in `theme.js`. The theme's fullscreen carousel never controls `<dialog>` elements.
 
 ## Footer
 

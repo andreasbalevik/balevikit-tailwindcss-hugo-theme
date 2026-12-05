@@ -1,81 +1,9 @@
 /**
- * Lightweight UI Components — Carousel, Dropdown, Modal
+ * Theme JavaScript — only behaviour for the theme's own components:
+ * header mobile menu, language selector and components/images/carousel.html.
+ * Site-specific JavaScript belongs in the site's own script, loaded via
+ * layouts/partials/custom-script.html, not in this file.
  */
-
-// ============================================================================
-// MODAL FUNCTIONALITY
-// ============================================================================
-
-function setupModals() {
-  document.querySelectorAll('[data-modal-target]').forEach(button => {
-    button.addEventListener('click', function(e) {
-      e.preventDefault();
-      const modal = document.getElementById(this.getAttribute('data-modal-target'));
-      if (modal) {
-        modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-      }
-    });
-  });
-
-  document.querySelectorAll('[data-modal-toggle]').forEach(closeBtn => {
-    closeBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      const modal = document.getElementById(this.getAttribute('data-modal-toggle'));
-      if (modal) {
-        modal.classList.add('hidden');
-        document.body.style.overflow = '';
-      }
-    });
-  });
-
-  document.querySelectorAll('[role="dialog"]').forEach(modal => {
-    modal.addEventListener('click', function(e) {
-      if (e.target === this) {
-        this.classList.add('hidden');
-        document.body.style.overflow = '';
-      }
-    });
-  });
-
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('[role="dialog"]').forEach(modal => {
-        modal.classList.add('hidden');
-        document.body.style.overflow = '';
-      });
-    }
-  });
-}
-
-// ============================================================================
-// DROPDOWN FUNCTIONALITY
-// ============================================================================
-
-function setupDropdowns() {
-  document.querySelectorAll('[data-dropdown-toggle]').forEach(button => {
-    button.addEventListener('click', function(e) {
-      e.stopPropagation();
-      const dropdown = document.getElementById(this.getAttribute('data-dropdown-toggle'));
-      if (dropdown) {
-        dropdown.classList.toggle('hidden');
-        this.setAttribute('aria-expanded', !dropdown.classList.contains('hidden'));
-      }
-    });
-  });
-
-  document.addEventListener('click', function(e) {
-    document.querySelectorAll('[data-dropdown-toggle]').forEach(button => {
-      const dropdown = document.getElementById(button.getAttribute('data-dropdown-toggle'));
-      if (dropdown && !dropdown.classList.contains('hidden')) {
-        if (!button.contains(e.target) && !dropdown.contains(e.target)) {
-          dropdown.classList.add('hidden');
-          button.setAttribute('aria-expanded', 'false');
-        }
-      }
-    });
-  });
-}
 
 // ============================================================================
 // CAROUSEL FUNCTIONALITY
@@ -231,8 +159,6 @@ function setupLanguageSelector() {
 document.addEventListener('DOMContentLoaded', function() {
   setupMobileMenu();
   setupLanguageSelector();
-  setupModals();
-  setupDropdowns();
 
   // Initialize all carousels and store by ID
   const carousels = new Map();
@@ -251,11 +177,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
+  // Native <dialog> elements belong to the site; the theme never controls them.
+  const getFullscreenModal = id => {
+    const modal = document.getElementById(id);
+    return modal && modal.tagName !== 'DIALOG' ? modal : null;
+  };
+
   // Fullscreen open buttons
   document.querySelectorAll('[data-open-modal]').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      const modal = document.getElementById(btn.dataset.openModal);
+      const modal = getFullscreenModal(btn.dataset.openModal);
       if (!modal) return;
 
       modal.classList.remove('hidden');
@@ -276,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function() {
     el.addEventListener('click', e => {
       // Only close if clicking the backdrop itself (not children), or if it's a button
       if (el.tagName === 'BUTTON' || e.target === el) {
-        const modal = document.getElementById(el.dataset.closeModal);
+        const modal = getFullscreenModal(el.dataset.closeModal);
         if (modal) {
           modal.classList.add('hidden');
           document.body.style.overflow = '';
@@ -288,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Keyboard navigation for open fullscreen modals
   document.addEventListener('keydown', e => {
     document.querySelectorAll('[data-carousel-fullscreen-modal]').forEach(modal => {
-      if (modal.classList.contains('hidden')) return;
+      if (modal.tagName === 'DIALOG' || modal.classList.contains('hidden')) return;
       const fsId = modal.dataset.carouselFullscreenModal;
       const fs = carousels.get(fsId);
       if (!fs) return;

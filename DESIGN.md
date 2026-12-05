@@ -40,7 +40,8 @@ Dette er ikke en kontrastgaranti for bildeoverlegg, lokale komponenter eller foo
 - Under 1024 px (`lg:`) toggles meny og handlinger sammen. Fra 1024 px er de synlige og kan brytes over flere linjer. Ingen måle-JS, DOM-flytting eller fast høyde.
 - Med JS: menyknapp, `aria-expanded`, Escape med fokusretur og lukking ved klikk/fokus utenfor. Uten JS: synlig navigasjon og handlinger, skjult menyknapp. Headeren er ikke en modal.
 - Footer har 1–3 enkle kolonner med tekst, kontakt, lenker, sosiale ikoner og åpningstider. En lokal partial kan fylle kolonneinnhold, ikke erstatte rammen. Krediteringen er språktilpasset.
-- Én `ui-components.js` i temaet eier felles komponentatferd. Ikke initialiser samme kontroller i parallelle nettstedsskript. Kundens forretningslogikk tilhører fortsatt nettstedet.
+- `assets/js/theme.js` inneholder kun JS som er del av temaet: mobilmeny, språkvelger og temaets karusell med fullskjerm (`components/images/carousel.html`). Ikke initialiser samme kontroller i nettstedets JS.
+- Nettstedsspesifikk JS (booking-modaler, filtre, egne gallerier, native `<dialog>`) skilles ut i nettstedets egen fil, for eksempel `assets/js/site.js`, lastet via `layouts/partials/custom-script.html`. Ikke overskriv `layouts/partials/utils/js.html` og ikke legg nettstedslogikk i `theme.js`.
 
 ## AI og vedlikehold
 

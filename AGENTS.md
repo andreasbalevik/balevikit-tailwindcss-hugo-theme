@@ -38,8 +38,9 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 ### Lokale partials
 
 - Nye prosjektspesifikke partials under `layouts/partials/components/`.
-- Overstyr en theme-partial ved å legge en fil med samme relative sti i prosjektets `layouts/partials/` (Hugo foretrekker prosjektet). Eksempler: `utils/js.html`, `custom-script.html`, `seo/json-ld/_localbusiness.html`.
-- Temaets `ui-components.js` eier felles mobilmeny, språkvelger, dropdown, modal og karusell. Ikke registrer samme kontroller i nettstedets JS. Headeren bruker `lg:` (1024 px), ikke innholdsmåling.
+- Overstyr en theme-partial ved å legge en fil med samme relative sti i prosjektets `layouts/partials/` (Hugo foretrekker prosjektet). Eksempler: `custom-script.html`, `seo/json-ld/_localbusiness.html`.
+- Temaets `assets/js/theme.js` inneholder kun JS for temaets egne komponenter: mobilmeny, språkvelger og karusell. Ikke registrer samme kontroller i nettstedets JS.
+- Nettstedsspesifikk JS (booking, filtre, egne gallerier, `<dialog>`) legges i nettstedets egen fil lastet via `custom-script.html`. Ikke overskriv `utils/js.html`. Headeren bruker `lg:` (1024 px), ikke innholdsmåling.
 
 ### SEO / structured data
 
