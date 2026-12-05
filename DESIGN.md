@@ -37,6 +37,12 @@ Velg 3–5 harmoniske farger (for eksempel fra Coolors eller Color Hunt) og ford
 4. **Handling (10 %)** – `accent`: knapper, aktive menylenker og prosa-lenker; minst 4,5:1 mot hvit.
 5. **Valgfri detalj** – én støttefarge brukt sparsomt i nettstedets `custom.css` (badges, detaljer), aldri brødtekst.
 
+**Fargeharmoni:**
+
+- **Standard:** Bruk en monokromatisk eller dempet analog palett rundt kundens primærfarge. `dominant`, `surface` og `secondary` holder samme fargetemperatur: lyse tints til `dominant`/`surface` og en mørk shade til `secondary`.
+- **Trenger kunden tydeligere kontrast?** Hold `dominant`, `surface` og `secondary` i en rolig, nøytral eller monokromatisk familie, og bruk komplementærfargen kun på `accent` (minst 4,5:1 mot hvit).
+- **Unngå** mettede komplementærfarger og triadiske/tetradiske paletter på store bakgrunnsflater.
+
 60–30–10 er visuell balanse, ikke en pikselkvote. Ikke lag seksjoner for å fylle en prosent. Språk og profil er uavhengige valg; demoens oversettelser viser bare ulike alternativer.
 
 Farger bruker `#RRGGBB`. Temaet beregner svart/hvit forgrunn på dominant/surface/secondary og krever minst 4,5:1 mellom accent og hvit for primærhandlinger. Prose-lenker er understreket og bruker accent når den er lesbar mot dominant, ellers flatens forgrunn.
