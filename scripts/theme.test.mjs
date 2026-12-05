@@ -5,6 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { withChromium } from './chromium.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 
@@ -135,6 +136,82 @@ test('Legacy contact, social and footer menu still work without design configura
     const cssPath = html.match(/href="(\/css\/styles[^\"]+)"/)[1];
     const css = readFileSync(join(source, 'public', cssPath), 'utf8');
     assert.match(css, /\.min-h-11\{/);
+  });
+});
+
+test('A long title and logo keep a single 69 px compact header at 320 px without overflow', {
+  skip: !process.env.CHROME_BIN && 'Set CHROME_BIN to an installed Chromium executable for rendered header checks'
+}, async () => {
+  let html;
+
+  withSite(`[params]\nlogo = 'images/example1.jpg'\nlogo_title = true\n[[menus.main]]\nname = 'Kontakt'\nurl = '/kontakt/'\n[[menus.main]]\nname = 'Referanser'\nurl = '/referanser/'\n[languages.nb]\nlanguageName = 'Norsk'\n[languages.en]\nlanguageName = 'English'`, (result, source) => {
+    assert.equal(result.status, 0, result.stderr);
+    html = readFileSync(join(source, 'public/index.html'), 'utf8')
+      .replace(/<link[^>]*href="(\/css\/[^"]+)"[^>]*>/g, (_, path) =>
+        `<style>${readFileSync(join(source, 'public', path), 'utf8')}</style>`)
+      .replace(/<script[^>]*\bsrc="[^"]*"[^>]*>[\s\S]*?<\/script>/g, '')
+      .replace(/ srcset="[^"]*"/g, '')
+      .replace(/<img src="[^"]*"/, `<img src="data:image/jpeg;base64,${readFileSync(join(root, 'assets/images/example1.jpg')).toString('base64')}"`);
+  }, '', source => {
+    const configPath = join(source, 'hugo.toml');
+    writeFileSync(configPath, readFileSync(configPath, 'utf8').replace("title = 'Test site'", "title = 'Balestrand Fjord Angling'"));
+    writeFileSync(join(source, 'content/_index.en.md'), '---\ntitle: English\n---\nEnglish content.');
+  });
+
+  await withChromium(async page => {
+    await page('Emulation.setDeviceMetricsOverride', { width: 320, height: 844, deviceScaleFactor: 1, mobile: false });
+    await page('Page.navigate', { url: `data:text/html;base64,${Buffer.from(html).toString('base64')}` });
+    const { result, exceptionDetails } = await page('Runtime.evaluate', {
+      expression: `(async () => {
+        while (!document.querySelector('[data-site-header]')) await new Promise(resolve => setTimeout(resolve, 10));
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const header = document.querySelector('[data-site-header]');
+        const brand = header.querySelector('[data-header-brand]');
+        const tools = header.querySelector('[data-header-tools]');
+        const button = tools.querySelector('button');
+        const title = brand.querySelector('span');
+        return {
+          height: header.getBoundingClientRect().height,
+          row: { display: getComputedStyle(header.querySelector('[data-header-row]')).display, padding: getComputedStyle(header.querySelector('[data-header-row]')).padding, wrap: getComputedStyle(header.querySelector('[data-header-row]')).flexWrap },
+          brandHeight: brand.getBoundingClientRect().height,
+          brandWidth: brand.getBoundingClientRect().width,
+          font: getComputedStyle(title).font,
+          brandTop: brand.getBoundingClientRect().top,
+          toolsTop: tools.getBoundingClientRect().top,
+          buttonWidth: button.getBoundingClientRect().width,
+          layout: header.dataset.layout,
+          name: brand.getAttribute('aria-label'),
+          title: title.textContent,
+          titleClipped: title.scrollWidth > title.clientWidth,
+          logoHeight: brand.querySelector('img').getBoundingClientRect().height,
+          overflow: document.documentElement.scrollWidth - innerWidth
+        };
+      })()`, awaitPromise: true, returnByValue: true
+    });
+    assert.equal(exceptionDetails, undefined);
+    const measured = result.value;
+    assert.equal(measured.height, 69, JSON.stringify(measured));
+    assert.equal(measured.brandTop, measured.toolsTop);
+    assert.equal(measured.layout, 'compact');
+    assert.equal(measured.buttonWidth, 44);
+    assert.equal(measured.name, 'Balestrand Fjord Angling');
+    assert.equal(measured.title, measured.name);
+    assert.equal(measured.titleClipped, true);
+    assert.equal(measured.logoHeight, 36);
+    assert.equal(measured.overflow, 0);
+
+    await page('Emulation.setDeviceMetricsOverride', { width: 1280, height: 844, deviceScaleFactor: 1, mobile: false });
+    const desktop = await page('Runtime.evaluate', {
+      expression: `(async () => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const header = document.querySelector('[data-site-header]');
+        const title = header.querySelector('[data-header-brand] span');
+        return { layout: header.dataset.layout, height: header.getBoundingClientRect().height, titleClipped: title.scrollWidth > title.clientWidth };
+      })()`, awaitPromise: true, returnByValue: true
+    });
+    assert.equal(desktop.result.value.layout, 'inline');
+    assert.equal(desktop.result.value.height, 69);
+    assert.equal(desktop.result.value.titleClipped, false);
   });
 });
 

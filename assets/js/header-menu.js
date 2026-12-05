@@ -30,7 +30,8 @@ function setupMobileMenu() {
     const wasOpen = button.getAttribute('aria-expanded') === 'true';
     const focused = document.activeElement;
 
-    // Measure the actual single-row content, even while the disclosure is closed.
+    // Measure the full brand, not its compact ellipsis, when checking desktop fit.
+    header.dataset.layout = 'inline';
     menu.dataset.measuring = '';
     menu.hidden = false;
     content.dataset.layout = 'inline';
@@ -59,8 +60,11 @@ function setupMobileMenu() {
     button.hidden = false;
     button.dataset.label = 'hidden';
     const iconWidth = button.getBoundingClientRect().width;
-    // If even the hamburger cannot fit beside the full brand, controls get their own row.
-    const brandReservation = brandWidth + iconWidth + rowGap <= available ? brandWidth + rowGap : 0;
+    // Keep one row: reserve the icon, and shorten only the title if necessary.
+    const brandReservation = Math.min(
+      brandWidth,
+      Math.max(0, available - iconWidth - rowGap)
+    ) + rowGap;
     const controlsAvailable = available - brandReservation;
     const keepActions = Boolean(actions)
       && actionWidth + iconWidth + rowGap <= controlsAvailable;
