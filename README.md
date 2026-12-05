@@ -246,7 +246,7 @@ Header menu links are set via `[[menus.main]]` (prefer `pageRef` for language-aw
   url = '/contact/'
 ```
 
-An action needs both label and URL; either or both may be omitted. Header action/footer link URLs support relative paths, fragments, HTTP(S), `tel:` and `mailto:`; unsupported schemes fail the build. Localize action labels and URLs under language-specific params. To disable an inherited action, set its label or URL to an empty string.
+An action needs both label and URL; either or both may be omitted. Header action/footer link URLs support relative paths, fragments, HTTP(S), `tel:` and `mailto:`; unsupported schemes fail the build. Localize action labels and URLs under language-specific params. To disable an inherited action, set its label or URL to an empty string. An action may set an optional `icon` (`phone`, `calendar`, `mail`, `arrow-right` or `external-link`) shown as a small inline icon before the label; other values are ignored with a build warning.
 
 Language links appear only for actual `.Translations` of the current page, with `lang`, `hreflang` and full language names. The native `details`/`summary` selector stays beside the brand and works without JavaScript. Escape, outside click and leaving the selector close it when JavaScript is enabled.
 

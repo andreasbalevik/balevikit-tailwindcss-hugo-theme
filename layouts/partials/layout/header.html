@@ -1,6 +1,13 @@
 {{ $page := . }}
 {{ $header := site.Params.header | default dict }}
 {{ $actions := or (and $header.primary.label $header.primary.url) (and $header.secondary.label $header.secondary.url) }}
+{{ $icons := dict
+  "phone" "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+  "calendar" "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+  "mail" "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"
+  "arrow-right" "M5 12h14M12 5l7 7-7 7"
+  "external-link" "M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+}}
 <header data-site-header class="relative z-100 border-b border-on-dominant/20 bg-dominant text-on-dominant">
   <div class="container py-3! flex flex-wrap items-center gap-3">
     <a href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}" class="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current lg:flex-none lg:max-w-xs">
@@ -43,7 +50,7 @@
             {{ $kind := . }}
             {{ with index $header . }}
               {{ if and .label .url }}
-              <a href="{{ partial "layout/link.html" .url }}" class="inline-flex min-h-11 min-w-0 max-w-full items-center justify-center rounded-md border px-4 py-2 font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant {{ if eq $kind "primary" }}border-accent bg-accent text-on-accent{{ else }}border-primary text-primary hover:bg-primary/20{{ end }}">{{ .label }}</a>
+              <a href="{{ partial "layout/link.html" .url }}" class="inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-md border px-4 py-2 font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant {{ if eq $kind "primary" }}border-accent bg-accent text-on-accent{{ else }}border-primary text-primary hover:bg-primary/20{{ end }}">{{ with .icon }}{{ with index $icons . }}<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ . }}"/></svg>{{ else }}{{ warnf "params.header.%s.icon %q is not supported" $kind . }}{{ end }}{{ end }}{{ .label }}</a>
               {{ end }}
             {{ end }}
           {{ end }}
