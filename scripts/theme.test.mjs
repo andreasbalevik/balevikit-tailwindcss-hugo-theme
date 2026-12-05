@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 const root = resolve(import.meta.dirname, '..');
 
-function withSite(config, check, customCss = '') {
+function withSite(config, check, customCss = '', prepare = () => {}) {
   const source = mkdtempSync(join(root, '.theme-check-'));
 
   try {
@@ -32,6 +32,8 @@ ${config}
   target = 'assets/notwatching/hugo_stats.json'
   disableWatch = true
 `);
+
+    prepare(source);
 
     const result = spawnSync('hugo', [], { cwd: source, encoding: 'utf8' });
     check(result, source);
@@ -128,6 +130,38 @@ test('Font-only configuration preserves custom.css colours and the inherited bod
     assert.doesNotMatch(design, /--color-|--font-body:/);
   }, customCss);
 });
+
+for (const [profile, dominant] of [['Dark', '#000000'], ['Light', '#ffffff']]) {
+  test(`${profile} dominant defaults preserve explicit component text colours`, () => {
+    withSite(`[params.design]\ndominant = "${dominant}"`, (result, source) => {
+      assert.equal(result.status, 0, result.stderr);
+      const html = readFileSync(join(source, 'public/index.html'), 'utf8');
+      const stylesPath = html.match(/href="(\/css\/styles[^\"]+)"/)[1];
+      const designPath = html.match(/href="(\/css\/design-nb[^\"]+)"/)[1];
+      const styles = readFileSync(join(source, 'public', stylesPath), 'utf8');
+      const design = readFileSync(join(source, 'public', designPath), 'utf8');
+
+      assert.match(html, /class="text-gray-900">Card heading/);
+      assert.match(html, /class="text-white">Hero heading/);
+      assert.match(styles, /\.text-gray-900\{color:/);
+      assert.match(styles, /\.text-white\{color:/);
+      assert.ok(
+        /(?:\.prose:where\(:not\(\.prose-invert\)\)|&:where\(:not\(\.prose-invert\)\))\{--tw-prose-body:/.test(styles),
+        'Prose colour defaults must preserve inverse prose and later custom.css overrides'
+      );
+      assert.match(design, /@layer base\{html\{[^}]+\}body,h1,h2,h3,h4,h5,h6\{color:var\(--color-on-dominant\)\}\}/);
+      assert.match(design, /\.prose:not\(\.prose-invert\)\{--tw-prose-body:/);
+      assert.match(design, /\.prose:not\(\.prose-invert\)\{--tw-prose-links:/);
+    }, '', (source) => {
+      mkdirSync(join(source, 'layouts/_default'), { recursive: true });
+      writeFileSync(join(source, 'layouts/_default/home.html'), `{{ define "main" }}
+<section class="bg-white"><h2 class="text-gray-900">Card heading</h2></section>
+<section class="bg-black"><h1 class="text-white">Hero heading</h1>
+<div class="prose prose-invert"><strong>Inverse prose</strong><a href="/">Inverse link</a></div></section>
+{{ end }}`);
+    });
+  });
+}
 
 test('Mixed footer columns omit absent optional blocks without losing available contact content', () => {
   const config = '[params]\nemail = "hello@example.org"\n[[params.footer.columns]]\ncontact = true\nsocial = true\nlinks = [{label = "Missing URL"}]\nhours = [{label = "Missing value"}]';

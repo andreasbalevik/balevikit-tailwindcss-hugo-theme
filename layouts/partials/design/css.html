@@ -6,7 +6,7 @@
 
   {{ with .dominant }}
     {{ $variables = $variables | append (printf "--color-dominant:%s;--color-on-dominant:%s" $dominant.hex $dominant.foreground) }}
-    {{ $rules = $rules | append "html{background-color:var(--color-dominant)}body,h1,h2,h3,h4,h5,h6{color:var(--color-on-dominant)}.prose{--tw-prose-body:var(--color-on-dominant);--tw-prose-headings:var(--color-on-dominant);--tw-prose-bold:var(--color-on-dominant);--tw-prose-counters:var(--color-on-dominant);--tw-prose-bullets:var(--color-on-dominant);--tw-prose-quotes:var(--color-on-dominant);--tw-prose-captions:var(--color-on-dominant);--tw-prose-code:var(--color-on-dominant)}" }}
+    {{ $rules = $rules | append "@layer base{html{background-color:var(--color-dominant)}body,h1,h2,h3,h4,h5,h6{color:var(--color-on-dominant)}}.prose:not(.prose-invert){--tw-prose-body:var(--color-on-dominant);--tw-prose-headings:var(--color-on-dominant);--tw-prose-bold:var(--color-on-dominant);--tw-prose-counters:var(--color-on-dominant);--tw-prose-bullets:var(--color-on-dominant);--tw-prose-quotes:var(--color-on-dominant);--tw-prose-captions:var(--color-on-dominant);--tw-prose-code:var(--color-on-dominant)}" }}
   {{ end }}
 
   {{ with .secondary }}
@@ -23,7 +23,7 @@
     {{ $link := $dominant.foreground }}
     {{ $linkContrast := div (add (math.Max $dominant.luminance $accent.luminance) 0.05) (add (math.Min $dominant.luminance $accent.luminance) 0.05) }}
     {{ if and .accent (ge $linkContrast 4.5) }}{{ $link = $accent.hex }}{{ end }}
-    {{ $rules = $rules | append (printf ".prose{--tw-prose-links:%s}" $link) }}
+    {{ $rules = $rules | append (printf ".prose:not(.prose-invert){--tw-prose-links:%s}" $link) }}
   {{ end }}
 
   {{ $fonts := dict "sans" "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" "serif" "Georgia, 'Times New Roman', serif" }}

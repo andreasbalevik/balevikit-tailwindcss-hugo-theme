@@ -195,7 +195,7 @@ All five fields are independent and optional. `dominant` controls the page/heade
 
 - Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, system sans.
 - Colours accept `#RRGGBB`. Dominant/secondary get measured black or white text. Accent must contrast at least 4.5:1 against white; invalid values fail the build. Prose links are underlined and get a readable foreground if the accent lacks contrast on the dominant surface.
-- Configuration overrides **only supplied properties** after custom.css. Explicit `accent` also overrides `--color-primary`. Font-only configuration does not change colours.
+- Configuration overrides **only supplied properties** after custom.css. Explicit `accent` also overrides `--color-primary`. Font-only configuration does not change colours. Explicit text-colour utilities remain effective, and `prose-invert` retains its inverse prose colours.
 - Without a configured font, `--font-body`/`--font-heading` inherit `--font-sans`; existing custom.css font/primary tokens continue to work. For a licensed local font, supply `@font-face`, the local asset and fallback in custom.css rather than inventing a config font name.
 - For CSS-only frame colours use `--color-dominant`, `--color-on-dominant`, `--color-secondary`, `--color-on-secondary`, `--color-accent`, `--color-on-accent`; CSS overrides are not automatically measured. Mixing CSS surface overrides with a partial config also needs a site-level contrast check.
 - This is not a contrast guarantee for unchanged components, image overlays or local markup. Keep their own surfaces/text explicit and test the resulting site.
