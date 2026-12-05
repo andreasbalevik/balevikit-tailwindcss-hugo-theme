@@ -216,7 +216,7 @@ function setupLanguageSelector() {
   });
 
   language.addEventListener('focusout', event => {
-    if (!language.contains(event.relatedTarget)) language.open = false;
+    if (event.relatedTarget && !language.contains(event.relatedTarget)) language.open = false;
   });
 
   document.addEventListener('click', event => {

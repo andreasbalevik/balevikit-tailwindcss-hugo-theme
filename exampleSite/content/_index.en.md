@@ -4,7 +4,7 @@ description: "Shared structure, flexible content – a component demo."
 ---
 The theme owns the header, footer, images and basic SEO. Each website owns its content.
 
-This is the **earth profile**, with system sans body text and Georgia serif headings, no header actions and two mixed footer columns. [Norsk](/) shows the fjord profile, two actions and three columns. [Deutsch](/de/) shows the default profile, one action and one column.
+This is the **earth profile**, with system sans body text and Georgia serif headings, no header actions and two mixed footer columns. [Norsk]({{< relref path="/" lang="nb" >}}) shows the fjord profile, two actions and three columns. [Deutsch](/de/) shows the default profile, one action and one column.
 
 ## Room for readable text
 
