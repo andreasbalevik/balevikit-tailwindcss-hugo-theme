@@ -178,7 +178,7 @@ Use optional `params.design` rather than duplicating the frame:
   font_heading = 'serif'
 ```
 
-All five fields are independent and optional. `dominant` controls the page/header surface, `secondary` the footer, and `accent` primary actions and existing primary-token styles. 60–30–10 is a composition guide, not a quota. Fonts are real system stacks: `sans` uses system-ui/Segoe UI/sans-serif; `serif` uses Georgia/Times New Roman/serif. No font service is loaded.
+All five fields are independent and optional. `dominant` controls the page/header surface, `secondary` the footer, and `accent` primary actions and existing primary-token styles. 60–30–10 is a composition guide, not a quota. Fonts are real system stacks: `sans` uses Inter when installed locally, then system-ui/Segoe UI/sans-serif; `serif` uses Georgia/Times New Roman/serif. No font service is loaded.
 
 - Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, system sans.
 - Colours accept `#RRGGBB`. Dominant/secondary get measured black or white text. Accent must contrast at least 4.5:1 against white; invalid values fail the build. Prose links are underlined and get a readable foreground if the accent lacks contrast on the dominant surface.

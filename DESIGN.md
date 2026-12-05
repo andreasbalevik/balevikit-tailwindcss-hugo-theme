@@ -32,7 +32,7 @@ Farger bruker `#RRGGBB`. Temaet beregner svart/hvit forgrunn på dominant/second
 
 Dette er ikke en kontrastgaranti for bildeoverlegg, lokale komponenter eller footerens tonede ikonfliser. Mål tekst, ikoner og fokus mot den faktiske flaten. Egne flater må ha eksplisitt tekstfarge, også på overskrifter.
 
-`sans` bruker systemfont; `serif` bruker Georgia/Times New Roman. Ingen ekstern fonttjeneste er nødvendig. Eksisterende custom.css-tokens støttes; eksplisitte konfigverdier vinner bare for oppgitte egenskaper. En lokal font krever fontfil, bruksrettigheter og fallback.
+`sans` bruker Inter hvis installert lokalt, ellers systemfont; `serif` bruker Georgia/Times New Roman. Ingen ekstern fonttjeneste er nødvendig. Eksisterende custom.css-tokens støttes; eksplisitte konfigverdier vinner bare for oppgitte egenskaper. En lokal font krever fontfil, bruksrettigheter og fallback.
 
 ## Header, footer og JavaScript
 

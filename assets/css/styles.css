@@ -4,7 +4,7 @@
 
 /* overstyr i egen for prosjektet custom.css */
 @theme {
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-body: var(--font-sans);
   --font-heading: var(--font-sans);
   --color-dominant: #ffffff;
