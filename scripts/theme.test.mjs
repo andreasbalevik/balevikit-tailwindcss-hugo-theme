@@ -123,6 +123,23 @@ test('Legacy contact, social and footer menu still work without design configura
   });
 });
 
+test('Translations remain accessible without menu choices or action buttons', () => {
+  withSite(`[languages.nb]\nlanguageName = 'Norsk'\n[languages.en]\nlanguageName = 'English'`, (result, source) => {
+    assert.equal(result.status, 0, result.stderr);
+    const html = readFileSync(join(source, 'public/index.html'), 'utf8');
+    const header = html.match(/<header[\s\S]*?<\/header>/)[0];
+
+    assert.match(header, /<button[^>]*data-collapse-toggle[^>]*hidden/);
+    assert.match(header, /data-menu-label[^>]*>Meny<\/span>/);
+    assert.match(header, /<nav id="navbar-sticky"[^>]*hidden group-data-\[layout=compact\]\/header:block/);
+    assert.equal((header.match(/data-header-language/g) || []).length, 1);
+    assert.match(header, /href="\/en\/"[^>]*lang="en"[^>]*>English<\/a>/);
+    assert.doesNotMatch(header, /data-header-links|data-header-actions/);
+  }, '', source => {
+    writeFileSync(join(source, 'content/_index.en.md'), '---\ntitle: English\n---\nEnglish content.');
+  });
+});
+
 test('Empty footer data keeps the credit without title-only or incomplete columns', () => {
   for (const config of [
     '[params.footer]\ncolumns = []',

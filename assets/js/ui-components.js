@@ -201,6 +201,7 @@ function setupMobileMenu() {
   const content = menu?.querySelector('[data-header-content]');
   const actions = header?.querySelector('[data-header-actions]');
   const tools = header?.querySelector('[data-header-tools]');
+  const language = header?.querySelector('[data-header-language]');
 
   if (!button || !menu || !header || !row || !brand || !content || !tools) return;
 
@@ -209,6 +210,7 @@ function setupMobileMenu() {
 
   function setMenu(open, restoreFocus = false) {
     menu.hidden = compact && !open;
+    if (menu.hidden && menu.contains(language)) language.open = false;
     button.setAttribute('aria-expanded', String(open));
     const label = open ? button.dataset.closeLabel : button.dataset.openLabel;
     if (label) button.setAttribute('aria-label', label);
@@ -236,7 +238,8 @@ function setupMobileMenu() {
 
       return width + childWidth;
     }, 0) + Math.max(0, brandChildren.length - 1) * parseFloat(getComputedStyle(brand).columnGap);
-    const languageWidth = header.querySelector('[data-header-language]')?.getBoundingClientRect().width || 0;
+    if (language) language.dataset.layout = 'inline';
+    const languageWidth = language?.querySelector('summary').getBoundingClientRect().width || 0;
     const rowGap = parseFloat(rowStyle.columnGap);
 
     if (actions) {
@@ -246,12 +249,14 @@ function setupMobileMenu() {
 
     const actionWidth = actions?.getBoundingClientRect().width || 0;
     const linksWidth = menu.querySelector('[data-header-links]')?.scrollWidth || 0;
-    const inlineGaps = rowGap * (1 + Number(Boolean(actions)) + Number(Boolean(languageWidth)));
+    const hasNavigation = Boolean(linksWidth || actions);
+    const inlineGaps = rowGap * (Number(hasNavigation) + Number(Boolean(actions)) + Number(Boolean(languageWidth)));
     const required = brandWidth + linksWidth + actionWidth + languageWidth + inlineGaps;
 
     tools.dataset.measuring = '';
     button.hidden = false;
-    button.dataset.label = 'visible';
+    button.dataset.label = 'hidden';
+    const iconWidth = button.getBoundingClientRect().width;
     const compactGaps = rowGap * (1 + Number(Boolean(actions)));
     const minimumBrandWidth = brandChildren.reduce((width, child) => {
       const childWidth = Math.max(child.scrollWidth, child.getBoundingClientRect().width);
@@ -259,10 +264,18 @@ function setupMobileMenu() {
 
       return width + (canShrink ? Math.min(childWidth, 44) : childWidth);
     }, 0) + Math.max(0, brandChildren.length - 1) * parseFloat(getComputedStyle(brand).columnGap);
-    const labelledToolsWidth = tools.getBoundingClientRect().width;
-    const showLabel = minimumBrandWidth + labelledToolsWidth + rowGap <= available;
-    button.dataset.label = showLabel ? 'visible' : 'hidden';
-    const keepActions = minimumBrandWidth + actionWidth + tools.getBoundingClientRect().width + compactGaps <= available;
+    const keepActions = Boolean(actions)
+      && minimumBrandWidth + actionWidth + iconWidth + compactGaps <= available;
+    button.dataset.label = 'visible';
+    const labelledButtonWidth = button.getBoundingClientRect().width;
+    const retainedActionWidth = keepActions ? actionWidth : 0;
+    const retainedGaps = rowGap * (1 + Number(keepActions));
+    const languageGap = parseFloat(getComputedStyle(tools).columnGap);
+    const keepLanguage = Boolean(language) && (hasNavigation || required <= available)
+      && minimumBrandWidth + retainedActionWidth + iconWidth + languageWidth + languageGap + retainedGaps <= available;
+    const retainedLanguageWidth = keepLanguage ? languageWidth + languageGap : 0;
+    const showLabel = minimumBrandWidth + retainedActionWidth + labelledButtonWidth
+      + retainedLanguageWidth + retainedGaps <= available;
 
     compact = required > available;
     header.dataset.layout = compact ? 'compact' : 'inline';
@@ -278,20 +291,39 @@ function setupMobileMenu() {
 
       if (actions.parentElement !== actionParent) {
         if (actionParent === row) row.insertBefore(actions, tools);
-        else content.append(actions);
+        else content.insertBefore(actions, language?.parentElement === content ? language : null);
       }
 
       actions.dataset.layout = compact && !keepActions ? 'compact' : 'inline';
       delete actions.dataset.measuring;
     }
 
+    let languageMoved = false;
+
+    if (language) {
+      const languageParent = compact && !keepLanguage ? content : tools;
+      languageMoved = language.parentElement !== languageParent;
+
+      if (languageMoved) {
+        language.open = false;
+        languageParent.append(language);
+      }
+
+      language.dataset.layout = languageParent === content ? 'compact' : 'inline';
+    }
+
     const open = compact && wasCompact && wasOpen;
     setMenu(open, compact && !open && menu.contains(focused));
 
     if (actions?.contains(focused) && (!menu.hidden || actions.parentElement === row)) focused.focus();
+    if (languageMoved && language.contains(focused) && (language.parentElement === tools || !menu.hidden)) {
+      language.querySelector('summary').focus();
+    }
+
     if (!compact && focused === button) {
-      const firstLink = menu.querySelector('a[href]') || actions?.querySelector('a[href]');
-      firstLink?.focus();
+      const nextControl = menu.querySelector('a[href]')
+        || actions?.querySelector('a[href]') || language?.querySelector('summary');
+      nextControl?.focus();
     }
   }
 
@@ -311,9 +343,8 @@ function setupMobileMenu() {
   new MutationObserver(scheduleLayout).observe(header, { childList: true, characterData: true, subtree: true });
   document.fonts.ready.then(scheduleLayout);
 
-  const language = header.querySelector('[data-header-language]');
   language?.addEventListener('toggle', () => {
-    if (language.open && compact) setMenu(false);
+    if (language.open && compact && language.parentElement === tools) setMenu(false);
   });
 
   button.addEventListener('click', () => {
@@ -321,7 +352,9 @@ function setupMobileMenu() {
     const open = button.getAttribute('aria-expanded') !== 'true';
     setMenu(open);
 
-    if (open) menu.querySelector('a[href]')?.focus();
+    if (open) {
+      menu.querySelector('[data-header-links] a[href], [data-header-actions] a[href], [data-header-language] summary')?.focus();
+    }
   });
 
   header.addEventListener('keydown', event => {
