@@ -86,6 +86,17 @@ Se README for eksakte tokens og presedens. Fontvalg alene skal ikke endre nettst
 
 Ikke kopier temaets base/header/footer lokalt. En eksisterende lokal override må vurderes ved integrasjon; bare oppdatering av submodulen gjør ikke at override-filen forsvinner. Bevar kundens reelle data og arbeidsflyt.
 
+## JavaScript-eierskap
+
+Temaets synkrone header-bootstrap eier mobilmeny og språkvelger og lastes alltid. Et nettsted med egen dialog-, dropdown- og karusellkode setter eksplisitt:
+
+```toml
+[params.ui]
+  skip_component_js = true
+```
+
+Da lastes ikke temaets øvrige komponent-JS. Temaets modal-, dropdown- og karusellpartialer får ingen atferd uten nettstedets egen initialisering; header og språk er upåvirket. Utelatt nøkkel eller `false` beholder dagens standard. Ikke la både temaet og nettstedet registrere de samme kontrollene, og ikke gjett eierskap fra `data-*` eller scriptrekkefølge.
+
 ## Føringer for AI og vedlikehold
 
 1. Les behov og eksisterende innhold før en visuell endring. Ikke gjør en generell redesign ved en temaintegrasjon.

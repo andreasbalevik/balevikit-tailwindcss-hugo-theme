@@ -306,6 +306,17 @@ The header follows Balestrand's rounded hover surfaces and hamburger/close icons
 
 A small synchronous header bootstrap in `utils/js.html` measures the completed header before its first paint, independently of the deferred UI script. It also applies to local copies of the header markup that retain the theme's data attributes; local overrides of `utils/js.html` must include this bootstrap. Without JavaScript the toggle is hidden and all navigation/actions stay visible in normal flow. Opening the hamburger moves focus to the first menu choice. Escape closes and returns focus; moving focus to a control outside the header or clicking outside closes the disclosure. A blur with no new focus target does not close it before a mobile tap on the toggle is handled. Resize, content changes and font loading recheck available space; switching layouts resets the disclosure and preserves visible focus. There is no modal, focus trap or body lock.
 
+### Site-owned component JavaScript
+
+The inline header bootstrap owns both the mobile menu and language selector and is always included. If the site initializes its own dialogs, dropdowns and carousels, opt out of the theme's other component script to avoid duplicate listeners:
+
+```toml
+[params.ui]
+  skip_component_js = true
+```
+
+Omit the flag or set it to `false` to retain the existing component script. With `true`, the theme's modal, dropdown and carousel partials have no theme-provided behaviour; the site must initialize them itself. This does not disable the header or language selector. No automatic ownership detection or per-component switches are used.
+
 ## Footer
 
 The footer is provided by the theme and configured entirely via `hugo.toml`.

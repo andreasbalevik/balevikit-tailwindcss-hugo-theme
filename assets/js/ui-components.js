@@ -153,51 +153,10 @@ class CarouselComponent {
 }
 
 // ============================================================================
-// MOBILE MENU FUNCTIONALITY
-// ============================================================================
-
-function setupLanguageSelector() {
-  const language = document.querySelector('[data-header-language]');
-  const summary = language?.querySelector('summary');
-
-  if (!language || !summary) return;
-
-  function updateLanguageSpace() {
-    if (!language.open) return;
-
-    language.style.setProperty('--language-bottom', `${summary.getBoundingClientRect().bottom}px`);
-  }
-
-  language.addEventListener('toggle', updateLanguageSpace);
-  window.addEventListener('resize', updateLanguageSpace);
-
-  const header = language.closest('header');
-  if (header) new ResizeObserver(updateLanguageSpace).observe(header);
-
-  language.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && language.open) {
-      event.preventDefault();
-      event.stopPropagation();
-      language.open = false;
-      summary.focus();
-    }
-  });
-
-  language.addEventListener('focusout', event => {
-    if (!language.contains(event.relatedTarget)) language.open = false;
-  });
-
-  document.addEventListener('click', event => {
-    if (!language.contains(event.target)) language.open = false;
-  });
-}
-
-// ============================================================================
 // INITIALIZATION
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', function() {
-  setupLanguageSelector();
   setupModals();
   setupDropdowns();
 
