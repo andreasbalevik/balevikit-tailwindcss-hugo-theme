@@ -17,8 +17,8 @@
     </a>
 
     {{ if or site.Menus.main $actions }}
-    <nav id="navbar-sticky" aria-label="{{ i18n "navigation" }}" class="order-last w-full min-w-0 lg:order-none lg:block lg:w-auto lg:flex-1">
-      <div class="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end">
+    <nav id="navbar-sticky" aria-label="{{ i18n "navigation" }}" class="group/menu order-last w-full min-w-0 lg:order-none lg:block lg:w-auto lg:flex-1 data-enhanced:max-lg:absolute data-enhanced:max-lg:inset-x-0 data-enhanced:max-lg:top-full data-enhanced:max-lg:h-[calc(100dvh-100%)] data-enhanced:max-lg:overflow-y-auto data-enhanced:max-lg:bg-dominant">
+      <div class="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end group-data-enhanced/menu:max-lg:container group-data-enhanced/menu:max-lg:py-4!">
         {{ with site.Menus.main }}
         <ul class="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
           {{ range .Sort }}

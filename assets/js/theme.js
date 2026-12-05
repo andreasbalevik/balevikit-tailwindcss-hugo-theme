@@ -100,6 +100,7 @@ function setupMobileMenu() {
   }
 
   setOpen(false);
+  menu.dataset.enhanced = '';
   button.hidden = false;
   button.addEventListener('click', () => {
     const open = button.getAttribute('aria-expanded') !== 'true';
