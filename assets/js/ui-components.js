@@ -156,23 +156,55 @@ class CarouselComponent {
 // MOBILE MENU FUNCTIONALITY
 // ============================================================================
 
+function setupMobileMenu() {
+  const button = document.querySelector('[data-collapse-toggle="navbar-sticky"]');
+  const menu = document.getElementById('navbar-sticky');
+  const header = button?.closest('[data-site-header]');
+
+  if (!button || !menu || !header) return;
+
+  function setOpen(open, restoreFocus = false) {
+    menu.classList.toggle('hidden', !open);
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? button.dataset.closeLabel : button.dataset.openLabel);
+
+    if (restoreFocus) button.focus();
+  }
+
+  setOpen(false);
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    setOpen(open);
+
+    if (open) menu.querySelector('a[href]')?.focus();
+  });
+
+  header.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+      event.preventDefault();
+      setOpen(false, true);
+    }
+  });
+
+  header.addEventListener('focusout', event => {
+    if (event.relatedTarget && !header.contains(event.relatedTarget)) setOpen(false);
+  });
+
+  document.addEventListener('click', event => {
+    if (!header.contains(event.target)) setOpen(false);
+  });
+
+  menu.addEventListener('click', event => {
+    if (event.target.closest('a[href]')) setOpen(false);
+  });
+}
+
 function setupLanguageSelector() {
   const language = document.querySelector('[data-header-language]');
   const summary = language?.querySelector('summary');
 
   if (!language || !summary) return;
-
-  function updateLanguageSpace() {
-    if (!language.open) return;
-
-    language.style.setProperty('--language-bottom', `${summary.getBoundingClientRect().bottom}px`);
-  }
-
-  language.addEventListener('toggle', updateLanguageSpace);
-  window.addEventListener('resize', updateLanguageSpace);
-
-  const header = language.closest('header');
-  if (header) new ResizeObserver(updateLanguageSpace).observe(header);
 
   language.addEventListener('keydown', event => {
     if (event.key === 'Escape' && language.open) {
@@ -197,6 +229,7 @@ function setupLanguageSelector() {
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', function() {
+  setupMobileMenu();
   setupLanguageSelector();
   setupModals();
   setupDropdowns();

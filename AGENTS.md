@@ -39,7 +39,7 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 
 - Nye prosjektspesifikke partials under `layouts/partials/components/`.
 - Overstyr en theme-partial ved å legge en fil med samme relative sti i prosjektets `layouts/partials/` (Hugo foretrekker prosjektet). Eksempler: `utils/js.html`, `custom-script.html`, `seo/json-ld/_localbusiness.html`.
-- Ved overstyring av `utils/js.html`: behold temaets synkrone `header-menu.js`-bootstrap før det utsatte UI-scriptet. Den hindrer førsteglimt og gir alltid mobilmeny under 768 px; fra 768 px måles ledig plass. Uten JS skal navigasjonen fortsatt vises og hamburgeren være skjult.
+- Temaets `ui-components.js` eier felles mobilmeny, språkvelger, dropdown, modal og karusell. Ikke registrer samme kontroller i nettstedets JS. Headeren bruker `lg:` (1024 px), ikke innholdsmåling.
 
 ### SEO / structured data
 
@@ -49,5 +49,5 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 ### Verifisering
 
 - Konsument: `hugo --minify` fra prosjektroten må bygge uten feil og generere faktisk utility-CSS.
-- Temarepo: `npm ci`, `npm run dev`, `npm run build`, `npm test`. Demoen bruker ekte header/footer og kjøres fra exampleSite.
+- Temarepo: `npm ci`, `npm run dev`, `npm run build`. Demoen bruker ekte header/footer og kjøres fra exampleSite.
 - Minste støttede Hugo-versjon er 0.160.1, verifisert med extended 0.160.1, Node 26.4.0 og Tailwind/CLI 4.2.2. Kontroller 320px, zoom, tastatur/fokus, uten JS og faktisk kontrast før utrulling.

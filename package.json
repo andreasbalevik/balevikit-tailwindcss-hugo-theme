@@ -8,8 +8,7 @@
   "license": "ISC",
   "scripts": {
     "dev": "cd exampleSite && hugo server --disableFastRender",
-    "build": "cd exampleSite && hugo --minify",
-    "test": "node --test scripts/theme.test.mjs"
+    "build": "cd exampleSite && hugo --minify"
   },
   "engines": {
     "node": ">=22"

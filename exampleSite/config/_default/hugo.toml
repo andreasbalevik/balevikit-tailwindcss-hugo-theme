@@ -60,15 +60,6 @@ disableKinds = ['taxonomy', 'term']
     dominant = '#f0f7fb'
     secondary = '#1d3640'
     accent = '#175a6c'
-    surface-tint = '#e5eef2'
-    text-muted = '#334b55'
-    border-subtle = '#c5d4db'
-    border-strong = '#647c87'
-    accent-strong = '#0f4250'
-    success = '#0b6519'
-    warning = '#e8b43a'
-    error = '#ba1a1a'
-    focus = '#175a6c'
     font_body = 'sans'
     font_heading = 'sans'
   [languages.nb.params.header.secondary]
@@ -102,19 +93,6 @@ disableKinds = ['taxonomy', 'term']
     name = 'Bildekomponenter'
     url = '/#images-title'
     weight = 3
-  [[languages.nb.menus.main]]
-    name = 'Kortformat'
-    url = '/#card-example'
-    weight = 4
-  [[languages.nb.menus.main]]
-    name = 'Kvadratisk bilde'
-    url = '/#square-example'
-    weight = 5
-  [[languages.nb.menus.main]]
-    name = 'Toppbilde'
-    url = '/#hero-example'
-    weight = 6
-
 [languages.en]
   languageName = 'English'
   languageCode = 'en-GB'

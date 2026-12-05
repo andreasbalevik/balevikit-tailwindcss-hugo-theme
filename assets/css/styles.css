@@ -20,50 +20,6 @@
   --color-primary: oklch(0.37 0.07 213);
 }
 
-/* Additive roles: existing type, colour and radius utilities are unchanged. */
-@theme {
-  --text-display: clamp(2rem, 1.5rem + 2vw, 3rem);
-  --text-display--line-height: 1.2;
-  --text-display--font-weight: 500;
-  --text-display--letter-spacing: -0.015em;
-  --text-headline: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
-  --text-headline--line-height: 1.25;
-  --text-headline--font-weight: 500;
-  --text-title: clamp(1.25rem, 1.125rem + 0.5vw, 1.5rem);
-  --text-title--line-height: 1.3;
-  --text-title--font-weight: 500;
-  --text-body-copy: clamp(1rem, 0.875rem + 0.5vw, 1.125rem);
-  --text-body-copy--line-height: 1.625;
-  --text-ui-label: 0.875rem;
-  --text-ui-label--line-height: 1.5;
-  --text-ui-label--font-weight: 600;
-  --container-reading: 48rem;
-  --container-framed: 56rem;
-  --container-content: 76rem;
-}
-
-@theme {
-  --color-surface-tint: var(--color-dominant);
-  --color-on-surface-tint: var(--color-on-dominant);
-  --color-text-muted: var(--color-on-dominant);
-  --color-border-subtle: var(--color-on-dominant);
-  --color-border-strong: var(--color-on-dominant);
-  --color-accent-strong: var(--color-accent);
-  --color-success: #0b6519;
-  --color-on-success: #ffffff;
-  --color-warning: #e8b43a;
-  --color-error: #ba1a1a;
-  --color-on-error: #ffffff;
-  --color-focus: currentColor;
-}
-
-@utility theme-focus {
-  &:focus-visible {
-    outline: 2px solid var(--color-focus, currentColor);
-    outline-offset: 2px;
-  }
-}
-
 @utility container {
   margin-inline: auto;
   padding-block: 3rem;

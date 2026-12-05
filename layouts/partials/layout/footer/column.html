@@ -37,13 +37,6 @@
   </ul>
   {{ end }}
   {{ if and $column.social (partial "layout/footer/has-content.html" (dict "social" true)) }}
-  {{ $tileBackground := "bg-on-secondary/10" }}
-  {{ with site.Params.design.secondary }}
-    {{ $secondary := partial "design/color.html" . }}
-    {{ $tile := partial "design/color.html" (partial "design/mix.html" (dict "first" $secondary.hex "second" $secondary.foreground "amount" 0.10)) }}
-    {{ $contrast := cond (eq $secondary.foreground "#ffffff") $tile.white $tile.black }}
-    {{ if lt $contrast 4.5 }}{{ $tileBackground = "bg-secondary" }}{{ end }}
-  {{ end }}
   {{ $labels := dict "youtube" "YouTube" "instagram" "Instagram" "facebook" "Facebook" "linkedin" "LinkedIn" "twitter" "Twitter / X" "tripadvisor" "TripAdvisor" }}
   {{ $paths := dict
     "youtube" "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
@@ -56,7 +49,7 @@
       {{ $network := . }}
       {{ $label := index $labels . }}
       {{ with index site.Params.social . }}
-      <li><a href="{{ . }}" class="flex min-h-11 min-w-11 items-center justify-center rounded-md {{ $tileBackground }} p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" aria-label="{{ $label }}" target="_blank" rel="noopener">
+      <li><a href="{{ . }}" class="flex min-h-11 min-w-11 items-center justify-center rounded-md bg-on-secondary/10 p-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" aria-label="{{ $label }}" target="_blank" rel="noopener">
         {{ if eq $network "tripadvisor" }}
           {{ $label }}
         {{ else }}

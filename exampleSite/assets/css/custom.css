@@ -1,8 +1,1 @@
-@theme {
-  --color-workshop-ink: #111827;
-  --color-workshop-paper: #f8fafc;
-  /* Norsk grunnkulør #1d3640: 80 % hvitt og 30 % svart, avrundet i sRGB. */
-  --color-workshop-mist: #d2d7d9;
-  --color-workshop-deep: #14262d;
-  --color-workshop-signal: #f2bd66;
-}
+/* The demo uses params.design; no additional colour tokens are needed. */
