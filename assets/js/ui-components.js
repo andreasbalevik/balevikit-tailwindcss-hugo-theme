@@ -156,18 +156,57 @@ class CarouselComponent {
 // MOBILE MENU FUNCTIONALITY
 // ============================================================================
 
+function setupLanguageSelector() {
+  const language = document.querySelector('[data-header-language]');
+  const summary = language?.querySelector('summary');
+
+  if (!language || !summary) return;
+
+  function updateLanguageSpace() {
+    if (!language.open) return;
+
+    language.style.setProperty('--language-bottom', `${summary.getBoundingClientRect().bottom}px`);
+  }
+
+  language.addEventListener('toggle', updateLanguageSpace);
+  window.addEventListener('resize', updateLanguageSpace);
+
+  const header = language.closest('header');
+  if (header) new ResizeObserver(updateLanguageSpace).observe(header);
+
+  language.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && language.open) {
+      event.preventDefault();
+      event.stopPropagation();
+      language.open = false;
+      summary.focus();
+    }
+  });
+
+  language.addEventListener('focusout', event => {
+    if (!language.contains(event.relatedTarget)) language.open = false;
+  });
+
+  document.addEventListener('click', event => {
+    if (!language.contains(event.target)) language.open = false;
+  });
+}
+
 function setupMobileMenu() {
   const button = document.querySelector('[data-collapse-toggle="navbar-sticky"]');
   const menu = document.getElementById('navbar-sticky');
-  if (!button || !menu) return;
+  const header = button?.closest('[data-site-header]');
+  const row = header?.querySelector('[data-header-row]');
+  const brand = header?.querySelector('[data-header-brand]');
+  const content = menu?.querySelector('[data-header-content]');
 
-  const desktop = window.matchMedia('(min-width: 1024px)');
-  const header = button.closest('header');
-  if (!header) return;
+  if (!button || !menu || !header || !row || !brand || !content) return;
+
+  let compact = false;
+  let scheduled = false;
 
   function setMenu(open, restoreFocus = false) {
-    menu.classList.remove('hidden');
-    menu.hidden = !desktop.matches && !open;
+    menu.hidden = compact && !open;
     button.setAttribute('aria-expanded', String(open));
     const label = open ? button.dataset.closeLabel : button.dataset.openLabel;
     if (label) button.setAttribute('aria-label', label);
@@ -175,38 +214,87 @@ function setupMobileMenu() {
     if (restoreFocus) button.focus();
   }
 
-  function resetMenu() {
-    const focusWillBeHidden = !desktop.matches && menu.contains(document.activeElement);
-    const toggleHadFocus = desktop.matches && document.activeElement === button;
-    setMenu(false, focusWillBeHidden);
+  function updateLayout() {
+    const wasCompact = compact;
+    const wasOpen = button.getAttribute('aria-expanded') === 'true';
+    const focused = document.activeElement;
 
-    if (toggleHadFocus) menu.querySelector('a[href]')?.focus();
+    // Measure the actual single-row content, even while the disclosure is closed.
+    menu.dataset.measuring = '';
+    menu.hidden = false;
+    content.dataset.layout = 'inline';
+
+    const rowStyle = getComputedStyle(row);
+    const available = row.clientWidth
+      - parseFloat(rowStyle.paddingLeft) - parseFloat(rowStyle.paddingRight);
+    const brandChildren = [...brand.children];
+    const brandWidth = brandChildren.reduce((width, child) => {
+      const childWidth = Math.max(child.scrollWidth, child.getBoundingClientRect().width);
+
+      return width + childWidth;
+    }, 0) + Math.max(0, brandChildren.length - 1) * parseFloat(getComputedStyle(brand).columnGap);
+    const languageWidth = header.querySelector('[data-header-language]')?.getBoundingClientRect().width || 0;
+    const gaps = parseFloat(rowStyle.columnGap) * (languageWidth ? 2 : 1);
+    const required = brandWidth + content.scrollWidth + languageWidth + gaps;
+
+    compact = required > available;
+    header.dataset.layout = compact ? 'compact' : 'inline';
+    content.dataset.layout = header.dataset.layout;
+    delete menu.dataset.measuring;
+    button.hidden = !compact;
+
+    const open = compact && wasCompact && wasOpen;
+    setMenu(open, compact && !open && menu.contains(focused));
+
+    if (!compact && focused === button) menu.querySelector('a[href]')?.focus();
   }
 
-  button.hidden = false;
-  resetMenu();
+  function scheduleLayout() {
+    if (scheduled) return;
+
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      updateLayout();
+    });
+  }
+
+  updateLayout();
+  window.addEventListener('resize', scheduleLayout);
+  new ResizeObserver(scheduleLayout).observe(row);
+  new MutationObserver(scheduleLayout).observe(header, { childList: true, characterData: true, subtree: true });
+  document.fonts.ready.then(scheduleLayout);
+
+  const language = header.querySelector('[data-header-language]');
+  language?.addEventListener('toggle', () => {
+    if (language.open && compact) setMenu(false);
+  });
+
   button.addEventListener('click', () => {
+    if (language) language.open = false;
     setMenu(button.getAttribute('aria-expanded') !== 'true');
   });
 
   header.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !desktop.matches && !menu.hidden) {
+    if (event.key === 'Escape' && compact && !menu.hidden) {
       event.preventDefault();
       setMenu(false, true);
     }
   });
 
   header.addEventListener('focusout', event => {
-    if (!desktop.matches && !header.contains(event.relatedTarget)) setMenu(false);
+    if (compact && !header.contains(event.relatedTarget)) setMenu(false);
+  });
+
+  document.addEventListener('click', event => {
+    if (compact && !header.contains(event.target)) setMenu(false);
   });
 
   menu.querySelectorAll('a[href]').forEach(link => {
     link.addEventListener('click', () => {
-      if (!desktop.matches) setMenu(false, true);
+      if (compact) setMenu(false, true);
     });
   });
-
-  desktop.addEventListener('change', resetMenu);
 }
 
 // ============================================================================
@@ -214,6 +302,7 @@ function setupMobileMenu() {
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', function() {
+  setupLanguageSelector();
   setupMobileMenu();
   setupModals();
   setupDropdowns();

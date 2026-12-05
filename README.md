@@ -261,9 +261,11 @@ Header menu links are set via `[[menus.main]]` (prefer `pageRef` for language-aw
 
 An action needs both label and URL; either or both may be omitted. Header action/footer link URLs support relative paths, fragments, HTTP(S), `tel:` and `mailto:`; unsupported schemes fail the build. Localize action labels and URLs under language-specific params. To disable an inherited action, set its label or URL to an empty string.
 
-Language links appear only for actual `.Translations` of the current page, with `lang` and `hreflang`; no fabricated same-language home link replaces a missing translation.
+Language links appear only for actual `.Translations` of the current page, with `lang`, `hreflang` and full language names. A compact globe button with the current language code stays visible beside the hamburger. Its native `details`/`summary` dropdown also works without JavaScript; with JavaScript, Escape, outside click and leaving the selector close it. The demo includes NB/EN/DE; no fabricated home link replaces a missing translation.
 
-At mobile widths, actions remain visible and navigation is a disclosure. Without JavaScript the toggle is hidden and all navigation stays visible. Escape closes and returns focus; leaving the header closes the disclosure; breakpoint changes reset it. There is no modal, focus trap or body lock. The natural-height header is sticky at desktop (1024px+), not fixed on mobile.
+The header follows Balestrand's stable, rounded hover surfaces and hamburger/close icons. Icons added to header buttons are inline SVG, not dependent on JavaScript icon replacement. With JavaScript, the natural-height header is sticky; menu links and optional actions share a single row **only when their measured content fits** alongside the brand and language control. Otherwise they move into the hamburger disclosure below the header. Actions remain side by side inside it, and long labels wrap. The title may truncate in the compact row; its full accessible name is preserved.
+
+Without JavaScript the toggle is hidden and all navigation/actions stay visible in normal flow. Escape closes and returns focus; leaving or clicking outside the header closes the disclosure. Resize, content changes and font loading recheck available space; switching layouts resets the disclosure and preserves visible focus. There is no modal, focus trap or body lock.
 
 ## Footer
 

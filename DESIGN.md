@@ -39,7 +39,7 @@ Se README for eksakte tokens og presedens. Fontvalg alene skal ikke endre nettst
 
 ## Felles regler og kundens frihet
 
-**Temaet eier:** base-layout, header, footer-ramme, container, grunnleggende typografi, bilde- og SEO-partials. Headeren bruker Hugo-menyen, valgfrie handlinger og faktiske sideoversettelser. Den er ikke en modal og låser ikke tastaturfokus. Uten JavaScript er navigasjonen synlig.
+**Temaet eier:** base-layout, header, footer-ramme, container, grunnleggende typografi, bilde- og SEO-partials. Headeren bruker Hugo-menyen, valgfrie handlinger og faktiske sideoversettelser. Balestrands rolige, avrundede hover-flater er referansen. En kompakt globusknapp med gjeldende språkkode åpner språknavn i en dropdown og er synlig også med lukket meny. Meny/handlinger samles bak hamburgeren når den målte raden ikke får plass, ikke ved en fast skjermbredde. Nye knappikoner er inline SVG. Headeren er ikke en modal og låser ikke tastaturfokus. Uten JavaScript er navigasjon og handlinger synlige.
 
 **Nettsiden eier:** tekst, bilder, menydata, kontaktdata, åpningstider, kundeseksjoner, booking og øvrig forretningslogikk. Footerens inntil tre kolonner kan blande enkle innholdstyper. En lokal partial kan fylle kolonneinnhold, men erstatter ikke footer-rammen.
 

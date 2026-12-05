@@ -1,8 +1,10 @@
 {{ $page := . }}
 {{ $header := site.Params.header | default dict }}
-<header data-site-header class="relative z-100 border-b border-on-dominant/20 bg-dominant text-on-dominant lg:sticky lg:top-0">
-  <div class="container py-3! flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-    <a href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}" class="flex min-h-11 min-w-0 max-w-full items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+{{ $actions := or (and $header.primary.label $header.primary.url) (and $header.secondary.label $header.secondary.url) }}
+{{ $navigation := or site.Menus.main $actions }}
+<header data-site-header class="group/header relative z-100 border-b border-on-dominant/20 bg-dominant text-on-dominant data-[layout]:sticky data-[layout]:top-0">
+  <div data-header-row class="container py-3! flex flex-wrap items-center justify-between gap-x-4 gap-y-3 group-data-[layout]/header:flex-nowrap">
+    <a data-header-brand href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}" class="flex min-h-11 min-w-0 max-w-full flex-1 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
       {{ $logo := false }}
       {{ with site.Params.logo }}{{ $logo = resources.Get . }}{{ end }}
       {{ with $logo }}
@@ -11,28 +13,29 @@
         <img src="{{ $logo1x.RelPermalink }}" srcset="{{ $logo1x.RelPermalink }} 1x, {{ $logo2x.RelPermalink }} 2x" width="{{ $logo1x.Width }}" height="{{ $logo1x.Height }}" alt="" class="h-9! w-auto shrink-0 object-contain md:h-10!">
       {{ end }}
       {{ if or (not $logo) site.Params.logo_title }}
-        <span class="wrap-anywhere text-lg font-medium leading-snug md:text-xl">{{ site.Title }}</span>
+        <span class="truncate text-base font-semibold tracking-wide md:text-xl">{{ site.Title }}</span>
       {{ end }}
     </a>
 
-    {{ if or site.Menus.main .Translations }}
-      {{ partial "layout/mobile-menu-button.html" . }}
-    {{ end }}
+    <div data-header-tools class="flex shrink-0 items-center gap-[8px] {{ if not $page.Translations }}group-data-[layout=inline]/header:hidden{{ end }}">
+      {{ with $page.Translations }}{{ partial "layout/language.html" . }}{{ end }}
+      {{ if $navigation }}{{ partial "layout/mobile-menu-button.html" . }}{{ end }}
+    </div>
 
-    {{ if or site.Menus.main .Translations }}
-    <nav id="navbar-sticky" aria-label="{{ i18n "navigation" }}" class="w-full lg:w-auto lg:flex-1">
-      <div class="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end lg:gap-x-6">
+    {{ if $navigation }}
+    <nav id="navbar-sticky" aria-label="{{ i18n "navigation" }}" class="w-full group-data-[layout=inline]/header:w-auto group-data-[layout=compact]/header:absolute group-data-[layout=compact]/header:inset-x-0 group-data-[layout=compact]/header:top-full group-data-[layout=compact]/header:max-h-[calc(100dvh-100%)] group-data-[layout=compact]/header:overflow-y-auto group-data-[layout=compact]/header:border-b group-data-[layout=compact]/header:border-on-dominant/20 group-data-[layout=compact]/header:bg-dominant group-data-[layout=compact]/header:p-4 data-[measuring]:absolute data-[measuring]:invisible">
+      <div data-header-content class="group/nav flex flex-col gap-4 data-[layout=inline]:w-max data-[layout=inline]:flex-row data-[layout=inline]:items-center">
         {{ with site.Menus.main }}
-        <ul class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4">
+        <ul class="flex flex-col gap-2 group-data-[layout=inline]/nav:flex-row group-data-[layout=inline]/nav:items-start">
           {{ range .Sort }}
             {{ $active := or ($page.IsMenuCurrent "main" .) (eq $page.RelPermalink .URL) }}
             {{ $ancestor := $page.HasMenuCurrent "main" . }}
             <li>
-              <a href="{{ .URL }}" class="flex min-h-11 min-w-11 items-center rounded-md py-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current {{ if or $active $ancestor }}font-semibold underline{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
+              <a href="{{ .URL }}" class="flex min-h-11 min-w-11 items-center rounded-md px-3 py-2 text-lg tracking-wide wrap-anywhere underline-offset-4 hover:bg-accent hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant group-data-[layout=inline]/nav:whitespace-nowrap {{ if or $active $ancestor }}font-semibold underline{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
               {{ with .Children }}
-              <ul class="pl-4 lg:pl-0">
+              <ul class="pl-4">
                 {{ range . }}
-                <li><a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" {{ if $page.IsMenuCurrent "main" . }}aria-current="page"{{ end }}>{{ .Name }}</a></li>
+                <li><a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 wrap-anywhere underline-offset-4 hover:bg-accent hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant group-data-[layout=inline]/nav:whitespace-nowrap" {{ if $page.IsMenuCurrent "main" . }}aria-current="page"{{ end }}>{{ .Name }}</a></li>
                 {{ end }}
               </ul>
               {{ end }}
@@ -40,22 +43,21 @@
           {{ end }}
         </ul>
         {{ end }}
-        {{ with $page.Translations }}{{ partial "layout/language.html" . }}{{ end }}
+
+        {{ if $actions }}
+        <div class="flex items-center gap-3">
+          {{ range slice "secondary" "primary" }}
+            {{ $kind := . }}
+            {{ with index $header . }}
+              {{ if and .label .url }}
+              <a href="{{ partial "layout/link.html" .url }}" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-4 py-2 font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant group-data-[layout=inline]/nav:whitespace-nowrap {{ if eq $kind "primary" }}border-accent bg-accent text-on-accent{{ else }}border-current{{ end }}">{{ .label }}</a>
+              {{ end }}
+            {{ end }}
+          {{ end }}
+        </div>
+        {{ end }}
       </div>
     </nav>
-    {{ end }}
-
-    {{ if or (and $header.primary.label $header.primary.url) (and $header.secondary.label $header.secondary.url) }}
-    <div class="flex w-full flex-wrap items-center gap-3 lg:w-auto">
-      {{ range slice "secondary" "primary" }}
-        {{ $kind := . }}
-        {{ with index $header . }}
-          {{ if and .label .url }}
-          <a href="{{ partial "layout/link.html" .url }}" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-4 py-2 font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant {{ if eq $kind "primary" }}border-accent bg-accent text-on-accent{{ else }}border-current{{ end }}">{{ .label }}</a>
-          {{ end }}
-        {{ end }}
-      {{ end }}
-    </div>
     {{ end }}
   </div>
 </header>

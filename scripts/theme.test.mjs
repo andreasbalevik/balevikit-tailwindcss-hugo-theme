@@ -56,6 +56,17 @@ test('Demo uses real translated navigation, mixed footers, two profiles and unch
   assert.match(header(de), /Anfrage senden/);
   assert.match(header(contact), /href="\/en\/kontakt\/"/);
   assert.match(header(contact), /href="\/kontakt\/"[^>]*aria-current="page"/);
+  const languageNavigation = header(nb).match(/<details data-header-language[\s\S]*?<\/details>/)[0];
+  assert.match(languageNavigation, /<summary aria-label="Språk: Norsk"[\s\S]*?<svg[\s\S]*?<\/summary>/);
+  assert.match(languageNavigation, /aria-current="true"[^>]*>Norsk<\/span>/);
+  assert.match(languageNavigation, /href="\/en\/"[^>]*lang="en"[^>]*>English<\/a>/);
+  assert.match(languageNavigation, /href="\/de\/"[^>]*lang="de"[^>]*>Deutsch<\/a>/);
+  assert.ok(header(nb).indexOf(languageNavigation) < header(nb).indexOf('id="navbar-sticky"'));
+  const toggle = header(nb).match(/<button[\s\S]*?<\/button>/)[0];
+  assert.equal((toggle.match(/<svg /g) || []).length, 2);
+  assert.doesNotMatch(toggle, /data-lucide|<use /);
+  const navigation = header(nb).match(/<nav id="navbar-sticky"[\s\S]*?<\/nav>/)[0];
+  assert.match(navigation, /Ring oss[\s\S]*Send forespørsel/);
   assert.match(footer(nb), /<dl[\s\S]*Mandag–fredag/);
   assert.match(footer(nb), /lokal innholdspartial/);
   assert.match(footer(nb), /demonstrasjon-med-en-svaert-lang-epostadresse@example.org/);
@@ -89,6 +100,7 @@ test('Legacy contact, social and footer menu still work without design configura
     assert.match(html, /href="\/info\/"/);
     assert.doesNotMatch(html, /design-nb/);
     assert.match(html, /<button[^>]*data-collapse-toggle[^>]*hidden/);
+    assert.match(html, /<div data-header-tools[^>]*group-data-\[layout=inline\]\/header:hidden/);
     assert.match(html, /<nav id="navbar-sticky"[^>]*>/);
     assert.doesNotMatch(html.match(/<nav id="navbar-sticky"[^>]*>/)[0], /hidden/);
 

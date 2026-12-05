@@ -1,6 +1,15 @@
-<div class="flex flex-wrap items-center gap-x-4" aria-label="{{ i18n "language" }}">
-  <span class="text-sm">{{ i18n "language" }}:</span>
-  {{ range . }}
-  <a href="{{ .RelPermalink }}" lang="{{ .Language.Lang }}" hreflang="{{ .Language.LanguageCode | default .Language.Lang }}" class="inline-flex min-h-11 min-w-11 items-center rounded-md underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ .Language.LanguageName | default .Language.Label | default .Language.Lang }}</a>
-  {{ end }}
-</div>
+<details data-header-language class="group/language relative shrink-0">
+  <summary aria-label="{{ i18n "language" }}: {{ site.Language.LanguageName | default site.Language.Lang }}" class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center gap-[8px] rounded-md border border-on-dominant/30 px-[12px] text-sm font-medium hover:bg-accent hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant [&::-webkit-details-marker]:hidden">
+    <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-[24px]! w-[24px]">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3 12h18M12 3a17 17 0 0 1 0 18 17 17 0 0 1 0-18Z"/>
+    </svg>
+    <span aria-hidden="true">{{ upper site.Language.Lang }}</span>
+  </summary>
+  <nav aria-label="{{ i18n "language" }}" class="absolute right-0 top-full z-10 mt-2 max-h-[calc(100dvh-var(--language-bottom,0px)-1rem)] w-[180px] max-w-[calc(100vw-32px)] overflow-y-auto rounded-md border border-on-dominant/20 bg-dominant p-[8px] text-on-dominant">
+    <span lang="{{ site.Language.Lang }}" aria-current="true" class="flex min-h-[44px] items-center rounded-md px-[12px] py-[8px] font-semibold wrap-anywhere underline underline-offset-4">{{ site.Language.LanguageName | default site.Language.Lang }}</span>
+    {{ range . }}
+    <a href="{{ .RelPermalink }}" lang="{{ .Language.Lang }}" hreflang="{{ .Language.LanguageCode | default .Language.Lang }}" class="flex min-h-[44px] items-center rounded-md px-[12px] py-[8px] wrap-anywhere hover:bg-accent hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant">{{ .Language.LanguageName | default .Language.Label | default .Language.Lang }}</a>
+    {{ end }}
+  </nav>
+</details>
