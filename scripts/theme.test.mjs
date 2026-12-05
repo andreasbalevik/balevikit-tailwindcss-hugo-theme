@@ -86,6 +86,9 @@ test('Demo uses real translated navigation, mixed footers, profiles, site-owned 
   assert.match(footer(nb), /demonstrasjon-med-en-svaert-lang-epostadresse@example.org/);
   assert.match(footer(en), /Website by Balevik IT/);
   assert.match(footer(de), /Website von Balevik IT/);
+  const head = nb.match(/<head>[\s\S]*?<\/head>/)[0];
+  assert.match(head, /<script>[\s\S]*min-width: 768px[\s\S]*<\/script>/);
+  assert.ok(head.indexOf('min-width: 768px') < head.indexOf('<script defer src='));
   assert.match(nb, /design-nb/);
   assert.match(en, /design-en/);
   assert.doesNotMatch(de, /design-de/);
@@ -146,7 +149,7 @@ test('Translations remain accessible without menu choices or action buttons', ()
   });
 });
 
-test('A mobile close tap closes the menu after focus leaves without a new target', () => {
+function withHeader({ viewportWidth = 320, brandWidth = 205, linksWidth = 600, waitForParser = false } = {}) {
   const document = { activeElement: null, addEventListener() {}, fonts: { ready: { then() {} } } };
   const element = () => ({
     dataset: {},
@@ -178,19 +181,83 @@ test('A mobile close tap closes the menu after focus leaves without a new target
   header.querySelector = selector => nodes.get(selector);
   header.contains = node => [...nodes.values(), button, menu, link].includes(node);
   menu.contains = node => node === link;
-  menu.querySelector = selector => selector === '[data-header-links]' ? { scrollWidth: 600 } : link;
-  row.clientWidth = 320;
-  brand.getBoundingClientRect = () => ({ width: 205 });
+  const links = { scrollWidth: linksWidth };
+  menu.querySelector = selector => selector === '[data-header-links]' ? links : link;
+  row.clientWidth = viewportWidth;
+  brand.getBoundingClientRect = () => ({ width: brandWidth });
+  const viewport = { matches: viewportWidth >= 768, addEventListener(type, listener) { this.onChange = listener; } };
+  const window = { addEventListener() {}, matchMedia: () => viewport };
 
-  const source = readFileSync(join(root, 'assets/js/ui-components.js'), 'utf8');
+  document.querySelector = selector => selector === '[data-site-header]' ? header : button;
+  const observers = [];
+  const source = readFileSync(join(root, 'assets/js/header-menu.js'), 'utf8');
+  document.readyState = 'loading';
   const context = {
     document,
-    window: { addEventListener() {} },
+    window,
+    requestAnimationFrame: callback => callback(),
     ResizeObserver: class { observe() {} },
-    MutationObserver: class { observe() {} },
+    MutationObserver: class {
+      constructor(callback) { this.callback = callback; observers.push(this); }
+      observe() {}
+      disconnect() { this.disconnected = true; }
+    },
     getComputedStyle: () => ({ paddingLeft: '0', paddingRight: '0', columnGap: '16' })
   };
-  runInNewContext(`${source}\nsetupMobileMenu();`, context);
+  runInNewContext(waitForParser ? source : `${source}\nsetupMobileMenu();`, context);
+
+  return { document, button, menu, header, link, links, row, viewport, element, observers };
+}
+
+test('Early bootstrap waits for all header controls to be parsed and then initializes once', () => {
+  const { header, button, observers } = withHeader({ waitForParser: true });
+  const parserObserver = observers[0];
+
+  assert.equal(header.dataset.layout, undefined);
+  header.nextSibling = {};
+  parserObserver.callback();
+
+  assert.equal(header.dataset.layout, 'compact');
+  assert.equal(button.hidden, false);
+  assert.equal(parserObserver.disconnected, true);
+  const observerCount = observers.length;
+  parserObserver.callback();
+  assert.equal(observers.length, observerCount);
+});
+
+test('Mobile disclosure is required below 768 px even when two choices fit', () => {
+  for (const viewportWidth of [320, 390, 430, 600, 767]) {
+    const { header, button, menu } = withHeader({ viewportWidth, brandWidth: 110, linksWidth: 210 });
+
+    assert.equal(header.dataset.layout, 'compact', `Viewport ${viewportWidth}`);
+    assert.equal(button.hidden, false);
+    assert.equal(menu.hidden, true);
+  }
+});
+
+test('At 768 px and above navigation still uses measured space and rechecks breakpoint changes', () => {
+  const { header, button, menu, links, viewport } = withHeader({ viewportWidth: 768, brandWidth: 110, linksWidth: 210 });
+
+  assert.equal(header.dataset.layout, 'inline');
+  assert.equal(button.hidden, true);
+  assert.equal(menu.hidden, false);
+
+  viewport.matches = false;
+  viewport.onChange();
+  assert.equal(header.dataset.layout, 'compact');
+
+  viewport.matches = true;
+  viewport.onChange();
+  assert.equal(header.dataset.layout, 'inline');
+
+  links.scrollWidth = 1000;
+  viewport.onChange();
+  assert.equal(header.dataset.layout, 'compact');
+  assert.equal(menu.hidden, true);
+});
+
+test('A mobile close tap closes the menu after focus leaves without a new target', () => {
+  const { document, button, menu, header, link, element } = withHeader();
 
   button.listeners.click();
   assert.equal(menu.hidden, false);

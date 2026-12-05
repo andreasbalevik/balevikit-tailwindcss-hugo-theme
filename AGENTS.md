@@ -39,6 +39,7 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 
 - Nye prosjektspesifikke partials under `layouts/partials/components/`.
 - Overstyr en theme-partial ved å legge en fil med samme relative sti i prosjektets `layouts/partials/` (Hugo foretrekker prosjektet). Eksempler: `utils/js.html`, `custom-script.html`, `seo/json-ld/_localbusiness.html`.
+- Ved overstyring av `utils/js.html`: behold temaets synkrone `header-menu.js`-bootstrap før det utsatte UI-scriptet. Den hindrer førsteglimt og gir alltid mobilmeny under 768 px; fra 768 px måles ledig plass. Uten JS skal navigasjonen fortsatt vises og hamburgeren være skjult.
 
 ### SEO / structured data
 
