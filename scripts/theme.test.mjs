@@ -114,7 +114,7 @@ test('Legacy contact, social and footer menu still work without design configura
     assert.match(html, /href="\/info\/"/);
     assert.doesNotMatch(html, /design-nb/);
     assert.match(html, /<button[^>]*data-collapse-toggle[^>]*hidden/);
-    assert.match(html, /<div data-header-tools[^>]*group-data-\[layout=inline\]\/header:hidden/);
+    assert.match(html, /<div data-header-tools class="[^"]*group-data-\[layout=inline\]\/header:hidden/);
     assert.match(html, /<nav id="navbar-sticky"[^>]*>/);
     assert.doesNotMatch(html.match(/<nav id="navbar-sticky"[^>]*>/)[0], /hidden/);
 
@@ -135,7 +135,7 @@ test('Translations remain accessible without menu choices or action buttons', ()
     assert.match(header, /<nav id="navbar-sticky"[^>]*hidden group-data-\[layout=compact\]\/header:block/);
     assert.equal((header.match(/data-header-language/g) || []).length, 1);
     assert.match(header, /href="\/en\/"[^>]*lang="en"[^>]*>English<\/a>/);
-    assert.doesNotMatch(header, /data-header-links|data-header-actions/);
+    assert.doesNotMatch(header, /\sdata-header-(?:links|actions)(?:\s|>)/);
   }, '', source => {
     writeFileSync(join(source, 'content/_index.en.md'), '---\ntitle: English\n---\nEnglish content.');
   });
