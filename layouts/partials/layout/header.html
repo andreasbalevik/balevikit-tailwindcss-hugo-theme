@@ -25,7 +25,7 @@
             {{ $active := or ($page.IsMenuCurrent "main" .) (eq $page.RelPermalink .URL) }}
             {{ $ancestor := $page.HasMenuCurrent "main" . }}
             <li>
-              <a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 text-lg tracking-wide wrap-anywhere underline-offset-4 hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current {{ if or $active $ancestor }}font-semibold underline{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
+              <a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 text-lg tracking-wide wrap-anywhere underline-offset-4 hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current {{ if or $active $ancestor }}text-primary font-medium{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
               {{ with .Children }}
               <ul class="pl-4">
                 {{ range . }}
