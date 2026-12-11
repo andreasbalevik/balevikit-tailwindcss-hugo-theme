@@ -144,8 +144,8 @@
 <meta name="robots" content="{{ $robots }}">
 <meta http-equiv="content-language" content="{{ $languageCode }}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ "sitemap.xml" | absURL }}">
-{{- with .OutputFormats.Get "TXT" }}
-<link rel="alternate" type="text/plain" title="llms.txt" href="{{ .Permalink }}">
+{{- if or (os.FileExists "static/llms.txt") (os.FileExists "layouts/_default/llms.txt") }}
+<link rel="alternate" type="text/plain" title="llms.txt" href="{{ "llms.txt" | absURL }}">
 {{- end }}
 {{- with .OutputFormats.Get "MARKDOWN" }}
 <link rel="alternate" type="text/markdown" href="{{ .Permalink }}">
