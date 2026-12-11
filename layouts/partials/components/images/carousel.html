@@ -1,22 +1,23 @@
 {{/*
-Usage:
+  Image carousel with a fullscreen viewer.
 
-{{ partial "components/images/carousel" (dict
-  "images" .Params.images
-  "preset" "hero"
-) }}
+  Usage:
 
-Parameters:
-- images : array of {src, alt} objects (required)
-- preset : "hero" | "card" | "square" | "thumbnail" (optional)
-           Preset: normal visning bruker preset (beskjært/fylt).
-           Ingen preset: normal visning viser full bilde uten beskjæring.
-           Fullskjerm viser alltid full bilde uten beskjæring.
+  {{ partial "components/images/carousel" (dict
+    "images" .Params.images
+    "preset" "hero"
+  ) }}
 
-Object format:
-images:
-- src: image.jpg
-  alt: "Description"
+  Parameters:
+  - images : array of {src, alt} objects (required)
+  - preset : "hero" | "card" | "square" | "thumbnail" (optional)
+             Preset: normal view shows the preset crop.
+             No preset: normal view shows the whole image, uncropped.
+             The fullscreen viewer always shows the whole image.
+
+  The viewer is a native <dialog> opened with showModal(), so the browser owns
+  modality, background inertness and Escape. theme.js owns start focus, scroll
+  lock, backdrop dismissal and returning focus to the trigger.
 */}}
 
 {{ $images := .images }}
@@ -39,8 +40,8 @@ images:
   {{ $containerClass = index $containerClasses $preset | default "w-full aspect-video max-h-[650px]" }}
 {{ end }}
 
-<div id="{{ $id }}" class="relative w-full" data-carousel="static">
-    
+<div id="{{ $id }}" class="relative w-full" data-carousel>
+
     <!-- Images Container -->
     <div class="relative bg-gray-100 {{ $containerClass }}">
         {{ range $index, $image := $images }}
@@ -55,7 +56,7 @@ images:
                 {{ else }}
                     <div class="w-full h-full flex items-center justify-center">
                         <div class="absolute inset-0 flex items-center justify-center">
-                            <i data-lucide="loader-2" class="w-12 h-12 text-gray-700 animate-spin"></i>
+                            {{ partial "components/icon.html" (dict "name" "arrow-path" "class" "size-12 shrink-0 text-gray-700 animate-spin motion-reduce:animate-none") }}
                         </div>
                         {{ $img := resources.GetMatch $image.src }}
                         {{ if $img }}
@@ -63,6 +64,8 @@ images:
                             <img class="max-w-full max-h-full h-auto w-auto object-contain relative z-10"
                                 src="{{ $imgProcessed.RelPermalink }}"
                                 alt="{{ $image.alt }}"
+                                width="{{ $imgProcessed.Width }}"
+                                height="{{ $imgProcessed.Height }}"
                                 loading="lazy"
                                 decoding="async"
                                 onload="this.previousElementSibling.style.display='none'">
@@ -71,40 +74,40 @@ images:
                 {{ end }}
             </div>
         {{ end }}
-        
+
         <!-- Fullscreen Button -->
         <button type="button"
             data-open-modal="{{ $modalId }}"
-            class="absolute top-4 right-4 z-40 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/80 hover:bg-white shadow-lg transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline"
-            aria-label="View fullscreen">
-            <i data-lucide="maximize" class="w-5 h-5 text-gray-800"></i>
+            class="absolute top-4 right-4 z-40 inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/90 hover:bg-white transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline"
+            aria-label="{{ i18n "view-fullscreen" }}">
+            {{ partial "components/icon.html" (dict "name" "arrows-pointing-out" "class" "size-5 shrink-0 text-gray-800") }}
         </button>
     </div>
 
     {{ partial "components/images/utils/carousel-controls" $images }}
 </div>
 
-<!-- Fullscreen Modal — alltid full visning uten beskjæring -->
-<div id="{{ $modalId }}"
-    class="hidden fixed inset-0 z-[9999] bg-black/95"
-    data-carousel-fullscreen-modal="{{ $fullscreenId }}"
-    data-close-modal="{{ $modalId }}">
+<!-- Fullscreen viewer — native dialog, always full view without cropping -->
+<dialog id="{{ $modalId }}"
+    class="m-0 h-full max-h-none w-full max-w-none border-0 bg-black/95 p-0 backdrop:bg-black/95 open:block"
+    aria-label="{{ i18n "fullscreen-image-viewer" }}"
+    data-carousel-fullscreen-modal="{{ $fullscreenId }}">
 
     <button type="button"
         data-close-modal="{{ $modalId }}"
-        class="absolute top-4 right-4 z-[9999] inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline"
-        aria-label="Close fullscreen">
-        <i data-lucide="x" class="w-6 h-6 text-white"></i>
+        class="absolute top-4 right-4 z-[9999] inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:outline"
+        aria-label="{{ i18n "close-fullscreen" }}">
+        {{ partial "components/icon.html" (dict "name" "x-mark" "class" "size-6 shrink-0 text-white") }}
     </button>
-    
+
     <div class="w-full h-full flex items-center justify-center p-4 md:p-8" onclick="event.stopPropagation()">
-        <div id="{{ $fullscreenId }}" class="relative w-full max-w-7xl h-[90vh]" data-carousel="static" data-carousel-sync="{{ $id }}">
+        <div id="{{ $fullscreenId }}" class="relative w-full max-w-7xl h-[90vh]" data-carousel data-carousel-sync="{{ $id }}">
             <div class="relative w-full h-full overflow-hidden">
                 {{ range $index, $image := $images }}
                     <div class="hidden duration-700 ease-in-out w-full h-full absolute inset-0" data-carousel-item>
                         <div class="w-full h-full flex items-center justify-center">
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <i data-lucide="loader-2" class="w-16 h-16 text-white/50 animate-spin"></i>
+                                {{ partial "components/icon.html" (dict "name" "arrow-path" "class" "size-16 shrink-0 text-white/50 animate-spin motion-reduce:animate-none") }}
                             </div>
                             {{ $img := resources.GetMatch $image.src }}
                             {{ if $img }}
@@ -112,6 +115,8 @@ images:
                                 <img class="max-w-full max-h-full h-auto w-auto object-contain relative z-10"
                                     src="{{ $imgLarge.RelPermalink }}"
                                     alt="{{ $image.alt }}"
+                                    width="{{ $imgLarge.Width }}"
+                                    height="{{ $imgLarge.Height }}"
                                     loading="lazy"
                                     decoding="async"
                                     onload="this.previousElementSibling.style.display='none'">
@@ -120,19 +125,19 @@ images:
                     </div>
                 {{ end }}
             </div>
-            
-            <button type="button" class="absolute top-1/2 -translate-y-1/2 start-4 z-30 flex items-center justify-center h-12 w-12 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline" data-carousel-prev onclick="event.stopPropagation()">
+
+            <button type="button" class="absolute top-1/2 -translate-y-1/2 start-4 z-30 flex items-center justify-center h-12 w-12 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:outline" data-carousel-prev onclick="event.stopPropagation()">
                 <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/30 group-hover:bg-white/50 transition-colors duration-300">
-                    <i data-lucide="chevron-left" class="w-6 h-6 text-white rtl:rotate-180"></i>
-                    <span class="sr-only">Previous</span>
+                    {{ partial "components/icon.html" (dict "name" "chevron-left" "class" "size-6 shrink-0 text-white rtl:rotate-180") }}
+                    <span class="sr-only">{{ i18n "previous" }}</span>
                 </span>
             </button>
-            <button type="button" class="absolute top-1/2 -translate-y-1/2 end-4 z-30 flex items-center justify-center h-12 w-12 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline" data-carousel-next onclick="event.stopPropagation()">
+            <button type="button" class="absolute top-1/2 -translate-y-1/2 end-4 z-30 flex items-center justify-center h-12 w-12 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:outline" data-carousel-next onclick="event.stopPropagation()">
                 <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/30 group-hover:bg-white/50 transition-colors duration-300">
-                    <i data-lucide="chevron-right" class="w-6 h-6 text-white rtl:rotate-180"></i>
-                    <span class="sr-only">Next</span>
+                    {{ partial "components/icon.html" (dict "name" "chevron-right" "class" "size-6 shrink-0 text-white rtl:rotate-180") }}
+                    <span class="sr-only">{{ i18n "next" }}</span>
                 </span>
             </button>
         </div>
     </div>
-</div>
+</dialog>

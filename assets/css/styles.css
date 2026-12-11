@@ -35,6 +35,10 @@
      Kontrast mot hvit: ≥ 7:1 (WCAG AAA). Alltid verifiser ved overstyring. */
   --color-primary: oklch(0.37 0.07 213);
 
+  /* Feilfarge for skjemavalidering. 6,4:1 mot kvit, altså AA på normal tekst.
+     Overstyr i prosjektets custom.css om kunden har eigen farge. */
+  --color-danger: #b91c1c;
+
   /* Typeskalaen — Major Second (1.125) på 19px grunnstorleik, uttrykt i rem.
      Kvar rolle er eit steg i skalaen: steg n = 1.1875rem × 1.125^n, så
      nettstaden arvar brukarens fontstorleik og held seg til éin skala.
@@ -230,6 +234,8 @@
 
   & :where(h1, h2, h3, h4, h5, h6):not(:where([class~="not-prose"] *)) {
     text-wrap: balance;
+    /* Ankerlenker i innholdet skal ikkje hamne under den sticky headeren. */
+    scroll-margin-top: 6rem;
   }
 
   /* Links remain distinguishable from surrounding text without color. */
@@ -257,6 +263,34 @@
   & > :last-child {
     margin-bottom: 0;
   }
+}
+
+/* ─── Skjemafelt ─────────────────────────────────────────────────────────────
+   Stil berre. Kvar nettstad eig sine felt, namn, action og valideringstekst.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.field {
+  @apply flex min-w-0 flex-col gap-2 text-label-lg;
+}
+
+.field-input {
+  @apply w-full rounded border border-gray-300 bg-dominant px-3.5 py-3 text-base font-normal text-ink placeholder:text-gray-500 focus:border-primary focus:ring-primary;
+}
+
+/* :user-invalid lèt urørte påkravde felt vere i fred, så raud tilstand tyder
+   "du har vore her og det er feil". Eldre nettlesarar ignorerer regelen. */
+.field-input:user-invalid {
+  @apply border-danger focus:border-danger focus:ring-danger;
+}
+
+.field-error {
+  @apply text-body-md font-normal text-danger;
+  display: none;
+}
+
+/* Feilmeldinga blir synleg først når feltet sjølv er user-invalid. */
+.field:has(.field-input:user-invalid) .field-error {
+  display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {

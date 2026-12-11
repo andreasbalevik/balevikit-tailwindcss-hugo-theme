@@ -122,6 +122,8 @@ Brødtekst er `body-md`. Mobilvariantene brukes der en stor overskrift ellers vi
 
 `--color-accent` peker på `--color-primary`. Standard primærfarge er muted fjordblå, `oklch(0.37 0.07 213)`, med minst 7:1 mot hvit. Forgrum på `dominant` og `surface` er `#1f2c3d` når kontrasten er minst 4,5:1, ellers beregnes svart eller hvit. På `secondary` velges alltid den av svart og hvit som gir best kontrast. Kontrast måles mot den faktiske flaten, også der et bilde eller en gradient ligger bak.
 
+`--color-danger` (`#b91c1c`, 6,4:1 mot hvit) brukes bare til feiltilstand i skjema, aldri som dekor.
+
 ### Rom, bredde og avrunding
 
 - Én yttercontainer: `max-width: 1280px`, `padding-inline` 20 px, fra 1024 px 32 px. `padding-block` 48 px, fra 1024 px 64 px og fra 1536 px 80 px. Header, innhold og footer deler den.
@@ -131,7 +133,7 @@ Brødtekst er `body-md`. Mobilvariantene brukes der en stor overskrift ellers vi
 
 ### Ikoner, mønster og bilder
 
-- Ikoner er Heroicons Outline, 24 px med 1,5 px strek, hentet gjennom `components/icon.html`. Bare ikoner som finnes i `assets/icons/heroicons/` kan brukes; en ukjent navn stopper bygget.
+- Ikoner er Heroicons Outline, 24 px med 1,5 px strek, hentet gjennom `components/icon.html`. Bare ikoner som finnes i `assets/icons/heroicons/` kan brukes; en ukjent navn stopper bygget. Et nytt ikon hentes fra Heroicons, men `stroke="#0F172A"` og `width`/`height` i kildefila byttes til `currentColor` og `viewBox` slik at `class` på partialen styrer farge og storrelse.
 - Graph Paper-mønsteret ligger i `components/patterns/graph-paper.html`, brukes på utvalgte flater med omtrent 10 % opacity, aldri oppå fotografier eller skjema.
 - Bilder går gjennom `components/images/image.html`, med varianter for hero (`components/hero/banner.html`) og karusell med fullskjerm (`components/images/carousel.html`). Alle bilder har påkrevd alt-tekst eller er merket dekorative.
 
@@ -140,11 +142,22 @@ Brødtekst er `body-md`. Mobilvariantene brukes der en stor overskrift ellers vi
 | Komponent | Partial | Merknad |
 | --- | --- | --- |
 | Header og navigasjon | `layout/header.html` | Hugo-meny, handlinger, språkvelger; bryter til mobilmeny under 1024 px |
-| Footer | `layout/footer.html` | 1–3 kolonner med kontakt, lenker og åpningstider |
+| Footer | `layout/footer.html` | 1–3 kolonner med kontakt, lenker og åpningstider; `params.phone_sms` gjør telefonnummeret til en SMS-lenke |
 | Til toppen | `components/to-top-button.html` | Fast knapp, vises av `theme.js`, holder seg utenfor hakk og hjemindikator |
-| Prosa | `components/prose-content.html` | `prose max-w-none wrap-anywhere`; bredden settes av flaten rundt, anbefalt lesekolonne er maks 48 rem |
+| Prosa | `components/prose-content.html` | `prose max-w-none wrap-anywhere`; typografien ligger i `.prose` i `styles.css`, bredden settes av flaten rundt |
 | Ikon | `components/icon.html` | Heroicons Outline, dekorative SVG-er skjules for hjelpemidler |
+| Karusell | `components/images/carousel.html` | Fullskjerm i native `<dialog>`; `theme.js` eier fokus, scroll-lås og backdrop-klikk |
+| Skjemafelt | `styles.css` (`.field`, `.field-input`, `.field-error`) | Stil berre; hvert nettsted eier felt, navn, action og valideringstekst |
 | Mønster | `components/patterns/graph-paper.html` | Diskret tekstur på fremhevede flater |
+
+### Skjema
+
+Temaet gir klasser, ikke komponenter: hvert nettsted eier feltene, navnene, `action` og valideringsteksten.
+
+- `.field` er en `<div>` rundt etikett, felt og feilmelding.
+- `.field-input` brukes på `input`, `select` og `textarea`.
+- `.field-error` er den innebygde feilmeldingen. Rød tilstand krever `required` eller annen innebygd validering, fordi den henger på `:user-invalid`, som lèt urørte felt være i fred til brukeren har forlatt dem.
+- Nettleserens egen boble er alltid tilgjengelig som fallback; skjules den, må feilen vises i `.field-error` i stedet.
 
 ### Bevegelse og sikre områder
 

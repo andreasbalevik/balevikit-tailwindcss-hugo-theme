@@ -1,62 +1,69 @@
 {{/*
     Universal Image Partial with Preset System
-    
+
     Usage with preset:
-    {{ partial "components/images/image.html" (dict 
-      "src" .src 
-      "alt" .alt 
+    {{ partial "components/images/image.html" (dict
+      "src" .src
+      "alt" .alt
       "preset" "hero"
     ) }}
-    
+
     Usage with custom sizes:
-    {{ partial "components/images/image.html" (dict 
-      "src" .src 
-      "alt" .alt 
-      "sizes" (dict 
+    {{ partial "components/images/image.html" (dict
+      "src" .src
+      "alt" .alt
+      "sizes" (dict
         "desktop" (dict "width" 1250 "height" 625)
         "tablet" (dict "width" 768 "height" 512)
         "mobile" (dict "width" 640 "height" 480)
       )
     ) }}
-    
+
     Available presets:
-    - "hero"      : Full width banner/hero (16:9 desktop @1800x1012, 3:2 tablet, 8:5 mobile @640x400)
+    - "hero"      : Full width banner/hero (16:9 desktop @1920x1080, 3:2 tablet, 8:5 mobile @640x400)
     - "square"    : Square crop (1:1 all breakpoints)
     - "card"      : Cards in grid (~1.39:1 desktop, 3:2 mobile @480x320)
     - "thumbnail" : Small thumbnails (3:2 constant)
-    
-    Optional parameters:
-    - "imgClass"  : Override CSS classes on the <img> element
-                    Default: "w-full h-auto object-cover"
-    - "anchor"    : Crop anchor for Fill, e.g. "Top" to keep the upper part of
-                    a screenshot. Default: centered.
+
+    Parameters:
+    - "src"          : image path, looked up in assets and then in the page's
+                       resources when "page" is given (required)
+    - "alt"          : always emitted. Empty is only for genuinely decorative or
+                       redundant images, never a substitute for a description
+    - "page"         : optional page context for page-bundle resources
+    - "preset"       : one of the presets above
+    - "sizes"        : custom desktop/tablet/mobile dimensions, overrides preset
+    - "imgClass"     : override CSS classes on the <img> element
+                       Default: "w-full h-auto object-cover"
+    - "anchor"       : crop anchor for Fill, e.g. "Top". Default: centered
+    - "loading"      : "eager" | "lazy". Default: eager for hero, else lazy
+    - "fetchpriority": "high" | "auto" | "low". Default: high for hero, else auto
 
     Variant policy:
-    - Keep the desktop/tablet/mobile matrix for "hero" images, and add 2x
-      only when the source file really has the pixels. Upscaled 2x files carry
-      no extra detail and cost several hundred KB.
-    - Collapse non-hero presets to desktop/mobile only.
-    - Skip 2x derivatives for non-hero presets to cut generated files sharply
-      without materially affecting card/thumbnail rendering quality.
+    - Every preset gets a middle tier from 640px up, so a card is never served a
+      photo narrower than the single-column grid.
+    - Every preset gets 2x variants. components/images/utils/fill-size.html caps
+      each derivative at the source size, so a small CMS upload is never
+      upscaled into a larger, equally soft file.
 */}}
 
-{{ $presets := dict 
-  "hero" (dict 
-    "desktop" (dict "width" 1800 "height" 1012)
+{{ $presets := dict
+  "hero" (dict
+    "desktop" (dict "width" 1920 "height" 1080)
     "tablet" (dict "width" 768 "height" 512)
     "mobile" (dict "width" 640 "height" 400)
   )
-  "square" (dict 
+  "square" (dict
     "desktop" (dict "width" 600 "height" 600)
     "tablet" (dict "width" 600 "height" 600)
     "mobile" (dict "width" 400 "height" 400)
   )
-  "card" (dict 
+  "card" (dict
     "desktop" (dict "width" 720 "height" 520)
     "tablet" (dict "width" 720 "height" 520)
     "mobile" (dict "width" 480 "height" 320)
   )
-  "thumbnail" (dict 
+  "thumbnail" (dict
     "desktop" (dict "width" 720 "height" 480)
     "tablet" (dict "width" 720 "height" 480)
     "mobile" (dict "width" 560 "height" 373)
@@ -74,6 +81,11 @@
   {{ $sizes = index $presets "card" }}
 {{ end }}
 
+{{/* Loading hints: preset-based defaults, overridable per call */}}
+{{ $loading := .loading | default (cond (eq .preset "hero") "eager" "lazy") }}
+{{ $fetchpriority := .fetchpriority | default (cond (eq .preset "hero") "high" "auto") }}
+{{ $alt := .alt | default "" }}
+
 {{/* Optional crop anchor, e.g. "Top". Empty keeps the previous spec string. */}}
 {{ $anchor := "" }}
 {{ if .anchor }}{{ $anchor = printf " %s" .anchor }}{{ end }}
@@ -81,64 +93,51 @@
 {{/* Process image */}}
 {{ $contrast := site.Params.contrast | default 5 }}
 {{ $filter := images.Contrast $contrast }}
-{{ $image := resources.GetMatch .src | images.Filter $filter }}
-
-{{/* Skip rendering if image doesn't exist */}}
+{{ $image := resources.GetMatch .src }}
+{{ with .page }}
+  {{ with .Resources.GetMatch $.src }}{{ $image = . }}{{ end }}
+{{ end }}
 {{ if not $image }}
-  {{/* Image file not found - render nothing to avoid broken imgs */}}
+  {{ warnf "Image not found: %q" .src }}
   {{ return }}
 {{ end }}
+{{ $image = $image | images.Filter $filter }}
 
 {{/* Generate responsive images in WebP and JPEG */}}
 {{ $desktopQuality := 85 }}
 {{ $tabletQuality := 80 }}
 {{ $mobileQuality := 75 }}
-{{/* 2x only per breakpoint, and only when the source file has the pixels.
-   An upscaled 2x file adds no detail, just several hundred KB. */}}
-{{ $hero := eq .preset "hero" }}
-{{/* The hero is a decorative, grayscale background photo behind an overlay,
-   so it tolerates a lower JPEG/WebP quality than the screenshots do. */}}
-{{ if $hero }}{{ $desktopQuality = 75 }}{{ end }}
-{{ $desktop2x := and $hero (ge $image.Width (mul $sizes.desktop.width 2)) }}
-{{ $tablet2x := and $hero (ge $image.Width (mul $sizes.tablet.width 2)) }}
-{{ $mobile2x := and $hero (ge $image.Width (mul $sizes.mobile.width 2)) }}
 {{ if eq .preset "thumbnail" }}
   {{ $desktopQuality = 88 }}
   {{ $tabletQuality = 85 }}
   {{ $mobileQuality = 82 }}
 {{ end }}
-{{ $desktopWebp := $image.Fill (printf "%dx%d%s q%d webp" $sizes.desktop.width $sizes.desktop.height $anchor $desktopQuality) }}
-{{ $desktopJpeg := $image.Fill (printf "%dx%d%s q%d jpeg" $sizes.desktop.width $sizes.desktop.height $anchor $desktopQuality) }}
-{{ $tabletWebp := $image.Fill (printf "%dx%d%s q%d webp" $sizes.tablet.width $sizes.tablet.height $anchor $tabletQuality) }}
-{{ $tabletJpeg := $image.Fill (printf "%dx%d%s q%d jpeg" $sizes.tablet.width $sizes.tablet.height $anchor $tabletQuality) }}
-{{ $mobileWebp := $image.Fill (printf "%dx%d%s q%d webp" $sizes.mobile.width $sizes.mobile.height $anchor $mobileQuality) }}
-{{ $mobileJpeg := $image.Fill (printf "%dx%d%s q%d jpeg" $sizes.mobile.width $sizes.mobile.height $anchor $mobileQuality) }}
+{{ $desktop := partial "components/images/utils/fill-size.html" (dict "image" $image "width" $sizes.desktop.width "height" $sizes.desktop.height) }}
+{{ $tablet := partial "components/images/utils/fill-size.html" (dict "image" $image "width" $sizes.tablet.width "height" $sizes.tablet.height) }}
+{{ $mobile := partial "components/images/utils/fill-size.html" (dict "image" $image "width" $sizes.mobile.width "height" $sizes.mobile.height) }}
+{{ $desktop2x := partial "components/images/utils/fill-size.html" (dict "image" $image "width" (mul $sizes.desktop.width 2) "height" (mul $sizes.desktop.height 2)) }}
+{{ $tablet2x := partial "components/images/utils/fill-size.html" (dict "image" $image "width" (mul $sizes.tablet.width 2) "height" (mul $sizes.tablet.height 2)) }}
+{{ $mobile2x := partial "components/images/utils/fill-size.html" (dict "image" $image "width" (mul $sizes.mobile.width 2) "height" (mul $sizes.mobile.height 2)) }}
+{{ $desktopWebp := $image.Fill (printf "%dx%d%s q%d webp" $desktop.width $desktop.height $anchor $desktopQuality) }}
+{{ $desktopJpeg := $image.Fill (printf "%dx%d%s q%d jpeg" $desktop.width $desktop.height $anchor $desktopQuality) }}
+{{ $tabletWebp := $image.Fill (printf "%dx%d%s q%d webp" $tablet.width $tablet.height $anchor $tabletQuality) }}
+{{ $tabletJpeg := $image.Fill (printf "%dx%d%s q%d jpeg" $tablet.width $tablet.height $anchor $tabletQuality) }}
+{{ $mobileWebp := $image.Fill (printf "%dx%d%s q%d webp" $mobile.width $mobile.height $anchor $mobileQuality) }}
+{{ $mobileJpeg := $image.Fill (printf "%dx%d%s q%d jpeg" $mobile.width $mobile.height $anchor $mobileQuality) }}
 
-{{ $desktopWebpSrcset := printf "%s 1x" $desktopWebp.RelPermalink }}
-{{ $desktopJpegSrcset := printf "%s 1x" $desktopJpeg.RelPermalink }}
-{{ $tabletWebpSrcset := printf "%s 1x" $tabletWebp.RelPermalink }}
-{{ $tabletJpegSrcset := printf "%s 1x" $tabletJpeg.RelPermalink }}
-{{ $mobileWebpSrcset := printf "%s 1x" $mobileWebp.RelPermalink }}
-{{ $mobileJpegSrcset := printf "%s 1x" $mobileJpeg.RelPermalink }}
+{{ $desktopWebp2x := $image.Fill (printf "%dx%d%s q75 webp" $desktop2x.width $desktop2x.height $anchor) }}
+{{ $desktopJpeg2x := $image.Fill (printf "%dx%d%s q75 jpeg" $desktop2x.width $desktop2x.height $anchor) }}
+{{ $tabletWebp2x := $image.Fill (printf "%dx%d%s q70 webp" $tablet2x.width $tablet2x.height $anchor) }}
+{{ $tabletJpeg2x := $image.Fill (printf "%dx%d%s q70 jpeg" $tablet2x.width $tablet2x.height $anchor) }}
+{{ $mobileWebp2x := $image.Fill (printf "%dx%d%s q65 webp" $mobile2x.width $mobile2x.height $anchor) }}
+{{ $mobileJpeg2x := $image.Fill (printf "%dx%d%s q65 jpeg" $mobile2x.width $mobile2x.height $anchor) }}
 
-{{ if $desktop2x }}
-  {{ $desktopWebp2x := $image.Fill (printf "%dx%d%s q75 webp" (mul $sizes.desktop.width 2) (mul $sizes.desktop.height 2) $anchor) }}
-  {{ $desktopJpeg2x := $image.Fill (printf "%dx%d%s q75 jpeg" (mul $sizes.desktop.width 2) (mul $sizes.desktop.height 2) $anchor) }}
-  {{ $desktopWebpSrcset = printf "%s 1x, %s 2x" $desktopWebp.RelPermalink $desktopWebp2x.RelPermalink }}
-  {{ $desktopJpegSrcset = printf "%s 1x, %s 2x" $desktopJpeg.RelPermalink $desktopJpeg2x.RelPermalink }}
-{{ end }}
-{{ if $tablet2x }}
-  {{ $tabletWebp2x := $image.Fill (printf "%dx%d%s q70 webp" (mul $sizes.tablet.width 2) (mul $sizes.tablet.height 2) $anchor) }}
-  {{ $tabletJpeg2x := $image.Fill (printf "%dx%d%s q70 jpeg" (mul $sizes.tablet.width 2) (mul $sizes.tablet.height 2) $anchor) }}
-  {{ $tabletWebpSrcset = printf "%s 1x, %s 2x" $tabletWebp.RelPermalink $tabletWebp2x.RelPermalink }}
-  {{ $tabletJpegSrcset = printf "%s 1x, %s 2x" $tabletJpeg.RelPermalink $tabletJpeg2x.RelPermalink }}
-{{ end }}
-{{ if $mobile2x }}
-  {{ $mobileWebp2x := $image.Fill (printf "%dx%d%s q65 webp" (mul $sizes.mobile.width 2) (mul $sizes.mobile.height 2) $anchor) }}
-  {{ $mobileJpeg2x := $image.Fill (printf "%dx%d%s q65 jpeg" (mul $sizes.mobile.width 2) (mul $sizes.mobile.height 2) $anchor) }}
-  {{ $mobileWebpSrcset = printf "%s 1x, %s 2x" $mobileWebp.RelPermalink $mobileWebp2x.RelPermalink }}
-  {{ $mobileJpegSrcset = printf "%s 1x, %s 2x" $mobileJpeg.RelPermalink $mobileJpeg2x.RelPermalink }}
-{{ end }}
+{{ $desktopWebpSrcset := printf "%s 1x, %s 2x" $desktopWebp.RelPermalink $desktopWebp2x.RelPermalink }}
+{{ $desktopJpegSrcset := printf "%s 1x, %s 2x" $desktopJpeg.RelPermalink $desktopJpeg2x.RelPermalink }}
+{{ $tabletWebpSrcset := printf "%s 1x, %s 2x" $tabletWebp.RelPermalink $tabletWebp2x.RelPermalink }}
+{{ $tabletJpegSrcset := printf "%s 1x, %s 2x" $tabletJpeg.RelPermalink $tabletJpeg2x.RelPermalink }}
+{{ $mobileWebpSrcset := printf "%s 1x, %s 2x" $mobileWebp.RelPermalink $mobileWebp2x.RelPermalink }}
+{{ $mobileJpegSrcset := printf "%s 1x, %s 2x" $mobileJpeg.RelPermalink $mobileJpeg2x.RelPermalink }}
 
 {{/* Determine if we need breakpoints (desktop/tablet/mobile are different) */}}
 {{ $needsBreakpoints := or (eq .preset "hero") (ne $sizes.desktop.width $sizes.mobile.width) (ne $sizes.desktop.height $sizes.mobile.height) }}
@@ -146,48 +145,45 @@
 <picture>
   {{ if $needsBreakpoints }}
     <!-- Desktop: lg breakpoint (1024px+) -->
-    <source media="(min-width: 1024px)" 
-            srcset="{{ $desktopWebpSrcset }}" 
+    <source media="(min-width: 1024px)"
+            srcset="{{ $desktopWebpSrcset }}"
             type="image/webp"
-            width="{{ $desktopWebp.Width }}" 
+            width="{{ $desktopWebp.Width }}"
             height="{{ $desktopWebp.Height }}">
-    <source media="(min-width: 1024px)" 
-            srcset="{{ $desktopJpegSrcset }}" 
+    <source media="(min-width: 1024px)"
+            srcset="{{ $desktopJpegSrcset }}"
             type="image/jpeg"
-            width="{{ $desktopJpeg.Width }}" 
+            width="{{ $desktopJpeg.Width }}"
             height="{{ $desktopJpeg.Height }}">
-    
-    {{ if eq .preset "hero" }}
-      <!-- Tablet: md breakpoint (768px+) -->
-      <source media="(min-width: 768px)" 
-              srcset="{{ $tabletWebpSrcset }}" 
-              type="image/webp"
-              width="{{ $tabletWebp.Width }}" 
-              height="{{ $tabletWebp.Height }}">
-      <source media="(min-width: 768px)" 
-              srcset="{{ $tabletJpegSrcset }}" 
-              type="image/jpeg"
-              width="{{ $tabletJpeg.Width }}" 
-              height="{{ $tabletJpeg.Height }}">
-    {{ end }}
+
+    <!-- Tablet: md breakpoint (640px+) -->
+    <source media="(min-width: 640px)"
+            srcset="{{ $tabletWebpSrcset }}"
+            type="image/webp"
+            width="{{ $tabletWebp.Width }}"
+            height="{{ $tabletWebp.Height }}">
+    <source media="(min-width: 640px)"
+            srcset="{{ $tabletJpegSrcset }}"
+            type="image/jpeg"
+            width="{{ $tabletJpeg.Width }}"
+            height="{{ $tabletJpeg.Height }}">
   {{ end }}
-  
+
   <!-- Mobile WebP -->
-  <source srcset="{{ $mobileWebpSrcset }}" 
+  <source srcset="{{ $mobileWebpSrcset }}"
           type="image/webp"
-          width="{{ $mobileWebp.Width }}" 
+          width="{{ $mobileWebp.Width }}"
           height="{{ $mobileWebp.Height }}">
-  
+
   <!-- Mobile JPEG fallback -->
   {{ $imgClass := .imgClass | default "w-full h-auto object-cover" }}
-  {{ $fetchpriority := cond (eq .preset "hero") "high" "auto" }}
-  <img class="{{ $imgClass }}" 
-       loading="{{ cond (eq .preset "hero") "eager" "lazy" }}"
+  <img class="{{ $imgClass }}"
+       loading="{{ $loading }}"
        decoding="async"
        fetchpriority="{{ $fetchpriority }}"
-       alt="{{ .alt | default "" }}"
-       src="{{ $mobileJpeg.RelPermalink }}" 
+       alt="{{ $alt }}"
+       src="{{ $mobileJpeg.RelPermalink }}"
        srcset="{{ $mobileJpegSrcset }}"
-       width="{{ $mobileJpeg.Width }}" 
+       width="{{ $mobileJpeg.Width }}"
        height="{{ $mobileJpeg.Height }}">
 </picture>

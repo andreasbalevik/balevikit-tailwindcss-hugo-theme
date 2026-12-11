@@ -10,9 +10,18 @@
     </a>
     {{ end }}
     {{ with site.Params.phone }}
-    <a href="tel:{{ replaceRE `[^+0-9]` "" . }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-md text-on-secondary/80 hover:text-on-secondary transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
-      <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-      <span class="min-w-0 wrap-anywhere">{{ . }}</span>
+    {{/* phone_sms: the number takes SMS, not calls (used by booking-only numbers). */}}
+    {{ $href := printf "tel:%s" (replaceRE `[^+0-9]` "" .) }}
+    {{ $label := . }}
+    {{ $icon := "phone" }}
+    {{ if site.Params.phone_sms }}
+      {{ $href = printf "sms:%s" (replaceRE `[^+0-9]` "" .) }}
+      {{ $label = printf "%s %s" (i18n "send-sms") . }}
+      {{ $icon = "chat-bubble-left-ellipsis" }}
+    {{ end }}
+    <a href="{{ $href | safeURL }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-md text-on-secondary/80 hover:text-on-secondary transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+      {{ partial "components/icon.html" (dict "name" $icon "class" "size-5 shrink-0") }}
+      <span class="min-w-0 wrap-anywhere">{{ $label }}</span>
     </a>
     {{ end }}
     {{ with site.Params.address }}

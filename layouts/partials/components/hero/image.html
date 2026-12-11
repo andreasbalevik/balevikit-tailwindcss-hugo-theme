@@ -8,13 +8,23 @@
         "alt"              (index .Params.images 0).alt
         "label"            "Inspiration"
         "description"      .Params.description
-        "mobileBackground" "fjord"
-        "gradient"         "from-fjord/90 via-fjord/30 to-transparent"
+        "mobileBackground" "secondary"
+        "gradient"         "from-secondary/90 via-secondary/30 to-transparent"
         "alwaysOverlay"    false
         "showTags"         false
         "showVardeBadge"   false
         "badge"            (partial "some/badge.html" .)
     ) }}
+
+    The title and description are rendered once, in a single responsive block:
+    it sits under the photo on mobile and becomes an overlay from md up, or an
+    overlay at every breakpoint with alwaysOverlay. The page's only h1 is
+    therefore always rendered and never hidden with display:none on mobile.
+
+    The gradient follows the height of the text panel, not the height of the
+    photo, and fades out above the panel, leaving the upper photograph
+    unobscured. The panel participates in the hero's layout at every breakpoint,
+    so enlarged text grows the hero instead of disappearing above a fixed crop.
 
     Parameters:
     - page             : Hugo page context (required)
@@ -22,12 +32,13 @@
     - alt              : image alt text
     - label            : optional eyebrow text above title
     - description      : optional description paragraph below title
-    - mobileBackground : "fjord" (default) | "white" — mobile section background
-    - gradient         : gradient stop classes (default: "from-fjord/90 via-fjord/30 to-transparent")
-    - alwaysOverlay    : show overlay on all breakpoints, skips separate mobile section (default: false)
-    - showTags         : render page.Params.tags in overlay (default: false)
+    - mobileBackground : "secondary" (default) | "white" — mobile panel background
+    - gradient         : gradient stop classes (default: from-secondary/90
+                         via-secondary/65 to-transparent)
+    - alwaysOverlay    : overlay on all breakpoints (default: false)
+    - showTags         : render page.Params.tags in the panel (default: false)
     - showVardeBadge   : render varde badge if present (default: false)
-    - badge            : pre-rendered partial output for custom badge area
+    - badge            : pre-rendered partial output for a custom badge
 */}}
 
 {{ $page := .page }}
@@ -35,8 +46,8 @@
 {{ $alt := .alt | default "" }}
 {{ $label := .label }}
 {{ $description := .description }}
-{{ $mobileBg := .mobileBackground | default "fjord" }}
-{{ $gradient := .gradient | default "from-fjord/90 via-fjord/30 to-transparent" }}
+{{ $mobileBg := .mobileBackground | default "secondary" }}
+{{ $gradient := .gradient | default "from-secondary/90 via-secondary/65 to-transparent" }}
 {{ $alwaysOverlay := .alwaysOverlay | default false }}
 {{ $showTags := .showTags | default false }}
 {{ $showVardeBadge := .showVardeBadge | default false }}
@@ -44,26 +55,58 @@
 
 {{ if not $src }}{{ return }}{{ end }}
 
-{{ $overlayClass := cond $alwaysOverlay "" "hidden md:block" }}
 {{ $hasBadgeArea := or $showTags $showVardeBadge $badge }}
 
-<div class="relative overflow-hidden">
-    <div class="max-h-[500px] md:max-h-[620px] lg:max-h-[700px]">
-        {{ partial "components/images/image.html" (dict "src" $src "alt" $alt "preset" "hero") }}
+{{/* The scrim belongs to the text panel. Its fade starts above the first line,
+     and its height grows with the panel when text is enlarged. */}}
+{{ $gradientClass := cond $alwaysOverlay "absolute inset-x-0 -top-32 bottom-0" "hidden md:block absolute inset-x-0 -top-32 bottom-0" }}
+
+{{/* At md and above the image fills the hero, whose minimum height matches the
+     original photo crop. The panel can increase that height without clipping. */}}
+{{ $imageBoxClass := "max-h-[500px] md:absolute md:inset-0 md:max-h-none" }}
+{{ $imgClass := "w-full h-auto md:h-full object-cover" }}
+{{ $panelClass := "relative bg-secondary md:bg-transparent" }}
+{{ $panelPad := "px-5 py-8" }}
+{{ $labelClass := "text-white" }}
+{{ $titleClass := "text-3xl md:text-4xl lg:text-5xl text-white md:drop-shadow-lg" }}
+{{ $descClass := "text-lg md:text-xl text-white md:drop-shadow" }}
+{{ $vardeBoxClass := "bg-white/15 md:bg-white/90 md:backdrop-blur-sm md:shadow" }}
+{{ $vardeImgClass := "w-12 md:w-14" }}
+
+{{ if $alwaysOverlay }}
+  {{ $panelClass = "relative bg-transparent" }}
+  {{ $gradientClass = "absolute inset-x-0 -top-32 bottom-0" }}
+  {{ $titleClass = "text-3xl md:text-4xl lg:text-5xl text-white drop-shadow-lg" }}
+  {{ $descClass = "text-lg md:text-xl text-white drop-shadow" }}
+  {{ $vardeBoxClass = "bg-white/90 backdrop-blur-sm shadow" }}
+  {{ $vardeImgClass = "w-14" }}
+  {{ $imageBoxClass = "absolute inset-0 max-h-none" }}
+  {{ $imgClass = "w-full h-full object-cover" }}
+{{ else if eq $mobileBg "white" }}
+  {{ $panelClass = "relative bg-white/70 backdrop-blur-sm md:bg-transparent md:backdrop-blur-none" }}
+  {{ $panelPad = "px-5 py-5" }}
+  {{ $labelClass = "text-gray-700 md:text-white" }}
+  {{ $titleClass = "text-3xl md:text-4xl lg:text-5xl text-gray-900 md:text-white md:drop-shadow-lg" }}
+  {{ $descClass = "text-lg md:text-xl text-gray-700 md:text-white md:drop-shadow" }}
+  {{ $vardeBoxClass = "bg-white md:bg-white/90 md:backdrop-blur-sm md:shadow" }}
+{{ end }}
+
+<div class="relative overflow-hidden md:flex md:flex-col md:justify-end md:min-h-[min(66.667vw,620px)] lg:min-h-[min(56.25vw,700px)] {{ if $alwaysOverlay }}flex flex-col justify-end min-h-[360px] sm:min-h-[440px]{{ end }}">
+    <div class="{{ $imageBoxClass }}">
+        {{ partial "components/images/image.html" (dict "page" $page "src" $src "alt" $alt "preset" "hero" "imgClass" $imgClass) }}
     </div>
 
-    <div class="{{ $overlayClass }} absolute inset-0 bg-gradient-to-t {{ $gradient }}"></div>
-
-    <div class="{{ $overlayClass }} absolute bottom-0 left-0 right-0">
-        <div class="container py-10 md:py-14">
-            <div class="max-w-3xl">
+    <div class="{{ $panelClass }}">
+        <div class="{{ $gradientClass }} bg-gradient-to-t {{ $gradient }}"></div>
+        <div class="relative {{ $panelPad }} md:container md:py-14">
+            <div class="max-w-3xl mx-auto">
 
                 {{ if $hasBadgeArea }}
                 <div class="flex items-center gap-3 flex-wrap mb-4">
                     {{ if $showVardeBadge }}
                     {{ with $page.Params.information.options.varde_experience_quality }}
-                    <span class="inline-block bg-white/90 backdrop-blur-sm rounded-lg px-3 py-1.5 shadow">
-                        <img class="w-14 h-auto" alt="Varde Experience Quality Badge" src="/images/varde-experience-quality.png" loading="lazy" />
+                    <span class="inline-block {{ $vardeBoxClass }} rounded-lg px-3 py-1.5">
+                        <img class="{{ $vardeImgClass }} h-auto" alt="Varde Experience Quality Badge" src="/images/varde-experience-quality-240.png" width="240" height="71" loading="lazy" />
                     </span>
                     {{ end }}
                     {{ end }}
@@ -71,7 +114,7 @@
                     {{ range $page.Params.tags }}
                     {{ with site.GetPage (printf "/tags/%s" .) }}
                     <a href="{{ .RelPermalink }}"
-                       class="inline-block px-3 py-1.5 rounded-md text-white text-xs font-semibold tracking-wide hover:opacity-90 transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                       class="inline-flex items-center min-h-11 px-3 py-2 rounded-md text-white text-sm font-semibold tracking-wide hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                        style="background-color: {{ .Params.color | default "#1d3640" }};">
                         {{ .Title }}
                     </a>
@@ -83,15 +126,15 @@
                 {{ end }}
 
                 {{ with $label }}
-                <p class="text-sm font-semibold text-white/70 uppercase tracking-widest mb-4">{{ . }}</p>
+                <p class="text-base font-medium {{ $labelClass }} mb-4">{{ . }}</p>
                 {{ end }}
 
-                <h1 class="mt-0 mb-6 text-3xl md:text-4xl lg:text-5xl font-medium leading-[1.2] tracking-tight text-balance text-white drop-shadow-lg">
+                <h1 class="mt-0 mb-4 md:mb-6 {{ $titleClass }} font-medium leading-[1.2] tracking-tight text-balance">
                     {{ $page.Title }}
                 </h1>
 
                 {{ with $description }}
-                <p class="mt-4 text-lg md:text-xl text-white/85 leading-relaxed max-w-2xl drop-shadow">
+                <p class="mt-3 md:mt-4 {{ $descClass }} leading-relaxed max-w-2xl">
                     {{ . }}
                 </p>
                 {{ end }}
@@ -100,32 +143,3 @@
         </div>
     </div>
 </div>
-
-{{ if not $alwaysOverlay }}
-
-{{ if eq $mobileBg "white" }}
-<div class="md:hidden px-5 py-5 bg-white/70 backdrop-blur-sm">
-    {{ partial "components/hero/mobile-badges.html" (dict "page" $page "showVardeBadge" $showVardeBadge "showTags" $showTags "badge" $badge) }}
-    {{ with $label }}
-    <p class="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">{{ . }}</p>
-    {{ end }}
-    <h1 class="mt-0 text-2xl font-medium text-balance text-gray-900">{{ $page.Title }}</h1>
-    {{ with $description }}
-    <p class="mt-3 text-base text-gray-700 leading-relaxed">{{ . }}</p>
-    {{ end }}
-</div>
-
-{{ else }}
-<div class="md:hidden bg-fjord px-5 py-8">
-    {{ partial "components/hero/mobile-badges.html" (dict "page" $page "showVardeBadge" $showVardeBadge "showTags" $showTags "badge" $badge) }}
-    {{ with $label }}
-    <p class="text-xs font-semibold text-white/80 uppercase tracking-widest mb-3">{{ . }}</p>
-    {{ end }}
-    <h1 class="mt-0 mb-4 text-2xl font-medium text-balance text-white">{{ $page.Title }}</h1>
-    {{ with $description }}
-    <p class="mt-3 text-base text-white/80 leading-relaxed">{{ . }}</p>
-    {{ end }}
-</div>
-{{ end }}
-
-{{ end }}

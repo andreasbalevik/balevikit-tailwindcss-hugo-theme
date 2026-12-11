@@ -1,22 +1,45 @@
-{{- $title := .Page.Title | default site.Title -}}
+{{- $title := .Title | default site.Title -}}
+{{- with .Params.seoTitle -}}
+  {{- $title = . -}}
+{{- end -}}
+{{/* Only append the brand when the result stays short enough for a search
+     snippet; a long title is left alone so Google is not pushed to rewrite it. */}}
+{{- if and (not (strings.Contains $title site.Title)) (le (add (len $title) (len site.Title) 3) 60) -}}
+  {{- $title = printf "%s | %s" $title site.Title -}}
+{{- end -}}
 {{- $ISO8601 := "2006-01-02T15:04:05-07:00" -}}
 {{- $languageCode := site.Language.Locale | default .Lang | default "en" -}}
 {{- $ogLocale := replace $languageCode "-" "_" -}}
 {{- $description := "" -}}
 {{- with .Description -}}
-  {{- $description = . | plainify -}}
+  {{- $description = . | plainify | replaceRE `\s+` " " | strings.TrimSpace -}}
 {{- else -}}
   {{- if .IsPage -}}
-    {{- $description = .Summary | plainify -}}
+    {{/* Only the derived summary is capped. An explicit description is never
+         truncated behind the author's back. */}}
+    {{- $description = .Summary | plainify | replaceRE `\s+` " " | strings.TrimSpace | truncate 160 -}}
   {{- else -}}
     {{- with site.Params.description -}}
-      {{- $description = . | plainify -}}
+      {{- $description = . | plainify | replaceRE `\s+` " " | strings.TrimSpace -}}
     {{- end -}}
   {{- end -}}
+{{- end -}}
+{{- if eq .Kind "404" -}}
+  {{- $description = i18n "not-found-description" -}}
 {{- end -}}
 {{- $author := site.Params.author | default site.Title -}}
 {{- $publisher := site.Title -}}
 {{- $robots := .Params.robots | default "index, follow" -}}
+{{/* Deploy previews must never be indexed. Build them with
+     `hugo --environment preview` (or HUGO_ENVIRONMENT=preview). */}}
+{{- $nonProduction := ne hugo.Environment "production" -}}
+{{- if or (eq .Kind "404") $nonProduction -}}
+  {{- $robots = "noindex, nofollow" -}}
+{{- else if not (in $robots "noindex") -}}
+  {{- if not (in $robots "max-image-preview") -}}
+    {{- $robots = printf "%s, max-image-preview:large" $robots -}}
+  {{- end -}}
+{{- end -}}
 {{- $canonicalURL := .Permalink -}}
 {{- $xDefaultURL := $canonicalURL -}}
 {{- $defaultLang := "" -}}
@@ -28,14 +51,6 @@
     {{- if eq .Language.Lang $defaultLang -}}
       {{- $xDefaultURL = .Permalink -}}
     {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- $keywords := slice -}}
-{{- with .Params.keywords -}}
-  {{- $keywords = . -}}
-{{- else -}}
-  {{- with site.Params.keywords -}}
-    {{- $keywords = . -}}
   {{- end -}}
 {{- end -}}
 
@@ -68,6 +83,7 @@
 {{- with .Page.Params.images -}}
   {{- range first 1 . -}}
     {{- $img := resources.GetMatch .src -}}
+    {{- with $.Resources.GetMatch .src -}}{{- $img = . -}}{{- end -}}
     {{- if $img -}}
       {{- $resized := $img.Fill "1200x630 q85 webp" -}}
       {{- $socialImage = $resized.Permalink -}}
@@ -124,12 +140,11 @@
 <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ "sitemap.xml" | absURL }}">
 
 <!-- SEO METADATA -->
-<meta name="description" content="{{ $description | truncate 155 }}">
-{{ if gt (len $keywords) 0 }}<meta name="keywords" content="{{ delimit $keywords ", " }}">{{ end }}
+<meta name="description" content="{{ $description }}">
 <meta name="author" content="{{ $author }}">
 <meta name="publisher" content="{{ $publisher }}">
 <meta property="og:title" content="{{ $title }}">
-<meta property="og:description" content="{{ $description | truncate 155 }}">
+<meta property="og:description" content="{{ $description }}">
 {{ if .IsPage }}
 <meta property="og:type" content="article">
 {{ if not $pubDate.IsZero }}<meta property="article:published_time" content="{{ $pubDate.Format $ISO8601 | safeHTML }}">{{ end }}
@@ -168,7 +183,7 @@
 <meta name="twitter:card" content="{{ site.Params.twitter_card | default "summary_large_image" }}">
 {{ with site.Params.twitter_handle }}<meta name="twitter:site" content="{{ . }}">{{ end }}
 <meta name="twitter:title" content="{{ $title }}">
-<meta name="twitter:description" content="{{ $description | truncate 155 }}">
+<meta name="twitter:description" content="{{ $description }}">
 {{ if $socialImage }}
 <meta name="twitter:image" content="{{ $socialImage }}">
 {{ if $socialImageAlt }}<meta name="twitter:image:alt" content="{{ $socialImageAlt }}">{{ end }}

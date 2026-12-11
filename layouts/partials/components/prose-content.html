@@ -1,3 +1,9 @@
+{{/*
+  Prose for CMS content. Typography lives in assets/css/styles.css (.prose), so
+  templates carry no size or colour classes; the container controls the width.
+*/}}
+{{ if .Content }}
 <div class="prose max-w-none wrap-anywhere">
   {{ .Content }}
 </div>
+{{ end }}

@@ -47,3 +47,30 @@
 
 - id: menu
   translation: "Meny"
+
+- id: previous
+  translation: "Forrige"
+- id: next
+  translation: "Neste"
+- id: view-fullscreen
+  translation: "Se i fullskjerm"
+- id: close-fullscreen
+  translation: "Lukk fullskjerm"
+- id: fullscreen-image-viewer
+  translation: "Bildevisning i fullskjerm"
+- id: send-sms
+  translation: "Send SMS til"
+- id: not-found-description
+  translation: "Siden finnes ikke. Gå til forsiden for å finne fram."
+
+- id: name
+  translation: "Navn"
+- id: message
+  translation: "Melding"
+- id: send
+  translation: "Send"
+- id: field-required
+  translation: "Dette feltet er påkrevd."
+
+- id: gallery
+  translation: "Galleri"

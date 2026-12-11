@@ -1,0 +1,21 @@
+{{/* Return the largest requested crop that does not upscale the source image. */}}
+{{- $image := .image -}}
+{{- $width := .width -}}
+{{- $height := .height -}}
+{{- if gt (mul $image.Width $height) (mul $image.Height $width) -}}
+  {{- $maxWidth := div (mul $image.Height $width) $height -}}
+  {{- if gt $width $maxWidth -}}
+    {{- $width = $maxWidth -}}
+    {{- $height = $image.Height -}}
+  {{- end -}}
+{{- else -}}
+  {{- $maxHeight := div (mul $image.Width $height) $width -}}
+  {{- if gt $height $maxHeight -}}
+    {{- $width = $image.Width -}}
+    {{- $height = $maxHeight -}}
+  {{- end -}}
+{{- end -}}
+{{- if or (gt $width $image.Width) (gt $height $image.Height) -}}
+  {{- errorf "Image derivative would upscale %q" $image.Name -}}
+{{- end -}}
+{{- return (dict "width" $width "height" $height) -}}

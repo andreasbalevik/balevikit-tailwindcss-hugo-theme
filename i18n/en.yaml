@@ -47,3 +47,30 @@
 
 - id: menu
   translation: "Menu"
+
+- id: previous
+  translation: "Previous"
+- id: next
+  translation: "Next"
+- id: view-fullscreen
+  translation: "View fullscreen"
+- id: close-fullscreen
+  translation: "Close fullscreen"
+- id: fullscreen-image-viewer
+  translation: "Fullscreen image viewer"
+- id: send-sms
+  translation: "Send SMS to"
+- id: not-found-description
+  translation: "This page could not be found. Return to the homepage to find your way."
+
+- id: name
+  translation: "Name"
+- id: message
+  translation: "Message"
+- id: send
+  translation: "Send"
+- id: field-required
+  translation: "This field is required."
+
+- id: gallery
+  translation: "Gallery"

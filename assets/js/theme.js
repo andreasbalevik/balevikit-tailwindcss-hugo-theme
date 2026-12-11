@@ -46,16 +46,25 @@ class CarouselComponent {
     current.style.opacity = '1';
     current.style.transition = 'opacity 0.7s ease-in-out';
 
-    this.indicators.forEach((ind, i) => {
-      ind.classList.toggle('bg-primary', i === this.currentIndex);
-      ind.classList.toggle('bg-gray-300', i !== this.currentIndex);
-    });
+    this.setIndicatorState();
 
     // Sync peer carousel (main <-> fullscreen)
     if (this.peer) {
       this.peer.currentIndex = this.currentIndex;
       this.peer.updateDisplay();
     }
+  }
+
+  // The visible dot may sit inside the 44px indicator button.
+  setIndicatorState() {
+    this.indicators.forEach((ind, i) => {
+      const dot = ind.querySelector('[data-carousel-dot]') || ind;
+      const active = i === this.currentIndex;
+      dot.classList.toggle('bg-primary', active);
+      dot.classList.toggle('bg-gray-300', !active);
+      if (active) ind.setAttribute('aria-current', 'true');
+      else ind.removeAttribute('aria-current');
+    });
   }
 
   updateDisplay() {
@@ -70,10 +79,7 @@ class CarouselComponent {
     current.style.opacity = '1';
     current.style.transition = 'opacity 0.7s ease-in-out';
 
-    this.indicators.forEach((ind, i) => {
-      ind.classList.toggle('bg-primary', i === this.currentIndex);
-      ind.classList.toggle('bg-gray-300', i !== this.currentIndex);
-    });
+    this.setIndicatorState();
   }
 
   prevSlide() { this.showItem(this.currentIndex - 1); }
@@ -181,6 +187,61 @@ function setupBackToTop() {
 }
 
 // ============================================================================
+// DIALOGS
+// ============================================================================
+// Native <dialog> gives modality, background inertness and Escape for free.
+// What it does not give is start focus, scroll lock, backdrop dismissal and
+// focus returning to the trigger, which is what this section adds. Plain
+// div-based overlays are still toggled with the hidden class.
+
+function isDialogOpen(dialog) {
+  return !!(dialog && (dialog.open || dialog.hasAttribute('open')));
+}
+
+function restoreDialogState(dialog) {
+  document.body.style.overflow = dialog.__prevOverflow || '';
+  dialog.__prevOverflow = undefined;
+
+  const trigger = dialog.__trigger;
+  dialog.__trigger = null;
+  if (trigger && typeof trigger.focus === 'function') {
+    trigger.focus();
+  }
+}
+
+function openDialog(dialog, options) {
+  if (!dialog || isDialogOpen(dialog)) return;
+  options = options || {};
+
+  // Remember the element that opened the dialog so focus can return to it.
+  dialog.__trigger = options.trigger || document.activeElement;
+  dialog.__prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+
+  if (typeof dialog.showModal === 'function') {
+    dialog.showModal();
+  } else {
+    dialog.setAttribute('open', '');
+  }
+
+  const focusTarget = options.focus ? dialog.querySelector(options.focus) : null;
+  if (focusTarget && typeof focusTarget.focus === 'function') {
+    focusTarget.focus();
+  }
+}
+
+function closeDialog(dialog) {
+  if (!dialog) return;
+
+  if (typeof dialog.close === 'function' && dialog.open) {
+    dialog.close();
+  } else {
+    dialog.removeAttribute('open');
+    restoreDialogState(dialog);
+  }
+}
+
+// ============================================================================
 // INITIALIZATION
 // ============================================================================
 
@@ -206,21 +267,38 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // Native <dialog> elements belong to the site; the theme never controls them.
-  const getFullscreenModal = id => {
-    const modal = document.getElementById(id);
-    return modal && modal.tagName !== 'DIALOG' ? modal : null;
+  // Fullscreen viewer: a <dialog> when the partial uses one, else a div.
+  document.querySelectorAll('dialog').forEach(dialog => {
+    // Fires for close(), Escape and any other native dismissal.
+    dialog.addEventListener('close', () => restoreDialogState(dialog));
+
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) closeDialog(dialog);
+    });
+  });
+
+  const closeModal = modal => {
+    if (modal.tagName === 'DIALOG') {
+      closeDialog(modal);
+    } else {
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
   };
 
   // Fullscreen open buttons
   document.querySelectorAll('[data-open-modal]').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      const modal = getFullscreenModal(btn.dataset.openModal);
+      const modal = document.getElementById(btn.dataset.openModal);
       if (!modal) return;
 
-      modal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
+      if (modal.tagName === 'DIALOG') {
+        openDialog(modal, { trigger: btn, focus: '[data-close-modal]' });
+      } else {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
 
       // Sync fullscreen to current main slide
       const fsId = modal.dataset.carouselFullscreenModal;
@@ -237,30 +315,29 @@ document.addEventListener('DOMContentLoaded', function() {
     el.addEventListener('click', e => {
       // Only close if clicking the backdrop itself (not children), or if it's a button
       if (el.tagName === 'BUTTON' || e.target === el) {
-        const modal = getFullscreenModal(el.dataset.closeModal);
-        if (modal) {
-          modal.classList.add('hidden');
-          document.body.style.overflow = '';
-        }
+        const modal = document.getElementById(el.dataset.closeModal);
+        if (modal) closeModal(modal);
       }
     });
   });
 
-  // Keyboard navigation for open fullscreen modals
+  // Keyboard navigation and Escape for open fullscreen viewers
   document.addEventListener('keydown', e => {
     document.querySelectorAll('[data-carousel-fullscreen-modal]').forEach(modal => {
-      if (modal.tagName === 'DIALOG' || modal.classList.contains('hidden')) return;
+      const isDialog = modal.tagName === 'DIALOG';
+      const open = isDialog ? isDialogOpen(modal) : !modal.classList.contains('hidden');
+      if (!open) return;
+
       const fsId = modal.dataset.carouselFullscreenModal;
       const fs = carousels.get(fsId);
-      if (!fs) return;
 
       if (e.key === 'Escape') {
-        modal.classList.add('hidden');
-        document.body.style.overflow = '';
-      } else if (e.key === 'ArrowLeft') {
+        // The dialog closes itself; div overlays need the explicit close.
+        if (!isDialog) closeModal(modal);
+      } else if (fs && e.key === 'ArrowLeft') {
         e.preventDefault();
         fs.prevSlide();
-      } else if (e.key === 'ArrowRight') {
+      } else if (fs && e.key === 'ArrowRight') {
         e.preventDefault();
         fs.nextSlide();
       }

@@ -45,3 +45,30 @@
 
 - id: menu
   translation: "Menü"
+
+- id: previous
+  translation: "Zurück"
+- id: next
+  translation: "Weiter"
+- id: view-fullscreen
+  translation: "In Vollbild anzeigen"
+- id: close-fullscreen
+  translation: "Vollbild schließen"
+- id: fullscreen-image-viewer
+  translation: "Bildansicht im Vollbild"
+- id: send-sms
+  translation: "SMS an"
+- id: not-found-description
+  translation: "Diese Seite existiert nicht. Zurück zur Startseite."
+
+- id: name
+  translation: "Name"
+- id: message
+  translation: "Nachricht"
+- id: send
+  translation: "Senden"
+- id: field-required
+  translation: "Dieses Feld ist erforderlich."
+
+- id: gallery
+  translation: "Galerie"
