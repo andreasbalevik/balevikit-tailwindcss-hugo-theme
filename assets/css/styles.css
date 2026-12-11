@@ -22,19 +22,23 @@
   --color-primary: oklch(0.37 0.07 213);
 }
 
+/* One page container for the whole frame. Header, content and footer must
+   share the same max width and inline padding, so everything lines up:
+   20px on mobile, 32px (page-margin) from lg. Content uses the project's
+   container-page; keep its values in step with this one. */
 @utility container {
   margin-inline: auto;
   padding-block: 3rem;
-  padding-inline: 1rem;
+  padding-inline: 1.25rem;
   max-width: 1280px;
 
   @media (min-width: 1024px) {
     padding-block: 4rem;
+    padding-inline: 2rem;
   }
 
   @media (min-width: 1536px) {
     padding-block: 5rem;
-    padding-inline: 0;
   }
 }
 
