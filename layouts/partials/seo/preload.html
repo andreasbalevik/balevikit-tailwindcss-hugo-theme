@@ -1,3 +1,9 @@
+{{/* Avoid preloading Inter when both configured font families are serif. */}}
+{{ $design := site.Params.design | default dict }}
+{{ if or (ne ($design.font_body | default "sans") "serif") (ne ($design.font_heading | default "sans") "serif") }}
+<link rel="preload" href="{{ "fonts/inter-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{ end }}
+
 {{/* Attempt to find the LCP/Hero image */}}
 {{ $lcpImage := "" }}
 

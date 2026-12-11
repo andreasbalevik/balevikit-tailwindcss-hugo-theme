@@ -114,7 +114,7 @@
 <meta charset="utf-8">
 <title>{{ $title }}</title>
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta http-equiv="content-type" content="text/html; charset=utf-8">
 
 {{ partial "seo/preload.html" . }}
@@ -186,8 +186,6 @@
 <!-- MOBILE WEB APP -->
 <meta name="apple-mobile-web-app-title" content="{{ $title }}">
 <meta name="application-name" content="{{ $title }}">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="{{ site.Params.theme_color | default "#0369a1" }}">
 
 <!-- FAVICONS -->

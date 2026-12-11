@@ -11,4 +11,15 @@
 {{ end }}
 {{ $white := div 1.05 (add $luminance 0.05) }}
 {{ $black := div (add $luminance 0.05) 0.05 }}
-{{ return (dict "hex" $hex "luminance" $luminance "white" $white "black" $black "foreground" (cond (ge $black $white) "#000000" "#ffffff")) }}
+{{ $foreground := cond (ge $black $white) "#000000" "#ffffff" }}
+{{ $inkLuminance := 0.0 }}
+{{ range $index, $weight := slice 0.2126 0.7152 0.0722 }}
+  {{ $channel := div (float (int (printf "0x%s" (substr "#1f2c3d" (add 1 (mul $index 2)) 2)))) 255.0 }}
+  {{ $linear := div $channel 12.92 }}
+  {{ if gt $channel 0.04045 }}{{ $linear = math.Pow (div (add $channel 0.055) 1.055) 2.4 }}{{ end }}
+  {{ $inkLuminance = add $inkLuminance (mul $linear $weight) }}
+{{ end }}
+{{ $inkContrast := div (add (math.Max $luminance $inkLuminance) 0.05) (add (math.Min $luminance $inkLuminance) 0.05) }}
+{{ $textForeground := $foreground }}
+{{ if ge $inkContrast 4.5 }}{{ $textForeground = "#1f2c3d" }}{{ end }}
+{{ return (dict "hex" $hex "luminance" $luminance "white" $white "black" $black "foreground" $foreground "textForeground" $textForeground) }}

@@ -1,0 +1,7 @@
+{{- $name := .name -}}
+{{- with resources.Get (printf "icons/heroicons/%s.svg" $name) -}}
+  {{- $attributes := printf "<svg focusable=\"false\" data-icon=\"%s\" class=\"%s\" " (htmlEscape $name) (htmlEscape ($.class | default "size-6 shrink-0")) -}}
+  {{- replace .Content "<svg " $attributes | safeHTML -}}
+{{- else -}}
+  {{- errorf "Heroicon %q is not available in assets/icons/heroicons/" $name -}}
+{{- end -}}

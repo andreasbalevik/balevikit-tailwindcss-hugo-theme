@@ -1,14 +1,31 @@
 {{ define "main" }}
 <div class="container">
-  <div class="max-w-3xl">
-    <h1 class="mt-0 mb-6 text-3xl font-medium leading-tight text-balance md:text-4xl lg:text-5xl">{{ .Title }}</h1>
+  <div class="bg-dominant text-on-dominant border border-on-dominant/15 rounded-lg p-6 md:p-12 wrap-anywhere">
+    <h1 class="mt-0 mb-6 text-display-lg-mobile lg:text-display-lg text-balance text-center">{{ .Title }}</h1>
+    <p class="text-body-lg text-pretty text-center max-w-3xl mx-auto mb-8">{{ .Description }}</p>
     {{ partial "components/prose-content.html" . }}
   </div>
 </div>
+<section aria-labelledby="graphics-title">
+  <div class="container pt-0!">
+    <div class="relative isolate overflow-hidden rounded-lg bg-secondary text-on-secondary p-6 md:p-12">
+      {{ partial "components/patterns/graph-paper.html" (dict "id" "demo-graph-paper" "class" "opacity-10") }}
+      <div class="relative text-center">
+        <h2 id="graphics-title" class="mt-0 mb-6 text-headline-lg-mobile lg:text-headline-lg text-on-secondary">Heroicons &amp; Hero Patterns</h2>
+        <div class="flex justify-center gap-8 mb-6">
+          {{ range slice "computer-desktop" "code-bracket-square" "server-stack" }}
+            {{ partial "components/icon.html" (dict "name" . "class" "size-10 shrink-0") }}
+          {{ end }}
+        </div>
+        <p class="text-label-sm my-0"><a href="https://heropatterns.com/" class="underline underline-offset-4">Graph Paper by Steve Schoger / Hero Patterns</a> · <a href="https://creativecommons.org/licenses/by/4.0/" class="underline underline-offset-4">CC BY 4.0</a>. Colour and opacity adapted.</p>
+      </div>
+    </div>
+  </div>
+</section>
 <section aria-labelledby="images-title" class="bg-surface text-on-surface">
   <div class="container">
-    <h2 id="images-title" class="mt-0 mb-6 text-2xl font-medium text-on-surface md:text-3xl">{{ i18n "image" }}</h2>
-    <div class="grid gap-8 md:grid-cols-2">
+    <h2 id="images-title" class="mt-0 mb-6 text-headline-lg-mobile lg:text-headline-lg text-balance text-center text-on-surface">{{ i18n "image" }}</h2>
+    <div class="grid gap-8 lg:grid-cols-3">
       {{ range slice "card" "square" "thumbnail" }}
       <figure id="{{ . }}-example" class="min-w-0 scroll-mt-24">
         {{ partial "components/images/image.html" (dict "src" "images/example1.jpg" "alt" (i18n "demo-image") "preset" . "imgClass" "w-full h-auto rounded-md object-cover") }}

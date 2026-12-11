@@ -27,16 +27,16 @@
     <nav id="navbar-sticky" aria-label="{{ i18n "navigation" }}" class="group/menu order-last w-full min-w-0 lg:order-none lg:block lg:w-auto lg:flex-1 data-enhanced:max-lg:absolute data-enhanced:max-lg:inset-x-0 data-enhanced:max-lg:top-full data-enhanced:max-lg:h-[calc(100dvh-100%)] data-enhanced:max-lg:overflow-y-auto data-enhanced:max-lg:bg-dominant">
       <div class="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end group-data-enhanced/menu:max-lg:container group-data-enhanced/menu:max-lg:py-4!">
         {{ with site.Menus.main }}
-        <ul class="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center {{ if $actions }}lg:flex-1 lg:justify-center{{ end }}">
+        <ul class="flex flex-col gap-2 uppercase lg:flex-row lg:flex-wrap lg:items-center {{ if $actions }}lg:flex-1 lg:justify-center{{ end }}">
           {{ range .Sort }}
             {{ $active := or ($page.IsMenuCurrent "main" .) (eq $page.RelPermalink .URL) }}
             {{ $ancestor := $page.HasMenuCurrent "main" . }}
             <li>
-              <a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 text-title-md wrap-anywhere underline-offset-4 hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current {{ if or $active $ancestor }}text-primary{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
+              <a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 text-label-lg wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current {{ if or $active $ancestor }}text-primary{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
               {{ with .Children }}
               <ul class="pl-4">
                 {{ range . }}
-                <li><a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 wrap-anywhere underline-offset-4 hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" {{ if $page.IsMenuCurrent "main" . }}aria-current="page"{{ end }}>{{ .Name }}</a></li>
+                <li><a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" {{ if $page.IsMenuCurrent "main" . }}aria-current="page"{{ end }}>{{ .Name }}</a></li>
                 {{ end }}
               </ul>
               {{ end }}

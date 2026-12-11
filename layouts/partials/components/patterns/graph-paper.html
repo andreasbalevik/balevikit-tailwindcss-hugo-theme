@@ -1,0 +1,9 @@
+{{- if not .id -}}{{ errorf "Graph Paper needs a unique id for its SVG pattern" }}{{- end -}}
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="absolute inset-0 h-full w-full pointer-events-none {{ .class | default "opacity-10" }}">
+  <defs>
+    <pattern id="{{ .id }}" width="100" height="100" patternUnits="userSpaceOnUse">
+      {{ (resources.Get "patterns/graph-paper.svg").Content | replaceRE "</?svg[^>]*>" "" | safeHTML }}
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#{{ .id }})"/>
+</svg>

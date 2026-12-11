@@ -4,7 +4,7 @@ description: "Felles ramme, fleksibelt innhold – en komponentdemo."
 ---
 Temaet samler header, footer, bilder og grunnleggende SEO. Nettsiden bestemmer innholdet.
 
-Denne siden viser **fjordprofilen** med systemfont, to handlinger og tre ulike footer-kolonner. Språklenkene går til faktiske oversettelser av samme side: [English](/en/) viser jordprofilen med serif-overskrifter, ingen header-handlinger og to kolonner. [Deutsch](/de/) viser standardprofilen, én handling og én kolonne.
+Denne siden viser **fjordprofilen** med Inter, to handlinger og tre ulike footer-kolonner. Språklenkene går til faktiske oversettelser av samme side: [English](/en/) viser jordprofilen med serif-overskrifter, ingen header-handlinger og to kolonner. [Deutsch](/de/) viser standardprofilen, én handling og én kolonne.
 
 ## Slik får kunden sitt eget uttrykk
 

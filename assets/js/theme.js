@@ -1,6 +1,6 @@
 /**
  * Theme JavaScript — only behaviour for the theme's own components:
- * header mobile menu, language selector and components/images/carousel.html.
+ * header mobile menu, language selector, back-to-top link and carousel.
  * Site-specific JavaScript belongs in the site's own script, loaded via
  * layouts/partials/custom-script.html, not in this file.
  */
@@ -89,7 +89,10 @@ function setupMobileMenu() {
   const menu = document.getElementById('navbar-sticky');
   const header = button?.closest('[data-site-header]');
 
-  if (!button || !menu || !header) return;
+  if (!button || !menu || !header) {
+    if (!menu) document.documentElement.classList.remove('no-js');
+    return;
+  }
 
   function setOpen(open, restoreFocus = false) {
     menu.classList.toggle('hidden', !open);
@@ -99,9 +102,6 @@ function setupMobileMenu() {
     if (restoreFocus) button.focus();
   }
 
-  setOpen(false);
-  menu.dataset.enhanced = '';
-  button.hidden = false;
   button.addEventListener('click', () => {
     const open = button.getAttribute('aria-expanded') !== 'true';
     setOpen(open);
@@ -127,6 +127,20 @@ function setupMobileMenu() {
   menu.addEventListener('click', event => {
     if (event.target.closest('a[href]')) setOpen(false);
   });
+
+  window.addEventListener('resize', () => {
+    const active = document.activeElement;
+    if (menu.contains(active) && getComputedStyle(menu).display === 'none') {
+      setOpen(false, true);
+    } else if (active === button && getComputedStyle(button).display === 'none') {
+      menu.querySelector('a[href]')?.focus();
+    }
+  });
+
+  setOpen(menu.contains(document.activeElement));
+  menu.dataset.enhanced = '';
+  button.hidden = false;
+  document.documentElement.classList.remove('no-js');
 }
 
 function setupLanguageSelector() {
@@ -153,6 +167,19 @@ function setupLanguageSelector() {
   });
 }
 
+function setupBackToTop() {
+  const link = document.getElementById('scroll-to-top');
+  if (!link) return;
+
+  function updateVisibility() {
+    link.hidden = window.scrollY <= 100 && document.activeElement !== link;
+  }
+
+  window.addEventListener('scroll', updateVisibility, { passive: true });
+  link.addEventListener('blur', updateVisibility);
+  updateVisibility();
+}
+
 // ============================================================================
 // INITIALIZATION
 // ============================================================================
@@ -160,6 +187,7 @@ function setupLanguageSelector() {
 document.addEventListener('DOMContentLoaded', function() {
   setupMobileMenu();
   setupLanguageSelector();
+  setupBackToTop();
 
   // Initialize all carousels and store by ID
   const carousels = new Map();

@@ -24,7 +24,7 @@ mitt-prosjekt/
 - **Image pipeline** — automatic WebP conversion and resizing via Hugo's image processing
 - **Multilingual** — English, German and Norwegian Bokmål, plus Nynorsk labels for the shared frame
 - **Tailwind Typography** — beautiful prose styling for markdown content out of the box
-- **Lucide icons** — icon set included, used throughout the theme
+- **Local SVG graphics** — Heroicons Outline for new content/actions and an optional Hero Patterns texture, without JavaScript or external requests. Existing Lucide-based controls remain supported.
 
 ## Requirements
 
@@ -160,7 +160,59 @@ Run:
 hugo --minify
 ```
 
-If the build completes without errors, the project is set up correctly.
+A successful build verifies compilation, not the rendered UI. Check the site in a browser as described under [Verification in theme and consuming projects](#verification-in-theme-and-consuming-projects).
+
+## Image hero with actions
+
+Use `components/hero/banner.html` for a full-width background image with left-aligned text and up to two navigation actions:
+
+```go-html-template
+{{ partial "components/hero/banner.html" (dict
+    "id" "hero"
+    "src" "images/hero.jpg"
+    "title" .Title
+    "description" .Description
+    "primary" (dict "label" "Contact us" "url" "#contact")
+    "secondary" (dict "label" "See examples" "url" "#examples")
+) }}
+```
+
+`src` (an image under `assets/`) and `title` are required. `id`, `description`, `primary` and `secondary` are optional. The component renders the page's `h1`; use it once per page. Actions use `label` and `url`, with the same URL validation as header/footer links. Omit either action to hide it. Buttons stack on small screens and flow into rows when space permits; the hero grows with its text rather than clipping it.
+
+The background is decorative and has an empty alternative text. An 80% primary-colour overlay followed by a 40% black scrim protects white-text contrast over bright photos. Use a primary colour with at least 4.5:1 contrast against white (validated when using `params.design.accent`). The primary action keeps its white background on hover so it does not depend on the configured surface colour. `imgClass` optionally replaces the image utilities; retain `w-full h-full object-cover`, for example `"w-full h-full object-cover grayscale contrast-125"`.
+
+The hero reuses `components/images/image.html` with `preset = "hero"`: cropped desktop (1920×1080), tablet (768×512) and mobile (640×400) images, each in WebP and JPEG with 1×/2× variants. The browser selects sources at 1024px and 768px, with mobile as the fallback. The image loads eagerly with high fetch priority; no JavaScript is needed. Check that the source photo works with all three crops.
+
+## Icons and patterns
+
+Use the theme partials rather than copying SVG markup into consumer templates.
+
+### Heroicons
+
+```go-html-template
+{{ partial "components/icon.html" (dict "name" "computer-desktop" "class" "size-10 shrink-0 text-primary mb-4") }}
+```
+
+The partial renders local **Heroicons 2.2.0, 24px Outline** SVGs, inheriting text colour through `currentColor`. Default classes are `size-6 shrink-0`; supplied classes replace that default, so retain `shrink-0` for icons in flex layouts. Icons are decorative (`aria-hidden="true"`, `focusable="false"`): keep a visible text label, or give an icon-only button/link an accessible name. Unknown names fail the build rather than silently disappearing.
+
+Included names: `computer-desktop`, `code-bracket-square`, `server-stack`, `cog-6-tooth`, `arrow-right`, `arrow-top-right-on-square`, `paper-airplane`. Add only needed official Outline SVGs under `assets/icons/heroicons/`; preserve the bundled MIT licence. Source: [Heroicons](https://github.com/tailwindlabs/heroicons/tree/v2.2.0/optimized/24/outline).
+
+Use 20–24px icons next to actions, 28px next to an option heading, and 40px for a service. Do not add an icon to every paragraph or mix styles inside the same content group. Existing Lucide controls are not migrated by this addition.
+
+### Hero Patterns
+
+```go-html-template
+<div class="relative isolate overflow-hidden rounded-lg bg-secondary text-on-secondary p-6 md:p-12">
+  {{ partial "components/patterns/graph-paper.html" (dict "id" "hosting-grid" "class" "opacity-10") }}
+  <div class="relative">
+    <!-- Heading and content -->
+  </div>
+</div>
+```
+
+The Graph Paper partial fills its positioned parent with a local repeating SVG, inheriting colour. Give each instance a **unique id**; a missing id fails the build. Use a rounded, clipped parent, approximately 10% pattern opacity and a relative content layer above it. It is non-interactive and hidden from assistive technology. Keep body text contrast at least 4.5:1 against the lightest/darkest patterned area. Prefer one purposeful highlight per page; leave photographs and forms unpatterned.
+
+**Attribution is required:** Graph Paper is by Steve Schoger / [Hero Patterns](https://heropatterns.com/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bundled SVG changes black fill to `currentColor`; consumers set colour and opacity. Keep a visible linked credit on the page or in its footer, naming the creator, source, licence and changes. Example: “Graph Paper by Steve Schoger / Hero Patterns · CC BY 4.0. Colour and opacity adapted.” The showcase demonstrates this. Do not treat these patterns as MIT-licensed theme code.
 
 ## Configuration
 
@@ -180,15 +232,15 @@ Use optional `params.design` rather than duplicating the frame:
   font_heading = 'serif'
 ```
 
-All six fields are independent and optional. `dominant` controls the page/header surface, `surface` a calm section/card surface (`bg-surface text-on-surface`), `secondary` the footer, and `accent` primary actions and existing primary-token styles. 60–30–10 is a composition guide, not a quota. Fonts are real system stacks: `sans` uses Inter when installed locally, then system-ui/Segoe UI/sans-serif; `serif` uses Georgia/Times New Roman/serif. No font service is loaded.
+All six fields are independent and optional. `dominant` controls the page/header surface, `surface` a calm section/card surface (`bg-surface text-on-surface`), `secondary` the footer, and `accent` primary actions and existing primary-token styles. 60–30–10 is a composition guide, not a quota. The `sans` stack uses self-hosted Inter, then system-ui/Segoe UI/sans-serif; `serif` uses Georgia/Times New Roman/serif. No external font service is loaded.
 
 - Palette and layers: pick 3–5 harmonious colours (for example from Coolors or Color Hunt). Layer 1, lightest (60 %): `dominant` for page and header. Layer 2, calm surface: `surface` for alternating sections, cards and content boxes. Layer 3, darkest (30 %): `secondary` for footer and dark contrast sections. Layer 4, action (10 %): `accent` for buttons, active menu links and prose links (≥ 4.5:1 against white). Layer 5, optional detail: one supporting colour used sparingly in the site's `custom.css` (badges/details, never body text).
-- Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, system sans.
-- Colours accept `#RRGGBB`. Dominant/surface/secondary get measured black or white text. Accent must contrast at least 4.5:1 against white; invalid values fail the build. Prose links are underlined and get a readable foreground if the accent lacks contrast on the dominant surface.
+- Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, self-hosted Inter; body text is 1.1875rem (19px at a 16px browser default), weight 500, line-height 1.6 and #1f2c3d. Named type roles follow a 1.125 Major Second scale in rem.
+- Colours accept `#RRGGBB`. Dominant/surface use #1f2c3d when it meets 4.5:1 contrast; otherwise they fall back to measured black or white. Secondary retains the contrast-maximizing black or white foreground. Accent must contrast at least 4.5:1 against white; invalid values fail the build. Prose links are underlined and get a readable foreground if the accent lacks contrast on the dominant surface.
 - Configuration overrides **only supplied properties** after custom.css. Explicit `accent` also overrides `--color-primary`. Font-only configuration does not change colours. Explicit text-colour utilities remain effective, and `prose-invert` retains its inverse prose colours.
-- Without a configured font, `--font-body`/`--font-heading` inherit `--font-sans`; existing custom.css font/primary tokens continue to work. For a licensed local font, supply `@font-face`, the local asset and fallback in custom.css rather than inventing a config font name.
+- Without a configured font, `--font-body`/`--font-heading` inherit `--font-sans`; existing custom.css font/primary tokens continue to work. Inter is bundled under the SIL Open Font License in `static/fonts/OFL.txt`. To use a different licensed font, supply `@font-face`, the local asset and fallback in custom.css rather than inventing a config font name.
 - For CSS-only frame colours use `--color-dominant`, `--color-on-dominant`, `--color-surface`, `--color-on-surface`, `--color-secondary`, `--color-on-secondary`, `--color-accent`, `--color-on-accent`; CSS overrides are not automatically measured. Mixing CSS surface overrides with a partial config also needs a site-level contrast check.
-- This is not a contrast guarantee for unchanged components, image overlays or local markup. Keep their own surfaces/text explicit and test the resulting site.
+- This is not a contrast guarantee for unchanged components, image overlays or local markup. Keep their own surfaces/text explicit and verify the resulting site in a browser.
 
 Profiles, menus and frame text may also be set under `[languages.<code>.params]`. The demo uses different profiles per language to show alternatives; real sites can use one profile for every language.
 
@@ -255,7 +307,9 @@ Language links appear only for actual `.Translations` of the current page, with 
 
 The header uses a regular **1024px (`lg:`) breakpoint**. Below it, JavaScript shows a menu button and toggles navigation and actions together. Above it, navigation and actions are visible and may wrap when content needs more space. The brand title may truncate; its accessible name remains complete. There is no width measurement, DOM relocation, fixed-height promise or first-paint bootstrap.
 
-One deferred `assets/js/theme.js` owns the mobile menu, language selector and the theme carousel with its fullscreen view (`components/images/carousel.html`). Do not initialize the same controls in a local script. Opening the menu focuses its first link; Escape closes it and returns focus to the button. Outside click and focus leaving the header close it. There is no modal, focus trap or body lock for navigation. Without JavaScript, the menu button is hidden and navigation/actions remain visible in normal flow.
+One deferred `assets/js/theme.js` owns the mobile menu, language selector, back-to-top visibility and the theme carousel with its fullscreen view (`components/images/carousel.html`). Do not initialize the same controls in a local script. Opening the menu focuses its first link; Escape closes it and returns focus to the button. Outside click and focus leaving the header close it. There is no modal, focus trap or body lock for navigation. Without JavaScript, the menu button is hidden and navigation/actions remain visible in normal flow.
+
+The back-to-top control is a native link to the focusable `#main-content` target and uses a local Heroicon. It works without JavaScript and external icon scripts. JavaScript hides it near the top, except while it has keyboard focus; native navigation and CSS handle scrolling and reduced motion.
 
 `theme.js` contains only JavaScript that is part of the theme. Site-specific JavaScript, such as booking modals, filters, custom galleries or native `<dialog>` handling, belongs in the site's own file (for example `assets/js/site.js`) loaded from the site's `layouts/partials/custom-script.html`. Do not override `layouts/partials/utils/js.html` or put site logic in `theme.js`. The theme's fullscreen carousel never controls `<dialog>` elements.
 
@@ -599,9 +653,50 @@ When setting up the project automatically, follow this order:
 
 The safest default is to use the theme as-is first, then add small overrides as needed.
 
+### Writing content in consuming projects
+
+Read and apply [writing-content.md](writing-content.md) before writing, rewriting or translating any reader-facing content in the theme or a consuming project. It covers page copy, UI text, image text and SEO text across Markdown, front matter, translations and templates. Review the complete page using its checklist before delivery.
+
+Add this instruction to the consuming project's `.github/copilot-instructions.md` and, if it uses other agents, its root `AGENTS.md`:
+
+```text
+Før du skriver, omskriver eller oversetter leservendt innhold, les og følg
+themes/balevikit-tailwindcss-hugo-theme/writing-content.md. Dette gjelder
+alt innhold, inkludert UI- og SEO-tekst. Bruk kvalitetssjekklisten på hele
+siden før levering.
+```
+
+Keep the principles in the theme; reference them rather than copying them. Do not rely on instructions inside the submodule being loaded automatically by a consuming project's tools.
+
+### Verification in theme and consuming projects
+
+- Do not write or keep automated tests of any kind in the theme, exampleSite or consuming Hugo projects. This includes test files, fixtures, scripts, self-tests and test frameworks.
+- Keep Hugo production builds and production validation intact. A successful build does not establish visual correctness.
+- Verify UI changes in a real browser using available browser tools, without adding project test infrastructure. Check affected flows on mobile and desktop, including keyboard/focus, zoom, no-JavaScript behavior and contrast where relevant.
+- If browser verification is unavailable or incomplete, ask the user to check the remaining behavior manually. Specify pages, viewport widths, actions and expected results; do not merely report that a browser is missing.
+- Report builds, source inspection and actual browser verification separately. Never claim checks that were not performed.
+
+Add this instruction to the consuming project's `.github/copilot-instructions.md` and root `AGENTS.md`, alongside the writing-content instruction:
+
+```text
+Ikke skriv eller behold automatiserte tester, testskript, selvtester eller
+testrigger i dette Hugo-prosjektet eller temaet. Behold Hugo-bygg og
+produksjonsvalidering. Verifiser UI-endringer i en faktisk nettleser.
+Hvis du ikke kan gjøre det selv, be meg sjekke manuelt og oppgi konkrete
+sider, skjermbredder, handlinger og forventede resultater. Følg også
+verifiseringsreglene i themes/balevikit-tailwindcss-hugo-theme/AGENTS.md.
+```
+
 ## Custom templates
 
 The theme owns `layouts/_default/baseof.html`. Your project should not create its own `baseof.html`.
+
+Use the same container edges for header, section surfaces and footer. Let grids,
+frames and media fill the available container width; keep long text readable
+inside those surfaces rather than narrowing the whole section. Use balanced
+columns for related content and stack them in reading order on mobile. Default
+home/page/single templates use a full-width framed surface; prose text blocks
+are centered at a maximum of 48rem while media can fill the surface.
 
 When you need a local template, it should only define the `main` block:
 

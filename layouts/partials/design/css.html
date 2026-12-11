@@ -4,7 +4,7 @@
   {{ $dominant := partial "design/color.html" (.dominant | default "#ffffff") }}
   {{ $accent := partial "design/color.html" (.accent | default "#164e63") }}
   {{ with .dominant }}
-    {{ $variables = $variables | append (printf "--color-dominant:%s;--color-on-dominant:%s" $dominant.hex $dominant.foreground) }}
+    {{ $variables = $variables | append (printf "--color-dominant:%s;--color-on-dominant:%s" $dominant.hex $dominant.textForeground) }}
     {{ $rules = $rules | append "@layer base{html{background-color:var(--color-dominant)}body,h1,h2,h3,h4,h5,h6{color:var(--color-on-dominant)}}.prose:not(.prose-invert){--tw-prose-body:var(--color-on-dominant);--tw-prose-headings:var(--color-on-dominant);--tw-prose-bold:var(--color-on-dominant);--tw-prose-counters:var(--color-on-dominant);--tw-prose-bullets:var(--color-on-dominant);--tw-prose-quotes:var(--color-on-dominant);--tw-prose-captions:var(--color-on-dominant);--tw-prose-code:var(--color-on-dominant)}" }}
   {{ end }}
 
@@ -15,7 +15,7 @@
 
   {{ with .surface }}
     {{ $surface := partial "design/color.html" . }}
-    {{ $variables = $variables | append (printf "--color-surface:%s;--color-on-surface:%s" $surface.hex $surface.foreground) }}
+    {{ $variables = $variables | append (printf "--color-surface:%s;--color-on-surface:%s" $surface.hex $surface.textForeground) }}
   {{ end }}
 
   {{ with .accent }}
@@ -24,7 +24,7 @@
   {{ end }}
 
   {{ if or .dominant .accent }}
-    {{ $link := $dominant.foreground }}
+    {{ $link := $dominant.textForeground }}
     {{ $contrast := div (add (math.Max $dominant.luminance $accent.luminance) 0.05) (add (math.Min $dominant.luminance $accent.luminance) 0.05) }}
     {{ if and .accent (ge $contrast 4.5) }}{{ $link = $accent.hex }}{{ end }}
     {{ $rules = $rules | append (printf ".prose:not(.prose-invert){--tw-prose-links:%s}" $link) }}
