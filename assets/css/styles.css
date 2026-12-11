@@ -304,4 +304,15 @@
   html:not(.no-js) #navbar-sticky:not([data-enhanced]) { display: none; }
 }
 
+/* Gallery controls require JavaScript; the unenhanced track remains scrollable. */
+[data-carousel-gallery]:not([data-enhanced]) [data-carousel-controls],
+[data-carousel-gallery]:not([data-enhanced]) [data-carousel-spinner] {
+  display: none;
+}
+
+[data-carousel-gallery][data-enhanced] [data-carousel-item] {
+  position: absolute;
+  inset: 0;
+}
+
 @import "./custom.css";

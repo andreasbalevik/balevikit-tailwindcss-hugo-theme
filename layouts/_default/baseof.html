@@ -2,17 +2,7 @@
 <html lang="{{ .Lang }}" class="no-js">
 
 <head>
-  <script>
-    (() => {
-      document.documentElement.classList.remove('no-js');
-      const restoreNavigation = () => {
-        const menu = document.getElementById('navbar-sticky');
-        if (menu ? !menu.hasAttribute('data-enhanced') : document.readyState === 'loading') document.documentElement.classList.add('no-js');
-      };
-      setTimeout(restoreNavigation, 2000);
-      window.addEventListener('load', restoreNavigation);
-    })();
-  </script>
+  {{ partial "utils/navigation-fallback.html" . }}
   {{ partial "seo/meta.html" . }}
   
   {{ with (templates.Defer (dict "key" "theme-css")) }}

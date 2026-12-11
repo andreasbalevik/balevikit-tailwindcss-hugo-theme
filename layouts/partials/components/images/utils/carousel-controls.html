@@ -10,7 +10,7 @@
 {{ if gt $images_length 1}}
 
 <!-- Slider indicators -->
-<div class="absolute bottom-3 left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rtl:space-x-reverse">
+<div class="absolute bottom-3 left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rtl:space-x-reverse" data-carousel-controls>
 
     {{ $counter := 0 }}
     {{ range . }}
@@ -29,7 +29,7 @@
 <!-- Slider controls -->
 <button type="button"
     class="carousel-control-btn absolute top-0 start-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline"
-    data-carousel-prev>
+    data-carousel-controls data-carousel-prev>
     <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-white hover:bg-gray-100 group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2">
         {{ partial "components/icon.html" (dict "name" "chevron-left" "class" "size-4 shrink-0 text-gray-800 rtl:rotate-180") }}
         <span class="sr-only">{{ i18n "previous" }}</span>
@@ -37,7 +37,7 @@
 </button>
 <button type="button"
     class="carousel-control-btn absolute top-0 end-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline"
-    data-carousel-next>
+    data-carousel-controls data-carousel-next>
     <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-white hover:bg-gray-100 group-focus-visible:ring-2 group-focus-visible:ring-primary group-focus-visible:ring-offset-2">
         {{ partial "components/icon.html" (dict "name" "chevron-right" "class" "size-4 shrink-0 text-gray-800 rtl:rotate-180") }}
         <span class="sr-only">{{ i18n "next" }}</span>

@@ -40,12 +40,12 @@
   {{ $containerClass = index $containerClasses $preset | default "w-full aspect-video max-h-[650px]" }}
 {{ end }}
 
-<div id="{{ $id }}" class="relative w-full" data-carousel>
+<div id="{{ $id }}" class="relative w-full" data-carousel data-carousel-gallery>
 
     <!-- Images Container -->
-    <div class="relative bg-gray-100 {{ $containerClass }}">
+    <div class="relative flex overflow-x-auto snap-x snap-mandatory bg-gray-100 {{ $containerClass }}" data-carousel-track role="region" aria-label="{{ i18n "gallery" }}" tabindex="0">
         {{ range $index, $image := $images }}
-            <div class="hidden duration-700 ease-in-out w-full h-full absolute inset-0" data-carousel-item>
+            <div class="duration-700 ease-in-out w-full h-full shrink-0 snap-start" data-carousel-item>
                 {{ if $preset }}
                     {{ partial "components/images/image.html" (dict
                         "src" $image.src
@@ -55,7 +55,7 @@
                     ) }}
                 {{ else }}
                     <div class="w-full h-full flex items-center justify-center">
-                        <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="absolute inset-0 flex items-center justify-center" data-carousel-spinner>
                             {{ partial "components/icon.html" (dict "name" "arrow-path" "class" "size-12 shrink-0 text-gray-700 animate-spin motion-reduce:animate-none") }}
                         </div>
                         {{ $img := resources.GetMatch $image.src }}
@@ -76,8 +76,8 @@
         {{ end }}
 
         <!-- Fullscreen Button -->
-        <button type="button"
-            data-open-modal="{{ $modalId }}"
+        <button type="button" hidden
+            data-carousel-controls data-open-modal="{{ $modalId }}"
             class="absolute top-4 right-4 z-40 inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/90 hover:bg-white transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline"
             aria-label="{{ i18n "view-fullscreen" }}">
             {{ partial "components/icon.html" (dict "name" "arrows-pointing-out" "class" "size-5 shrink-0 text-gray-800") }}

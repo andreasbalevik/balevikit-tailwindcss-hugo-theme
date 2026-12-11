@@ -24,10 +24,30 @@ class CarouselComponent {
   }
 
   init() {
-    this.showItem(0);
     if (this.prevBtn) this.prevBtn.addEventListener('click', () => this.prevSlide());
     if (this.nextBtn) this.nextBtn.addEventListener('click', () => this.nextSlide());
     this.indicators.forEach((ind, i) => ind.addEventListener('click', () => this.showItem(i)));
+
+    try {
+      this.showItem(0);
+      if (this.el.hasAttribute('data-carousel-gallery')) {
+        const track = this.el.querySelector('[data-carousel-track]');
+        track.scrollLeft = 0;
+        track.removeAttribute('tabindex');
+        this.el.dataset.enhanced = '';
+      }
+    } catch (error) {
+      if (this.el.hasAttribute('data-carousel-gallery')) {
+        this.el.removeAttribute('data-enhanced');
+        this.el.querySelector('[data-carousel-track]')?.setAttribute('tabindex', '0');
+        this.items.forEach(item => {
+          item.classList.remove('hidden');
+          item.style.removeProperty('opacity');
+          item.style.removeProperty('transition');
+        });
+      }
+      throw error;
+    }
   }
 
   showItem(index) {
@@ -342,5 +362,9 @@ document.addEventListener('DOMContentLoaded', function() {
         fs.nextSlide();
       }
     });
+  });
+
+  document.querySelectorAll('[data-carousel-gallery] [data-open-modal]').forEach(btn => {
+    btn.hidden = false;
   });
 });
