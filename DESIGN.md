@@ -20,7 +20,7 @@ Bruk temaet som submodul og README-oppsettet for `package.json`, `hugo.toml` og 
 ## Formspråk
 
 - Én tydelig oppgave om gangen. Gi overskrifter, tekst og neste steg luft.
-- Bruk lesbar tekst, overskriftsvekt 500, moderat avrunding og Tailwinds vanlige størrelser/avstander. Hold lang tekst innenfor en lesbar kolonne.
+- Bruk lesbar tekst, dei namngjevne typerollane (Display/Headline/Title/Body/Label, sjå `assets/css/styles.css`) og moderat avrunding. Rollane ber storleik, vekt og leiing saman; vel ein rolle i staden for ein storleik. Hold lang tekst innanfor ein lesbar kolonne.
 - Bruk ekte, relevante bilder og korrekte alternativtekster.
 - Hover og fokus er stabile: ingen løft, skalering eller hopp. Respekter redusert bevegelse.
 - Kort, hero, eyebrows og vekslende bakgrunner er ikke obligatoriske.

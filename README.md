@@ -20,6 +20,7 @@ mitt-prosjekt/
 - **Zero-config SEO** — meta tags, Open Graph, and 10 Schema.org JSON-LD types generated automatically
 - **Tailwind CSS v4** — processed directly by Hugo, no PostCSS config required
 - **Responsive header & footer** — fully configured via `hugo.toml`, no template work needed
+- **Shared type scale** — named Display/Headline/Title/Body/Label roles in `assets/css/styles.css`; header, footer and content use the same roles, override them per project in `custom.css`
 - **Image pipeline** — automatic WebP conversion and resizing via Hugo's image processing
 - **Multilingual** — English, German and Norwegian Bokmål, plus Nynorsk labels for the shared frame
 - **Tailwind Typography** — beautiful prose styling for markdown content out of the box

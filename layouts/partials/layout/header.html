@@ -19,7 +19,7 @@
         <img src="{{ $logo1x.RelPermalink }}" srcset="{{ $logo1x.RelPermalink }} 1x, {{ $logo2x.RelPermalink }} 2x" width="{{ $logo1x.Width }}" height="{{ $logo1x.Height }}" alt="" class="h-9! w-auto shrink-0 object-contain lg:h-10!">
       {{ end }}
       {{ if or (not $logo) site.Params.logo_title }}
-        <span class="min-w-0 truncate text-base font-semibold tracking-wide lg:text-xl">{{ site.Title }}</span>
+        <span class="min-w-0 truncate text-title-md lg:text-title-lg">{{ site.Title }}</span>
       {{ end }}
     </a>
 
@@ -32,7 +32,7 @@
             {{ $active := or ($page.IsMenuCurrent "main" .) (eq $page.RelPermalink .URL) }}
             {{ $ancestor := $page.HasMenuCurrent "main" . }}
             <li>
-              <a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 text-lg tracking-wide wrap-anywhere underline-offset-4 hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current {{ if or $active $ancestor }}text-primary font-medium{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
+              <a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 text-title-md wrap-anywhere underline-offset-4 hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current {{ if or $active $ancestor }}text-primary{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
               {{ with .Children }}
               <ul class="pl-4">
                 {{ range . }}
@@ -50,7 +50,7 @@
             {{ $kind := . }}
             {{ with index $header . }}
               {{ if and .label .url }}
-              <a href="{{ partial "layout/link.html" .url }}" class="inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-md border px-4 py-2 font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant {{ if eq $kind "primary" }}border-accent bg-accent text-on-accent{{ else }}border-primary text-primary hover:bg-primary/20{{ end }}">{{ with .icon }}{{ with index $icons . }}<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ . }}"/></svg>{{ else }}{{ warnf "params.header.%s.icon %q is not supported" $kind . }}{{ end }}{{ end }}{{ .label }}</a>
+              <a href="{{ partial "layout/link.html" .url }}" class="inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-md border px-4 py-2 text-label-lg wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant {{ if eq $kind "primary" }}border-accent bg-accent text-on-accent{{ else }}border-primary text-primary hover:bg-primary/20{{ end }}">{{ with .icon }}{{ with index $icons . }}<svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ . }}"/></svg>{{ else }}{{ warnf "params.header.%s.icon %q is not supported" $kind . }}{{ end }}{{ end }}{{ .label }}</a>
               {{ end }}
             {{ end }}
           {{ end }}

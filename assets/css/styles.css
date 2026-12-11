@@ -20,6 +20,65 @@
      @theme { --color-primary: oklch(…); }
      Kontrast mot hvit: ≥ 7:1 (WCAG AAA). Alltid verifiser ved overstyring. */
   --color-primary: oklch(0.37 0.07 213);
+
+  /* Typeskalaen — det felles uttrykket. Eitt sett namngjevne roller for heile
+     sida (sjå DESIGN.md): vel ein rolle, ikkje ein storleik. Header, footer og
+     innhald deler dei same rollene. Overstyr i prosjektets custom.css når eit
+     kundeuttrykk treng andre verdiar. */
+  --text-display-lg: 52px;
+  --text-display-lg--line-height: 58px;
+  --text-display-lg--letter-spacing: -1.25px;
+  --text-display-lg--font-weight: 600;
+
+  --text-display-lg-mobile: 34px;
+  --text-display-lg-mobile--line-height: 40px;
+  --text-display-lg-mobile--letter-spacing: -0.65px;
+  --text-display-lg-mobile--font-weight: 600;
+
+  --text-headline-lg: 38px;
+  --text-headline-lg--line-height: 45px;
+  --text-headline-lg--letter-spacing: -0.6px;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-lg-mobile: 29px;
+  --text-headline-lg-mobile--line-height: 35px;
+  --text-headline-lg-mobile--letter-spacing: -0.3px;
+  --text-headline-lg-mobile--font-weight: 600;
+
+  --text-headline-md: 26px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 22px;
+  --text-title-lg--line-height: 30px;
+  --text-title-lg--letter-spacing: 0px;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 18px;
+  --text-title-md--line-height: 26px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 19px;
+  --text-body-lg--line-height: 30px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 17px;
+  --text-body-md--line-height: 26px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-sm: 13px;
+  --text-label-sm--line-height: 18px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
 }
 
 /* One page container for the whole frame. Header, content and footer must
