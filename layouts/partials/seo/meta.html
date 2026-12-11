@@ -33,7 +33,13 @@
 {{/* Deploy previews must never be indexed. Build them with
      `hugo --environment preview` (or HUGO_ENVIRONMENT=preview). */}}
 {{- $nonProduction := ne hugo.Environment "production" -}}
-{{- if or (eq .Kind "404") $nonProduction -}}
+{{/* Sites with extra thin or draft pages (for example a live status page that
+     is empty) override this partial and return true. */}}
+{{- $noindexHint := false -}}
+{{- if templates.Exists "partials/seo/noindex-hint.html" -}}
+  {{- $noindexHint = partial "seo/noindex-hint.html" . | default false -}}
+{{- end -}}
+{{- if or (eq .Kind "404") $nonProduction $noindexHint -}}
   {{- $robots = "noindex, nofollow" -}}
 {{- else if not (in $robots "noindex") -}}
   {{- if not (in $robots "max-image-preview") -}}
@@ -138,6 +144,12 @@
 <meta name="robots" content="{{ $robots }}">
 <meta http-equiv="content-language" content="{{ $languageCode }}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ "sitemap.xml" | absURL }}">
+{{- with .OutputFormats.Get "llms.txt" }}
+<link rel="alternate" type="text/plain" title="llms.txt" href="{{ .Permalink }}">
+{{- end }}
+{{- with .OutputFormats.Get "MARKDOWN" }}
+<link rel="alternate" type="text/markdown" href="{{ .Permalink }}">
+{{- end }}
 
 <!-- SEO METADATA -->
 <meta name="description" content="{{ $description }}">
@@ -199,6 +211,8 @@
 {{ end }}
 
 <!-- MOBILE WEB APP -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="{{ $title }}">
 <meta name="application-name" content="{{ $title }}">
 <meta name="theme-color" content="{{ site.Params.theme_color | default "#0369a1" }}">
