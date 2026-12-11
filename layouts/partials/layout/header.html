@@ -9,22 +9,22 @@
   "external-link" "M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
 }}
 <header data-site-header class="relative z-100 border-b border-on-dominant/20 bg-dominant text-on-dominant">
-  <div class="container py-3! flex flex-wrap items-center gap-3">
-    <a href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}" class="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current lg:flex-none lg:max-w-xs">
+  <div class="container py-3! flex flex-wrap items-center gap-2 lg:gap-3">
+    <a href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}" class="flex min-h-11 min-w-[min(100%,8rem)] flex-1 flex-wrap items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current lg:min-w-0 lg:flex-none lg:max-w-1/2">
       {{ $logo := false }}
       {{ with site.Params.logo }}{{ $logo = resources.Get . }}{{ end }}
       {{ with $logo }}
         {{ $logo1x := .Resize "x64 webp" }}
         {{ $logo2x := .Resize "x128 webp" }}
-        <img src="{{ $logo1x.RelPermalink }}" srcset="{{ $logo1x.RelPermalink }} 1x, {{ $logo2x.RelPermalink }} 2x" width="{{ $logo1x.Width }}" height="{{ $logo1x.Height }}" alt="" class="h-9! w-auto shrink-0 object-contain lg:h-10!">
+        <img src="{{ $logo1x.RelPermalink }}" srcset="{{ $logo1x.RelPermalink }} 1x, {{ $logo2x.RelPermalink }} 2x" width="{{ $logo1x.Width }}" height="{{ $logo1x.Height }}" alt="" class="h-9! w-auto max-w-full shrink-0 object-contain lg:h-10!">
       {{ end }}
       {{ if or (not $logo) site.Params.logo_title }}
-        <span class="min-w-0 truncate text-title-md lg:text-title-lg">{{ site.Title }}</span>
+        <span class="min-w-[min(100%,6rem)] flex-1 text-title-md wrap-anywhere lg:text-title-lg">{{ site.Title }}</span>
       {{ end }}
     </a>
 
     {{ if or site.Menus.main $actions }}
-    <nav id="navbar-sticky" aria-label="{{ i18n "navigation" }}" class="group/menu order-last w-full min-w-0 lg:order-none lg:block lg:w-auto lg:flex-1 data-enhanced:max-lg:absolute data-enhanced:max-lg:inset-x-0 data-enhanced:max-lg:top-full data-enhanced:max-lg:h-[calc(100dvh-100%)] data-enhanced:max-lg:overflow-y-auto data-enhanced:max-lg:bg-dominant">
+    <nav id="navbar-sticky" aria-label="{{ i18n "navigation" }}" class="group/menu order-last w-full min-w-0 lg:order-none lg:block lg:w-auto lg:flex-1 data-enhanced:max-lg:absolute data-enhanced:max-lg:inset-x-0 data-enhanced:max-lg:top-full data-enhanced:max-lg:h-[calc(100dvh-100%)] data-enhanced:max-lg:min-h-44 data-enhanced:max-lg:overflow-y-auto data-enhanced:max-lg:bg-dominant">
       <div class="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-end group-data-enhanced/menu:max-lg:container group-data-enhanced/menu:max-lg:py-4!">
         {{ with site.Menus.main }}
         <ul class="flex flex-col gap-2 uppercase lg:flex-row lg:flex-wrap lg:items-center {{ if $actions }}lg:flex-1 lg:justify-center{{ end }}">

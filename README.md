@@ -305,7 +305,7 @@ An action needs both label and URL; either or both may be omitted. Header action
 
 Language links appear only for actual `.Translations` of the current page, with `lang`, `hreflang` and full language names. The native `details`/`summary` selector stays beside the brand and works without JavaScript. Escape, outside click and leaving the selector close it when JavaScript is enabled.
 
-The header uses a regular **1024px (`lg:`) breakpoint**. Below it, JavaScript shows a menu button and toggles navigation and actions together. Above it, navigation and actions are visible and may wrap when content needs more space. The brand title may truncate; its accessible name remains complete. There is no width measurement, DOM relocation, fixed-height promise or first-paint bootstrap.
+The header uses a regular **1024px (`lg:`) breakpoint**. Below it, JavaScript shows a menu button and toggles navigation and actions together. Above it, navigation and actions are visible and may wrap when content needs more space. The brand title wraps when it needs more space, including within long words. There is no width measurement, DOM relocation, fixed-height promise or first-paint bootstrap.
 
 One deferred `assets/js/theme.js` owns the mobile menu, language selector, back-to-top visibility and the theme carousel with its fullscreen view (`components/images/carousel.html`). Do not initialize the same controls in a local script. Opening the menu focuses its first link; Escape closes it and returns focus to the button. Outside click and focus leaving the header close it. There is no modal, focus trap or body lock for navigation. Without JavaScript, the menu button is hidden and navigation/actions remain visible in normal flow.
 
