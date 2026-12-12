@@ -26,7 +26,15 @@
   src: url('../fonts/inter-latin-italic-wght-normal.woff2') format('woff2');
 }
 
-/* overstyr i egen for prosjektet custom.css */
+/* One scale for utilities, HTML defaults and shared components.
+   Override these two inputs in the site's custom.css, not individual steps.
+   Combine rem and viewport units so text responds to screen width and user sizing. */
+:root {
+  --type-base: clamp(1.125rem, 1.1rem + 0.125vw, 1.2rem);
+  --type-ratio: 1.125;
+}
+
+/* Site-specific theme tokens belong in assets/css/custom.css. */
 @theme {
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-body: var(--font-sans);
@@ -50,76 +58,81 @@
      Overstyr i prosjektets custom.css om kunden har eigen farge. */
   --color-danger: #b91c1c;
 
-  /* Typeskalaen — roleg skala rundt 18px brødtekst (1.125rem), uttrykt i rem,
-     så nettstaden arvar brukarens fontstorleik. Display- og headline-rollene
-     er medium (500); tittel-rollene og label-lg er 600. Dette er profilen
-     hugo-balevikit brukte som prosjekt-overstyring før han vart standard.
+  /* Major Second: each step is the previous one multiplied by 1.125.
+     Standard Tailwind size names use this scale too; there is no second ramp. */
+  --text-base: var(--type-base);
+  --text-base--line-height: 1.6;
+  --text-sm: calc(var(--text-base) / var(--type-ratio));
+  --text-sm--line-height: 1.4;
+  --text-xs: calc(var(--text-sm) / var(--type-ratio));
+  --text-xs--line-height: 1.4;
+  --text-lg: calc(var(--text-base) * var(--type-ratio));
+  --text-lg--line-height: 1.5;
+  --text-xl: calc(var(--text-lg) * var(--type-ratio));
+  --text-xl--line-height: 1.5;
+  --text-2xl: calc(var(--text-xl) * var(--type-ratio));
+  --text-2xl--line-height: 1.3;
+  --text-3xl: calc(var(--text-2xl) * var(--type-ratio));
+  --text-3xl--line-height: 1.25;
+  --text-4xl: calc(var(--text-3xl) * var(--type-ratio));
+  --text-4xl--line-height: 1.2;
+  --text-5xl: calc(var(--text-4xl) * var(--type-ratio));
+  --text-5xl--line-height: 1.2;
+  --text-6xl: calc(var(--text-5xl) * var(--type-ratio));
+  --text-6xl--line-height: 1.15;
+  --text-7xl: calc(var(--text-6xl) * var(--type-ratio));
+  --text-7xl--line-height: 1.12;
+  --text-8xl: calc(var(--text-7xl) * var(--type-ratio));
+  --text-8xl--line-height: 1.1;
+  --text-9xl: calc(var(--text-8xl) * var(--type-ratio));
+  --text-9xl--line-height: 1.1;
 
-     rem      px     rolle
-     0.9383   15.01  label-sm
-     1.0556   16.89  label-lg
-     1.1250   18.00  body-md
-     1.2500   20.00  body-lg
-     1.3359   21.38  title-md
-     1.5029   24.05  title-lg
-     1.6250   26.00  headline-md
-     1.8750   30.00  headline-lg-mobile
-     2.3750   38.00  headline-lg, display-lg-mobile
-     3.2500   52.00  display-lg
-
-     Vel ein rolle, ikkje ein storleik. Vekt, leiing og sperring er ein del av
-     rolla. Overstyr i prosjektets custom.css berre når kunden treng det. */
-  --text-display-lg: 3.25rem;
+  /* Existing role classes remain supported as aliases, not a separate scale.
+     Headings get their weight from the element; font-* utilities can override it. */
+  --text-display-lg: clamp(var(--text-4xl), calc(var(--text-4xl) + 1vw - 0.2rem), var(--text-7xl));
   --text-display-lg--line-height: 1.1;
   --text-display-lg--letter-spacing: -0.02em;
-  --text-display-lg--font-weight: 500;
 
-  --text-display-lg-mobile: 2.375rem;
-  --text-display-lg-mobile--line-height: 1.12;
-  --text-display-lg-mobile--letter-spacing: -0.015em;
-  --text-display-lg-mobile--font-weight: 500;
+  --text-display-lg-mobile: var(--text-display-lg);
+  --text-display-lg-mobile--line-height: var(--text-display-lg--line-height);
+  --text-display-lg-mobile--letter-spacing: var(--text-display-lg--letter-spacing);
 
-  --text-headline-lg: 2.375rem;
+  --text-headline-lg: clamp(var(--text-3xl), calc(var(--text-3xl) + 0.6vw - 0.12rem), var(--text-5xl));
   --text-headline-lg--line-height: 1.2;
   --text-headline-lg--letter-spacing: -0.01em;
-  --text-headline-lg--font-weight: 500;
 
-  --text-headline-lg-mobile: 1.875rem;
-  --text-headline-lg-mobile--line-height: 1.25;
-  --text-headline-lg-mobile--letter-spacing: -0.005em;
-  --text-headline-lg-mobile--font-weight: 500;
+  --text-headline-lg-mobile: var(--text-headline-lg);
+  --text-headline-lg-mobile--line-height: var(--text-headline-lg--line-height);
+  --text-headline-lg-mobile--letter-spacing: var(--text-headline-lg--letter-spacing);
 
-  --text-headline-md: 1.625rem;
+  --text-headline-md: var(--text-2xl);
   --text-headline-md--line-height: 1.3;
   --text-headline-md--letter-spacing: -0.005em;
-  --text-headline-md--font-weight: 500;
 
-  --text-title-lg: 1.5029rem;
+  --text-title-lg: var(--text-xl);
   --text-title-lg--line-height: 1.35;
   --text-title-lg--letter-spacing: 0em;
-  --text-title-lg--font-weight: 600;
 
-  --text-title-md: 1.3359rem;
+  --text-title-md: var(--text-lg);
   --text-title-md--line-height: 1.4;
   --text-title-md--letter-spacing: 0em;
-  --text-title-md--font-weight: 600;
 
-  --text-body-lg: 1.25rem;
-  --text-body-lg--line-height: 1.6;
+  --text-body-lg: var(--text-lg);
+  --text-body-lg--line-height: 1.5;
   --text-body-lg--letter-spacing: 0em;
   --text-body-lg--font-weight: 400;
 
-  --text-body-md: 1.125rem;
+  --text-body-md: var(--text-base);
   --text-body-md--line-height: 1.6;
   --text-body-md--letter-spacing: 0em;
   --text-body-md--font-weight: 400;
 
-  --text-label-lg: 1.0556rem;
+  --text-label-lg: var(--text-sm);
   --text-label-lg--line-height: 1.4;
   --text-label-lg--letter-spacing: 0em;
-  --text-label-lg--font-weight: 600;
+  --text-label-lg--font-weight: 400;
 
-  --text-label-sm: 0.9383rem;
+  --text-label-sm: var(--text-xs);
   --text-label-sm--line-height: 1.4;
   --text-label-sm--letter-spacing: 0.01em;
   --text-label-sm--font-weight: 400;
@@ -149,7 +162,6 @@
   html {
     font-feature-settings: 'cv05' 1;
     scroll-behavior: smooth;
-    scroll-padding-top: 80px;
     background-color: theme(colors.gray.50);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -165,7 +177,46 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
+    font-weight: 600;
     color: inherit;
+    text-wrap: balance;
+    scroll-margin-top: 6rem;
+  }
+
+  h1 {
+    @apply text-display-lg-mobile;
+
+    @media (min-width: 64rem) {
+      @apply text-display-lg;
+    }
+  }
+
+  h2 {
+    @apply text-headline-lg-mobile;
+
+    @media (min-width: 64rem) {
+      @apply text-headline-lg;
+    }
+  }
+
+  h3 {
+    @apply text-headline-md;
+  }
+
+  h4 {
+    @apply text-title-lg;
+  }
+
+  h5 {
+    @apply text-title-md;
+  }
+
+  h6 {
+    @apply text-body-md font-semibold;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   img, svg, video {
@@ -180,19 +231,12 @@
    Container controls width — never combine with max-w-prose.
    ─────────────────────────────────────────────────────────────────────────── */
 
-.prose {
+/* Extend the plugin utility so explicit text/prose-* utilities can override
+   these defaults. Unlayered CSS would silently defeat site-level choices. */
+@utility prose {
   font-size: var(--text-body-md);
   font-weight: 400;
   line-height: 1.6;
-
-  @media (min-width: 64rem) {
-    font-size: var(--text-body-lg);
-  }
-
-  /* Full-width media, with a centered reading measure for text blocks. */
-  & > :where(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote):not(.not-prose):not(:has(img, picture, video)) {
-    @apply max-w-3xl mx-auto;
-  }
 
   /* Color palette */
   &:where(:not(.prose-invert)) {
@@ -213,7 +257,11 @@
     --tw-prose-td-borders: theme(colors.gray.200);
   }
 
-  /* Headings use the same named roles as the rest of the page. */
+  /* Headings use the same weight and named roles as the rest of the page. */
+  & :where(h1, h2, h3, h4, h5, h6):not(:where([class~="not-prose"] *)) {
+    font-weight: 600;
+  }
+
   & :where(h1):not(:where([class~="not-prose"] *)) {
     @apply text-display-lg-mobile;
 
@@ -236,44 +284,49 @@
 
   & :where(h4):not(:where([class~="not-prose"] *)) {
     @apply text-title-lg;
-    font-weight: 500;
   }
 
-  & :where(h5, h6):not(:where([class~="not-prose"] *)) {
+  & :where(h5):not(:where([class~="not-prose"] *)) {
     @apply text-title-md;
-    font-weight: 500;
   }
 
-  & :where(h1, h2, h3, h4, h5, h6):not(:where([class~="not-prose"] *)) {
-    text-wrap: balance;
-    /* Ankerlenker i innholdet skal ikkje hamne under den sticky headeren. */
-    scroll-margin-top: 6rem;
+  & :where(h6):not(:where([class~="not-prose"] *)) {
+    @apply text-body-md font-semibold;
   }
+}
 
-  /* Links remain distinguishable from surrounding text without color. */
-  & :where(a):not(:where([class~="not-prose"] *)) {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    &:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 2px;
+@layer utilities {
+  .prose {
+    /* Full-width media, with a centered reading measure for text blocks. */
+    & > :where(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote):not(.not-prose):not(:has(img, picture, video)) {
+      @apply max-w-3xl mx-auto;
     }
-  }
 
-  /* Images: rounded corners and subtle shadow */
-  & :where(img):not(:where([class~="not-prose"] *)) {
-    border-radius: theme(borderRadius.lg);
-    box-shadow: theme(boxShadow.sm);
-  }
+    /* Links remain distinguishable from surrounding text without color. */
+    & :where(a):not(:where([class~="not-prose"] *)) {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+    }
 
-  /* Spacing: no top margin on first element, no bottom margin on last element.
-     These are already prose defaults, but stated explicitly for clarity. */
-  & > :first-child {
-    margin-top: 0;
-  }
+    /* Images: rounded corners and subtle shadow */
+    & :where(img):not(:where([class~="not-prose"] *)) {
+      border-radius: theme(borderRadius.lg);
+      box-shadow: theme(boxShadow.sm);
+    }
 
-  & > :last-child {
-    margin-bottom: 0;
+    /* Spacing: no top margin on first element, no bottom margin on last element.
+       These are already prose defaults, but stated explicitly for clarity. */
+    & > :first-child {
+      margin-top: 0;
+    }
+
+    & > :last-child {
+      margin-bottom: 0;
+    }
   }
 }
 
@@ -286,7 +339,7 @@
 }
 
 .field-input {
-  @apply w-full rounded border border-gray-300 bg-dominant px-3.5 py-3 text-base font-normal text-ink placeholder:text-gray-500 focus:border-primary focus:ring-primary;
+  @apply w-full rounded border border-gray-500 bg-dominant px-3.5 py-3 text-base font-normal text-ink placeholder:text-gray-500 focus:border-primary focus:ring-primary;
 }
 
 /* :user-invalid lèt urørte påkravde felt vere i fred, så raud tilstand tyder

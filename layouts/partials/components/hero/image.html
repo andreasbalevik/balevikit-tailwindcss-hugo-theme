@@ -67,17 +67,18 @@
 {{ $imgClass := "w-full h-auto md:h-full object-cover" }}
 {{ $panelClass := "relative bg-secondary md:bg-transparent" }}
 {{ $panelPad := "px-5 py-8" }}
-{{ $labelClass := "text-white" }}
-{{ $titleClass := "text-display-lg-mobile lg:text-display-lg text-white md:drop-shadow-lg" }}
-{{ $descClass := "text-body-lg text-white md:drop-shadow" }}
+{{ $labelClass := "text-on-secondary md:text-white" }}
+{{ $titleClass := "text-on-secondary md:text-white md:drop-shadow-lg" }}
+{{ $descClass := "text-lg text-on-secondary md:text-white md:drop-shadow" }}
 {{ $vardeBoxClass := "bg-white/15 md:bg-white/90 md:backdrop-blur-sm md:shadow" }}
 {{ $vardeImgClass := "w-12 md:w-14" }}
 
 {{ if $alwaysOverlay }}
+  {{ $labelClass = "text-white" }}
   {{ $panelClass = "relative bg-transparent" }}
   {{ $gradientClass = "absolute inset-x-0 -top-32 bottom-0" }}
-  {{ $titleClass = "text-display-lg-mobile lg:text-display-lg text-white drop-shadow-lg" }}
-  {{ $descClass = "text-body-lg text-white drop-shadow" }}
+  {{ $titleClass = "text-white drop-shadow-lg" }}
+  {{ $descClass = "text-lg text-white drop-shadow" }}
   {{ $vardeBoxClass = "bg-white/90 backdrop-blur-sm shadow" }}
   {{ $vardeImgClass = "w-14" }}
   {{ $imageBoxClass = "absolute inset-0 max-h-none" }}
@@ -86,8 +87,8 @@
   {{ $panelClass = "relative bg-white/70 backdrop-blur-sm md:bg-transparent md:backdrop-blur-none" }}
   {{ $panelPad = "px-5 py-5" }}
   {{ $labelClass = "text-gray-700 md:text-white" }}
-  {{ $titleClass = "text-display-lg-mobile lg:text-display-lg text-gray-900 md:text-white md:drop-shadow-lg" }}
-  {{ $descClass = "text-body-lg text-gray-700 md:text-white md:drop-shadow" }}
+  {{ $titleClass = "text-gray-900 md:text-white md:drop-shadow-lg" }}
+  {{ $descClass = "text-lg text-gray-700 md:text-white md:drop-shadow" }}
   {{ $vardeBoxClass = "bg-white md:bg-white/90 md:backdrop-blur-sm md:shadow" }}
 {{ end }}
 

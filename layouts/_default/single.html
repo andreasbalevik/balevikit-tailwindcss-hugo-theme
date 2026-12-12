@@ -3,12 +3,12 @@
 <div class="container">
   <article class="bg-dominant text-on-dominant border border-on-dominant/15 rounded-lg p-6 md:p-12 wrap-anywhere">
 
-    <h1 class="text-display-lg-mobile lg:text-display-lg text-balance text-center mt-0 mb-6">
+    <h1 class="text-balance text-center mt-0 mb-6">
       {{ .Title }}
     </h1>
 
     {{- with .Params.description }}
-    <p class="text-body-lg text-pretty text-center max-w-3xl mx-auto mb-6">{{ . }}</p>
+    <p class="text-lg text-pretty text-center max-w-3xl mx-auto mb-6">{{ . }}</p>
     {{- end }}
 
     {{- if not .Date.IsZero }}

@@ -11,55 +11,55 @@ colors:
 typography:
   display-lg:
     fontFamily: Inter
-    fontSize: 3.25rem
-    fontWeight: 500
+    fontSize: var(--text-display-lg)
+    fontWeight: 600
     lineHeight: 1.1
     letterSpacing: -0.02em
   headline-lg:
     fontFamily: Inter
-    fontSize: 2.375rem
-    fontWeight: 500
+    fontSize: var(--text-headline-lg)
+    fontWeight: 600
     lineHeight: 1.2
     letterSpacing: -0.01em
   headline-md:
     fontFamily: Inter
-    fontSize: 1.625rem
-    fontWeight: 500
+    fontSize: var(--text-headline-md)
+    fontWeight: 600
     lineHeight: 1.3
     letterSpacing: -0.005em
   title-lg:
     fontFamily: Inter
-    fontSize: 1.5029rem
+    fontSize: var(--text-title-lg)
     fontWeight: 600
     lineHeight: 1.35
     letterSpacing: 0
   title-md:
     fontFamily: Inter
-    fontSize: 1.3359rem
+    fontSize: var(--text-title-md)
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: 0
   body-lg:
     fontFamily: Inter
-    fontSize: 1.25rem
+    fontSize: var(--text-body-lg)
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.5
     letterSpacing: 0
   body-md:
     fontFamily: Inter
-    fontSize: 1.125rem
+    fontSize: var(--text-body-md)
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: 0
   label-lg:
     fontFamily: Inter
-    fontSize: 1.0556rem
-    fontWeight: 600
+    fontSize: var(--text-label-lg)
+    fontWeight: 400
     lineHeight: 1.4
     letterSpacing: 0
   label-sm:
     fontFamily: Inter
-    fontSize: 0.9383rem
+    fontSize: var(--text-label-sm)
     fontWeight: 400
     lineHeight: 1.4
     letterSpacing: 0.01em
@@ -89,27 +89,38 @@ Balestrand og Leikanger Auto er referanser. Gjenbruk prinsippene, ikke kundenes 
 
 ## Teknisk spesifikasjon
 
-Verdiene under er temaets standarder i `assets/css/styles.css`. Et nettsted overstyrer palett, fonter og enkeltroller i sin egen `custom.css`; det som står her, er rammen alt annet bygges på. Endres en verdi i koden, skal tabellen oppdateres i samme endring.
+Verdiene under er temaets standarder i `assets/css/styles.css`. Vekten for display-, headline- og title-rollene gjelder når de brukes på overskrifter; ellers arves vekten. Et nettsted overstyrer palett, fonter og enkeltroller i sin egen `custom.css`; det som står her, er rammen alt annet bygges på. Endres en verdi i koden, skal tabellen oppdateres i samme endring.
 
-### Typeroller
+### Typografi
 
-Skalaen er bygd rundt 18 px brødtekst (`body-md`), uttrykt i `rem`. Display- og headline-rollene er medium (500); tittel-rollene og `label-lg` er 600. Velg en rolle, ikke en størrelse: vekt, leiing og sperring er en del av rolla.
+Én Major Second-skala beregnes fra en flytende `--type-base` og forholdet 1.125 (`--type-ratio`). Ved 16 px rot vokser brødteksten fra 18 px ved 320 px skjermbredde til 19,2 px ved 1280 px og stopper der. Resten av skalaen følger automatisk, og rem tar hensyn til nettleserens skriftinnstillinger. Inter er standard: brødtekst bruker vekt 400 og overskrifter vekt 600. Størrelse, linjehøyde, luft og kontrast skiller nivåene.
 
-| Rolle | rem | px ved 16 px rot | Vekt | Leiing |
-| --- | --- | --- | --- | --- |
-| `display-lg` | 3.25 | 52.0 | 500 | 1.1 |
-| `display-lg-mobile` | 2.375 | 38.0 | 500 | 1.12 |
-| `headline-lg` | 2.375 | 38.0 | 500 | 1.2 |
-| `headline-lg-mobile` | 1.875 | 30.0 | 500 | 1.25 |
-| `headline-md` | 1.625 | 26.0 | 500 | 1.3 |
-| `title-lg` | 1.5029 | 24.0 | 600 | 1.35 |
-| `title-md` | 1.3359 | 21.4 | 600 | 1.4 |
-| `body-lg` | 1.25 | 20.0 | 400 | 1.6 |
-| `body-md` | 1.125 | 18.0 | 400 | 1.6 |
-| `label-lg` | 1.0556 | 16.9 | 600 | 1.4 |
-| `label-sm` | 0.9383 | 15.0 | 400 | 1.4 |
+| Formål | Trinn | px ved 320 → 1280 px, 16 px rot | Standard |
+| --- | --- | --- | --- |
+| Metadata og bildetekst | −2 | 14,22 → 15,17 | `text-xs` |
+| Navigasjon, etiketter og knapper | −1 | 16 → 17,07 | `text-sm` |
+| Brødtekst, lister og skjemafelt | 0 | 18 → 19,2 | arvet / `text-base`, linjehøyde 1.6 |
+| Hero-, side- og seksjonsinnledning | +1 | 20,25 → 21,6 | `text-lg`, linjehøyde 1.5 |
+| H3, underseksjon | +3 | 25,63 → 27,34 | `h3`, linjehøyde 1.3 |
+| H2, seksjon | mellom +4 og +6 | 28,83 → 36,51 | `h2`, linjehøyde 1.2 |
+| H1, hovedoverskrift | mellom +5 og +8 | 32,44 → 44,20 | `h1`, linjehøyde 1.1 |
 
-Brødtekst er `body-md`. Mobilvariantene brukes der en stor overskrift ellers ville fylt hele skjermen; begge variantene er samme rolle, ikke to nivåer i hierarkiet.
+H1 og H2 vokser jevnt innenfor skalatrinnene, uten et hopp ved 1024 px. H4 bruker +2, H5 +1 og H6 0. Vi hopper over trinn der hierarkiet trenger større forskjell. Et kort kan ha en mindre tittel uten å endre det semantiske overskriftsnivået.
+
+HTML-overskrifter og `.prose` får standardene automatisk. Hero-partialene, standardmalene og seksjonsoverskrift-partialen gir innledning `text-lg`. Lokale maler bruker høyst `text-lg` for innledninger og avsnitt. Lange tekstblokker holdes i en lesbar kolonne, normalt 65–75ch.
+
+Tailwinds `text-xs` til `text-9xl` følger samme skala. De eksisterende rollene er valgfrie aliaser med egen linjehøyde og sperring, ikke en ekstra skala:
+
+| Rolle | Trinn / alias | Linjehøyde |
+| --- | --- | --- |
+| `display-lg` / `display-lg-mobile` | flytende mellom +5 og +8 | 1.1 |
+| `headline-lg` / `headline-lg-mobile` | flytende mellom +4 og +6 | 1.2 |
+| `headline-md` | +3 | 1.3 |
+| `title-lg` / `title-md` | +2 / +1 | 1.35 / 1.4 |
+| `body-lg` / `body-md` | +1 / 0 | 1.5 / 1.6 |
+| `label-lg` / `label-sm` | −1 / −2 | 1.4 |
+
+Overstyr inngangsverdiene i nettstedets `assets/css/custom.css` med `:root { --type-base: …; --type-ratio: …; }`. Enkeltroller kan fortsatt overstyres via `@theme`. Mobilaliasene peker som standard på de tilsvarende rollene, men kan overstyres separat. Ikke kopier skalaen til hvert nettsted. Ved oppdatering må gamle lokale størrelser vurderes: en eksisterende `text-5xl` følger nå temaets skala, ikke Tailwinds opprinnelige størrelse.
 
 ### Farger
 
@@ -331,7 +342,7 @@ Bruk temaet som submodul og README-oppsettet for `package.json`, `hugo.toml` og 
 ## Formspråk
 
 - Én tydelig oppgave om gangen. Gi overskrifter, tekst og neste steg luft.
-- Bruk lesbar tekst, dei namngjevne typerollane (Display/Headline/Title/Body/Label, sjå `assets/css/styles.css`) og moderat avrunding. Rollane ber storleik, vekt og leiing saman; vel ein rolle i staden for ein storleik. Hold lang tekst innanfor ein lesbar kolonne.
+- Bruk temaets typografistandarder og moderat avrunding. Velg tekstens formål før størrelsestrinn: innledning høyst `text-lg`, brødtekst `text-base`. Navngitte roller er valgfrie aliaser. Hold lang tekst i en lesbar kolonne.
 - Bruk ekte, relevante bilder og korrekte alternativtekster.
 - Hover og fokus er stabile: ingen løft, skalering eller hopp. Respekter redusert bevegelse.
 - Kort, hero, eyebrows og vekslende bakgrunner er ikke obligatoriske.
@@ -378,9 +389,11 @@ Velg 3–5 harmoniske farger (for eksempel fra Coolors eller Color Hunt) og ford
 
 Farger bruker `#RRGGBB`. Temaet bruker `#1f2c3d` på dominant/surface når kontrasten er minst 4,5:1, ellers beregnes svart/hvit forgrunn. På secondary brukes alltid den av svart eller hvit som gir best kontrast og krever minst 4,5:1 mellom accent og hvit for primærhandlinger. Prose-lenker er understreket og bruker accent når den er lesbar mot dominant, ellers flatens forgrunn.
 
-Dette er ikke en kontrastgaranti for bildeoverlegg, lokale komponenter eller footerens tonede ikonfliser. Mål tekst, ikoner og fokus mot den faktiske flaten. Egne flater må ha eksplisitt tekstfarge, også på overskrifter.
+**Kontrast er et krav på alle nettsteder som bruker temaet:** WCAG 2.2 AA krever minst 4,5:1 for normal tekst, også plassholdere og lenker, og 3:1 for stor tekst (minst 24 CSS-piksler, eller 18,67 med fet skrift). Nødvendige ikoner, kontrollgrenser og tilstandsmarkeringer skal ha minst 3:1 mot tilstøtende farger. Ikke formidle informasjon bare med farge.
 
-`sans` bruker selvhostet Inter med systemfont som fallback; `serif` bruker Georgia/Times New Roman. Standard brødtekst er 1.125rem (18px ved 16px rotstørrelse), vekt 400, linjehøyde 1.6 og farge `#1f2c3d`. Typerollene bruker `rem` i ein roleg skala rundt brødteksten. Overskrifter og handlinger kan bruke sterkere vekt for hierarki. Ingen ekstern fonttjeneste er nødvendig. Eksisterende custom.css-tokens støttes; eksplisitte konfigverdier vinner bare for oppgitte egenskaper.
+Palettkontrollen er ingen garanti for lokale komponenter, CSS-overstyringer, gjennomsiktige farger eller bildeoverlegg. Mål faktisk forgrunn mot faktisk bakgrunn i normal-, hover- og fokustilstand, og gjennom hele gradienter og bilder. Egne flater må ha eksplisitt tekstfarge, også på overskrifter. Kontroller hvert nettsted på nytt når palett eller komponenter endres.
+
+`sans` bruker selvhostet Inter med systemfont som fallback; `serif` bruker Georgia/Times New Roman. Standard brødtekst vokser fra 1.125rem til 1.2rem (18–19,2 px ved 16 px rotstørrelse), vekt 400, linjehøyde 1.6 og farge `#1f2c3d`. Typerollene bruker `rem` i ein roleg skala rundt brødteksten. Overskrifter og handlinger kan bruke sterkere vekt for hierarki. Ingen ekstern fonttjeneste er nødvendig. Eksisterende custom.css-tokens støttes; eksplisitte konfigverdier vinner bare for oppgitte egenskaper.
 
 ## Header, footer og JavaScript
 

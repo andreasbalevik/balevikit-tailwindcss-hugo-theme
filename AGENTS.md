@@ -9,6 +9,8 @@ Kort bruksguide for AI-agenter som jobber med `balevikit-tailwindcss-hugo-theme`
 
 ## Hovedprinsipp
 
+**Definer felles løsninger ett sted i temaet. Jo færre steder vi må endre, desto enklere er det å vedlikeholde nettstedene.**
+
 Theme er det som samler: header, footer, sidestruktur og gjenbrukbare partials (bilder, prose, SEO). Prosjektet henter strukturen fra theme og lager innholdet selv.
 
 - Gjenbruk theme sine partials og layouts før du bygger lokalt
@@ -33,10 +35,12 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 
 ### Styling
 
-- Enkle profilvalg i `params.design`: dominant, secondary, accent, font_body og font_heading. Se README for målt kontrast, fontvalg og presedens.
+- Enkle profilvalg i `params.design`: dominant, surface, secondary, accent, font_body og font_heading. Se README for målt kontrast, fontvalg og presedens.
+- WCAG 2.2 AA-kontrast gjelder alle nettsteder: minst 4,5:1 for normal tekst, 3:1 for stor tekst og 3:1 for nødvendige ikoner, kontrollgrenser og tilstandsmarkeringer. Mål faktisk bakgrunn også ved transparens, bilder, gradienter, hover og fokus; palettvalidering alene er ikke nok.
 - Eksisterende tokens i `assets/css/custom.css` via `@theme` støttes fortsatt. Prosjektfilen vinner over temaets placeholder; eksplisitt designkonfig vinner for oppgitte egenskaper.
-- Bruk temaets typeroller og Major Second 1.125: 19px grunntekst i rem, selvhostet Inter 400 og linjehøyde 1.6. Kundespesifikke typografiavvik overstyres i prosjektets `assets/css/custom.css`, ikke i temaet.
-- Tailwind utility-klasser i templates; ikke egne CSS-klasser eller `<style>`-blokker.
+- Use the theme's single responsive 18–19.2px × 1.125 scale (at a 16px root), self-hosted Inter, heading weight 600, body weight 400 and body line-height 1.6. HTML headings and prose have defaults; use at most `text-lg` for introductions and paragraphs, and `text-base` for body text. Existing named roles remain aliases. Keep site-specific typography overrides in the site's `assets/css/custom.css`, not the theme.
+- Start med naturlig layout og standardklasser i Tailwind. Trenger du kompliserte uttrykk, vurder først om du kan forenkle oppsettet.
+- Når standardklassene ikke dekker et felles behov, definer én Tailwind-klasse i temaet. Bruk `assets/css/custom.css` bare for reelle lokale unntak. Ikke kopier felles regler eller bruk `<style>` i malene.
 - Ta utgangspunkt i temaets felles container, balanserte kolonner og sentrerte seksjonsoverskrifter. Tilpass bredde og justering til innholdet og etablert design som beskrevet i DESIGN.md, og hold lange tekstblokker lesbare.
 
 ### Lokale templates

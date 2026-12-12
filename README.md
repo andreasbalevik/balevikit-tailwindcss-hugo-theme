@@ -20,7 +20,7 @@ mitt-prosjekt/
 - **Zero-config SEO** — meta tags, Open Graph, and 10 Schema.org JSON-LD types generated automatically
 - **Tailwind CSS v4** — processed directly by Hugo, no PostCSS config required
 - **Responsive header & footer** — fully configured via `hugo.toml`, no template work needed
-- **Shared type scale** — named Display/Headline/Title/Body/Label roles in `assets/css/styles.css`; header, footer and content use the same roles, override them per project in `custom.css`
+- **Shared type scale** — fluid 18–19.2px × 1.125, with automatic HTML/prose defaults and larger hero introductions; standard Tailwind sizes and existing role classes share one scale in `assets/css/styles.css`
 - **Image pipeline** — automatic WebP conversion and resizing via Hugo's image processing
 - **Multilingual** — English, German and Norwegian Bokmål, plus Nynorsk labels for the shared frame
 - **Tailwind Typography** — beautiful prose styling for markdown content out of the box
@@ -243,14 +243,46 @@ Use optional `params.design` rather than duplicating the frame:
 All six fields are independent and optional. `dominant` controls the page/header surface, `surface` a calm section/card surface (`bg-surface text-on-surface`), `secondary` the footer, and `accent` primary actions and existing primary-token styles. 60–30–10 is a composition guide, not a quota. The `sans` stack uses self-hosted Inter, then system-ui/Segoe UI/sans-serif; `serif` uses Georgia/Times New Roman/serif. No external font service is loaded.
 
 - Palette and layers: pick 3–5 harmonious colours (for example from Coolors or Color Hunt). Layer 1, lightest (60 %): `dominant` for page and header. Layer 2, calm surface: `surface` for alternating sections, cards and content boxes. Layer 3, darkest (30 %): `secondary` for footer and dark contrast sections. Layer 4, action (10 %): `accent` for buttons, active menu links and prose links (≥ 4.5:1 against white). Layer 5, optional detail: one supporting colour used sparingly in the site's `custom.css` (badges/details, never body text).
-- Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, self-hosted Inter; body text is 1.125rem (18px at a 16px browser default), weight 400, line-height 1.6 and #1f2c3d. Named type roles use a calm rem scale around that base; display/headline roles are medium (500).
+- Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, self-hosted Inter; body text scales from 1.125rem to 1.2rem (18–19.2px at a 16px browser default), weight 400, line-height 1.6 and #1f2c3d. Typography defaults are described below.
 - Colours accept `#RRGGBB`. Dominant/surface use #1f2c3d when it meets 4.5:1 contrast; otherwise they fall back to measured black or white. Secondary retains the contrast-maximizing black or white foreground. Accent must contrast at least 4.5:1 against white; invalid values fail the build. Prose links are underlined and get a readable foreground if the accent lacks contrast on the dominant surface.
 - Configuration overrides **only supplied properties** after custom.css. Explicit `accent` also overrides `--color-primary`. Font-only configuration does not change colours. Explicit text-colour utilities remain effective, and `prose-invert` retains its inverse prose colours.
 - Without a configured font, `--font-body`/`--font-heading` inherit `--font-sans`; existing custom.css font/primary tokens continue to work. Inter is bundled under the SIL Open Font License in `static/fonts/OFL.txt`. To use a different licensed font, supply `@font-face`, the local asset and fallback in custom.css rather than inventing a config font name.
 - For CSS-only frame colours use `--color-dominant`, `--color-on-dominant`, `--color-surface`, `--color-on-surface`, `--color-secondary`, `--color-on-secondary`, `--color-accent`, `--color-on-accent`; CSS overrides are not automatically measured. Mixing CSS surface overrides with a partial config also needs a site-level contrast check.
-- This is not a contrast guarantee for unchanged components, image overlays or local markup. Keep their own surfaces/text explicit and verify the resulting site in a browser.
+- **WCAG 2.2 AA contrast is required for every site using the theme.** Normal text, including placeholders and text links, needs at least 4.5:1 against its actual background; large text (at least 24 CSS px, or 18.67 CSS px bold) needs 3:1. Essential icons, control boundaries and visual states need 3:1 against adjacent colours. Do not convey information by colour alone.
+- The palette checks are not a guarantee for unchanged components, CSS overrides, translucent colours, image overlays or local markup. Measure the actual foreground and background in every relevant state, including hover and keyboard focus, and across gradients and images. Keep surfaces and text colours explicit; recheck each site after palette or component changes.
 
 Profiles, menus and frame text may also be set under `[languages.<code>.params]`. The demo uses different profiles per language to show alternatives; real sites can use one profile for every language.
+
+### Typography
+
+The theme calculates one Major Second scale from a fluid `--type-base` and `--type-ratio: 1.125`. At a 16px browser default, body text grows smoothly from 18px at 320px to 19.2px at 1280px, then stays bounded. The rest of the scale follows automatically; rem also respects browser font preferences. Inter is the default: body text uses weight 400 and headings use weight 600. H1 and H2 grow smoothly between scale steps instead of jumping at `lg` (1024px).
+
+| Purpose | Step | Size at 320px → 1280px, 16px root | Default / utility |
+| --- | --- | --- | --- |
+| Metadata, captions | −2 | 14.22 → 15.17px | `text-xs` |
+| Navigation, labels, buttons | −1 | 16 → 17.07px | `text-sm` |
+| Body, lists, form inputs | 0 | 18 → 19.2px | inherited / `text-base` |
+| Hero, page or section introduction | +1 | 20.25 → 21.6px | `text-lg` |
+| H3 / subsection heading | +3 | 25.63 → 27.34px | `h3` / `text-2xl` |
+| H2 / section heading | between +4 and +6 | 28.83 → 36.51px | `h2` |
+| H1 / page title | between +5 and +8 | 32.44 → 44.20px | `h1` |
+
+H4 uses +2, H5 +1 and H6 0. A card title may use +1 or +2 even when its semantic level is H2/H3: HTML heading levels describe the document, not the size of its cards. Skip scale steps when the visual hierarchy needs stronger contrast. Use explicit weight utilities for emphasis, not a heavier default everywhere.
+
+New sites get heading and prose defaults without choosing typography classes. Shared hero components and page layouts use `text-lg` for introductions, as does `components/section-heading.html`. In local templates, use at most `text-lg` for introductions and paragraphs. Keep long text in a readable column, normally no wider than 65–75ch.
+
+Existing `text-display-*`, `text-headline-*`, `text-title-*`, `text-body-*` and `text-label-*` classes remain aliases of this scale, including their line heights. Heading-size aliases inherit the element's weight; body and label aliases retain their default weight. They are optional, not another system to configure. Standard `text-xs` through `text-9xl` now follow the theme scale rather than Tailwind's original sizes; remove old responsive body enlargements and check local headings/cards when updating an existing site.
+
+For a deliberate site-specific scale, override the two inputs in `assets/css/custom.css`:
+
+```css
+:root {
+  --type-base: clamp(1.125rem, 1.1rem + 0.125vw, 1.2rem);
+  --type-ratio: 1.125;
+}
+```
+
+For one role, override its alias token via `@theme`, for example `--text-display-lg`. Mobile aliases refer to their corresponding role by default and can still be overridden separately. Overriding a standard scale step such as `--text-xl` also changes the larger sizes calculated from it. Do not copy the scale into each site or add typography settings to Hugo configuration. A theme change reaches consumers when their theme submodule revision is updated. To preview uncommitted shared theme changes from a sibling consumer, run `hugo server --themesDir .. --disableFastRender`; for a build, use `hugo --themesDir .. --minify`.
 
 ## Header
 
@@ -713,10 +745,10 @@ When you need a local template, it should only define the `main` block:
 {{ define "main" }}
 <section class="bg-white text-gray-900">
   <div class="container">
-    <h1 class="text-3xl md:text-4xl lg:text-5xl font-medium leading-[1.2] tracking-[-0.015em] text-balance mt-0 mb-6">
+    <h1 class="mt-0 mb-6">
       Hello world
     </h1>
-    <p class="text-xl leading-relaxed text-pretty">
+    <p class="text-lg">
       This content is rendered inside the theme's base layout.
     </p>
   </div>
@@ -730,7 +762,7 @@ For example, to override the homepage create `layouts/_default/home.html`:
 {{ define "main" }}
 <section class="bg-white text-gray-900">
   <div class="container">
-    <h1 class="text-3xl md:text-4xl lg:text-5xl font-medium leading-[1.2] tracking-[-0.015em] text-balance mt-0 mb-6">
+    <h1 class="mt-0 mb-6">
       Hello world
     </h1>
   </div>

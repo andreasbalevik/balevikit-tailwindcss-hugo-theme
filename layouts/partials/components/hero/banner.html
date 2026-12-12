@@ -18,14 +18,14 @@
     <div class="absolute inset-0 bg-black/20 pointer-events-none" aria-hidden="true"></div>
     <div class="relative container md:py-24!">
         <div class="max-w-xl">
-            <h1 class="text-display-lg-mobile lg:text-display-lg text-balance mt-0 mb-6 text-white">{{ .title }}</h1>
+            <h1 class="text-balance mt-0 mb-6 text-white">{{ .title }}</h1>
             {{ with .description }}
-                <p class="text-body-lg text-white text-pretty mt-0 mb-8">{{ . }}</p>
+                <p class="text-lg text-white text-pretty mt-0 mb-8">{{ . }}</p>
             {{ end }}
             {{ if or .primary .secondary }}
                 <div class="flex flex-col sm:flex-row sm:flex-wrap gap-4">
                     {{ with .primary }}
-                        <a href="{{ partial "layout/link.html" .url }}" class="inline-flex max-w-full items-center justify-center gap-2 text-center text-label-lg bg-white text-primary px-8 py-4 rounded-lg touch-manipulation hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white!">{{ .label }} {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "size-5 shrink-0") }}</a>
+                        <a href="{{ partial "layout/link.html" .url }}" class="inline-flex max-w-full items-center justify-center gap-2 text-center text-label-lg font-semibold bg-white text-primary px-8 py-4 rounded-lg touch-manipulation hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white!">{{ .label }} {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "size-5 shrink-0") }}</a>
                     {{ end }}
                     {{ with .secondary }}
                         <a href="{{ partial "layout/link.html" .url }}" class="inline-flex max-w-full items-center justify-center text-center text-label-lg border border-white/70 text-white px-8 py-4 rounded-lg touch-manipulation transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white!">{{ .label }}</a>

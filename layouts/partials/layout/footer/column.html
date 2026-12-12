@@ -1,10 +1,10 @@
 {{ $column := .column }}
-<div class="space-y-4 text-on-secondary/80">
+<div class="space-y-4 text-on-secondary">
   {{ with $column.text }}<p>{{ . }}</p>{{ end }}
   {{ if and $column.contact (partial "layout/footer/has-content.html" (dict "contact" true)) }}
   <address class="not-italic">
     {{ with site.Params.email }}
-    <a href="mailto:{{ . }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-md text-on-secondary/80 hover:text-on-secondary transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+    <a href="mailto:{{ . }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-md text-on-secondary hover:underline transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
       <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
       <span class="min-w-0 wrap-anywhere">{{ . }}</span>
     </a>
@@ -19,7 +19,7 @@
       {{ $label = printf "%s %s" (i18n "send-sms") . }}
       {{ $icon = "chat-bubble-left-ellipsis" }}
     {{ end }}
-    <a href="{{ $href | safeURL }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-md text-on-secondary/80 hover:text-on-secondary transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+    <a href="{{ $href | safeURL }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-md text-on-secondary hover:underline transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
       {{ partial "components/icon.html" (dict "name" $icon "class" "size-5 shrink-0") }}
       <span class="min-w-0 wrap-anywhere">{{ $label }}</span>
     </a>
@@ -41,7 +41,7 @@
   {{ if partial "layout/footer/has-content.html" (dict "links" $column.links) }}
   <ul>
     {{ range $column.links }}
-      {{ if and .label .url }}<li><a href="{{ partial "layout/link.html" .url }}" class="flex min-h-11 items-center rounded-md text-on-secondary/80 hover:text-on-secondary transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ .label }}</a></li>{{ end }}
+      {{ if and .label .url }}<li><a href="{{ partial "layout/link.html" .url }}" class="flex min-h-11 items-center rounded-md text-on-secondary hover:underline transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{{ .label }}</a></li>{{ end }}
     {{ end }}
   </ul>
   {{ end }}
@@ -58,9 +58,9 @@
       {{ $network := . }}
       {{ $label := index $labels . }}
       {{ with index site.Params.social . }}
-      <li><a href="{{ . }}" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-on-secondary/10 p-2.5 hover:bg-on-secondary/20 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" aria-label="{{ $label }}" target="_blank" rel="noopener">
+      <li><a href="{{ . }}" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2.5 hover:outline-2 hover:outline-offset-2 hover:outline-current transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" aria-label="{{ $label }}" target="_blank" rel="noopener">
         {{ if eq $network "tripadvisor" }}
-          {{ $label }}
+          <span class="underline underline-offset-4">{{ $label }}</span>
         {{ else }}
           <svg class="h-6 w-6 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             {{ if eq $network "instagram" }}
