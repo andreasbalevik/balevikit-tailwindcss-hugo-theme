@@ -71,11 +71,11 @@ Pris per person, fra-priser og valgalternativer ligger i frontmatter – ikke i 
 
 ### FAQ er innhold og skjema samtidig
 
-Vanlige spørsmål ligger i frontmatter og rendres både som `FAQPage`-skjema og – på siden der de vises – med `components/faq.html`. Brukt på Balevik ITs tjenesteside, Leikanger Auto og Fjord Apartments, pluss Balestrands aktivitet- og inspirasjonssider.
+Vanlige spørsmål ligger i frontmatter, rendres som `FAQPage`-skjema og kan vises på nettstedet. Brukt på Balevik ITs tjenesteside, Leikanger Auto og Fjord Apartments, pluss Balestrands aktivitet- og inspirasjonssider.
 
 ### Artikkel med forfatter
 
-Inspirasjon og guider har forfatter, publisert- og oppdatertdato, og bilder med kreditert kilde og lisens. Balestrand bruker byline på fire sidetyper; Sognefjord Angling fører forfatter og gjennomgangsdato på guidene. Komponentene vises navngitt på [Komponenter](/komponenter/).
+Inspirasjon og guider har forfatter, publisert- og oppdatertdato, og bilder med kreditert kilde og lisens. Balestrand bruker byline på fire sidetyper; Sognefjord Angling fører forfatter og gjennomgangsdato på guidene.
 
 ### Kontakt fører til bekreftelse
 

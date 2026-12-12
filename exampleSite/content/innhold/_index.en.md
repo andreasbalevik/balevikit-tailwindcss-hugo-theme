@@ -32,7 +32,7 @@ Six websites, one theme – with different content models and schemas. Only patt
 
 - **Unit: list before detail.** Apartments, activities, services and cars are collected as cards first, then opened on a detail page with the theme's hero, prose and gallery.
 - **Price and options are data.** Price per person, from-prices and choices live in front matter, so the same numbers can feed cards, tables and schema.
-- **FAQ is content and schema at once.** Questions in front matter render as `FAQPage` schema and, where shown, with `components/faq.html`.
+- **FAQ is content and schema at once.** Questions in front matter render as `FAQPage` schema and can be displayed by the site.
 - **Article with author.** Inspiration and guides carry byline, published and updated dates, and images with credited source and licence.
 - **Contact leads to confirmation.** Every enquiry ends on its own confirmation page (Thanks, Receipt or Request confirmation).
 - **Several languages, same structure.** Fjord Apartments runs in Norwegian, English and German with identical front-matter structure; only texts and alt texts are translated.

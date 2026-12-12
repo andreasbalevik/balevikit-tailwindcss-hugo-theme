@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{ $demo := .Params.demo }}
 
-{{/* Component library: only components used on at least two pages in our
+{{/* Component library: only components used in at least two projects in our
      solutions are shown. Every demo follows the same pattern so the
      component is easy to spot: the partial name in mono, a title and
      short explanation, then the component itself in a framed "stage"
@@ -34,124 +34,21 @@
     <div class="grid gap-8 mt-8">
       {{ partial "components/hero.html" (dict
         "variant" "banner" "title" $demo.hero_color "sectionHeading" true
-        "description" $demo.heading_example_description
-        "primary" (dict "label" $demo.faq_title "url" "#komponent-faq")
+        "description" $demo.hero_example_description
+        "primary" (dict "label" $demo.icons_title "url" "#demo-icons")
       ) }}
       {{ partial "components/hero.html" (dict
         "variant" "banner" "src" "images/example1.jpg" "alt" ""
         "title" $demo.hero_banner "sectionHeading" true "loading" "lazy" "fetchpriority" "low"
-        "description" $demo.heading_example_description
+        "description" $demo.hero_example_description
       ) }}
       {{ partial "components/hero.html" (dict
         "page" . "src" "images/example1.jpg" "alt" (i18n "demo-image")
         "title" $demo.hero_overlay "sectionHeading" true "alwaysOverlay" true "tall" true
         "loading" "lazy" "fetchpriority" "low"
-        "description" $demo.heading_example_description
-        "primary" (dict "label" $demo.faq_title "url" "#komponent-faq")
+        "description" $demo.hero_example_description
+        "primary" (dict "label" $demo.icons_title "url" "#demo-icons")
       ) }}
-    </div>
-  </div>
-</section>
-
-<section aria-labelledby="demo-heading" class="bg-surface text-on-surface">
-  <div class="container">
-    <div class="max-w-3xl">
-      <p class="font-mono text-label-sm text-primary mb-2">components/section-heading.html</p>
-      <h2 id="demo-heading" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.heading_title }}</h2>
-      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.heading_description }}</p>
-    </div>
-    <div class="grid grid-cols-1 gap-8 mt-8">
-      <div>
-        <p class="mt-0 mb-3 text-label-sm text-on-surface">{{ $demo.heading_left_caption }}</p>
-        <div class="overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
-          {{ partial "components/section-heading.html" (dict
-            "title" $demo.heading_example_title
-            "description" $demo.heading_example_description
-          ) }}
-        </div>
-      </div>
-      <div>
-        <p class="mt-0 mb-3 text-label-sm text-on-surface">{{ $demo.heading_centered_caption }}</p>
-        <div class="overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
-          {{ partial "components/section-heading.html" (dict
-            "eyebrow" $demo.heading_eyebrow
-            "title" $demo.heading_example_title
-            "description" $demo.heading_example_description
-            "alignment" "center"
-            "showEyebrow" true
-            "showDivider" true
-          ) }}
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section aria-labelledby="demo-statement">
-  <div class="container">
-    <div class="max-w-3xl">
-      <p class="font-mono text-label-sm text-primary mb-2">components/statement-band.html</p>
-      <h2 id="demo-statement" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.statement_title }}</h2>
-      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.statement_description }}</p>
-    </div>
-    {{/* The band is full-bleed by design; in the stage it fills the frame
-         edge to edge and its own container provides the inset. */}}
-    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 shadow-sm">
-      {{ partial "components/statement-band.html" (dict
-        "quote" $demo.statement_quote
-        "source" $demo.statement_source
-      ) }}
-    </div>
-  </div>
-</section>
-
-<section id="komponent-faq" aria-labelledby="demo-faq" class="scroll-mt-24 bg-surface text-on-surface">
-  <div class="container">
-    <div class="max-w-3xl">
-      <p class="font-mono text-label-sm text-primary mb-2">components/faq.html</p>
-      <h2 id="demo-faq" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.faq_title }}</h2>
-      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.faq_description }}</p>
-    </div>
-    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
-      <div class="max-w-3xl mx-auto">
-        {{ partial "components/faq.html" (dict "items" .Params.faq) }}
-      </div>
-    </div>
-  </div>
-</section>
-
-<section aria-labelledby="demo-byline">
-  <div class="container">
-    <div class="max-w-3xl">
-      <p class="font-mono text-label-sm text-primary mb-2">components/byline.html</p>
-      <h2 id="demo-byline" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.byline_title }}</h2>
-      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.byline_description }}</p>
-    </div>
-    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
-      <div class="max-w-3xl mx-auto">
-        {{ with site.GetPage "/innhold" }}
-          {{ partial "components/byline.html" (dict "page" . "published" true "label" $demo.byline_updated_label) }}
-        {{ end }}
-      </div>
-    </div>
-  </div>
-</section>
-
-<section aria-labelledby="demo-price" class="bg-surface text-on-surface">
-  <div class="container">
-    <div class="max-w-3xl">
-      <p class="font-mono text-label-sm text-primary mb-2">components/format/price.html</p>
-      <h2 id="demo-price" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.price_title }}</h2>
-      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.price_description }}</p>
-    </div>
-    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
-      <dl class="grid grid-cols-2 lg:grid-cols-4 gap-6 max-w-4xl mx-auto text-center">
-        {{ range slice 490 1500 12500 1000000 }}
-          <div class="border border-gray-200 rounded-lg p-6">
-            <dd class="text-title-lg mt-0 mb-0">{{ partial "components/format/price.html" . }}</dd>
-          </div>
-        {{ end }}
-      </dl>
     </div>
   </div>
 </section>

@@ -32,7 +32,7 @@ Sechs Websites, ein Thema – mit unterschiedlichen Inhaltsmodellen und Schemas.
 
 - **Einheit: Liste vor Detail.** Wohnungen, Aktivitäten, Leistungen und Autos werden zuerst als Karten gesammelt und dann auf einer Detailseite mit Hero, Fließtext und Galerie des Themas geöffnet.
 - **Preis und Optionen sind Daten.** Preis pro Person, Ab-Preise und Auswahlmöglichkeiten liegen im Front Matter, sodass dieselben Zahlen Karten, Tabellen und Schema speisen können.
-- **FAQ ist Inhalt und Schema zugleich.** Fragen im Front Matter werden als `FAQPage`-Schema gerendert und, wo sie gezeigt werden, mit `components/faq.html`.
+- **FAQ ist Inhalt und Schema zugleich.** Fragen im Front Matter werden als `FAQPage`-Schema gerendert und können auf der Website angezeigt werden.
 - **Artikel mit Autor.** Inspiration und Ratgeber tragen Autorenzeile, Veröffentlichungs- und Aktualisierungsdatum sowie Bilder mit Quellenangabe und Lizenz.
 - **Kontakt führt zur Bestätigung.** Jede Anfrage endet auf einer eigenen Bestätigungsseite (Dank, Quittung oder Anfragebestätigung).
 - **Mehrere Sprachen, gleiche Struktur.** Fjord Apartments läuft auf Norwegisch, Englisch und Deutsch mit identischer Front-Matter-Struktur; nur Texte und Alt-Texte werden übersetzt.

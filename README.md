@@ -24,7 +24,7 @@ mitt-prosjekt/
 - **Image pipeline** — automatic WebP conversion and resizing via Hugo's image processing
 - **Multilingual** — English, German and Norwegian Bokmål, plus Nynorsk labels for the shared frame
 - **Tailwind Typography** — beautiful prose styling for markdown content out of the box
-- **Local SVG graphics** — Heroicons Outline for new content/actions and an optional Hero Patterns texture, without JavaScript or external requests. Existing Lucide-based controls remain supported.
+- **Local SVG graphics** — Heroicons Outline for new content/actions, without JavaScript or external requests. Existing Lucide-based controls remain supported.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ The scripts run **inside exampleSite**, so Tailwind reads that site's `hugo_stat
 The demo is split into three areas in the main menu, in every language:
 
 - `/innhold/`: text and hierarchy on one page – typography specimens, the six production solutions in a table, and the recurring patterns (unit list → detail, price/options as data, FAQ, article with byline, contact → confirmation, credited images, multilingual structure).
-- `/komponenter/`: the component library. Only components used on at least two pages in the production solutions are shown, each named in monospace and framed in a stage: hero with image panel (the page hero, since it renders the page's only `h1`), section heading, statement band, FAQ, byline, price format, icons and form fields. One-off experiments (banner hero, pattern surface) are omitted.
+- `/komponenter/`: shared hero variants, icons and form field styles, each shown with a short explanation. The image-panel hero also provides the page's only `h1`.
 - `/bilder/`: the same photo in every image preset, custom sizes and container widths, the carousel, alt-text/loading variants, and the breakpoint sources. In development the breakpoint indicator strip is enabled (`showBreakpointIndicator`), so the active breakpoint is visible while resizing.
 
 Language profiles on the homepages (the three areas exist in all three languages):
@@ -192,9 +192,9 @@ Optional `primary` and `secondary` actions contain `label` and `url`; URLs are v
 
 Images use `components/images/image.html` with the `hero` preset, responsive WebP/JPEG sources and eager loading by default. Check image crops and text contrast against the actual background. Existing calls to `components/hero/image.html` and `components/hero/banner.html` remain supported.
 
-## Icons and patterns
+## Icons
 
-Use the theme partials rather than copying SVG markup into consumer templates.
+Use the theme partial rather than copying SVG markup into consumer templates.
 
 ### Heroicons
 
@@ -208,20 +208,11 @@ Included names: `computer-desktop`, `code-bracket-square`, `server-stack`, `cog-
 
 Use 20–24px icons next to actions, 28px next to an option heading, and 40px for a service. Do not add an icon to every paragraph or mix styles inside the same content group. Existing Lucide controls are not migrated by this addition.
 
-### Hero Patterns
+## Upgrading: removed components
 
-```go-html-template
-<div class="relative isolate overflow-hidden rounded-lg bg-secondary text-on-secondary p-6 md:p-12">
-  {{ partial "components/patterns/graph-paper.html" (dict "id" "hosting-grid" "class" "opacity-10") }}
-  <div class="relative">
-    <!-- Heading and content -->
-  </div>
-</div>
-```
+The theme no longer provides `components/byline.html`, `components/faq.html`, `components/format/price.html`, `components/section-heading.html`, `components/statement-band.html` or `components/patterns/graph-paper.html`. If your site uses one, copy the partial from the previous theme version into the same path under your site's `layouts/partials/` before upgrading, or replace its calls. Copy any dependencies your site needs too; Graph Paper also needs `assets/patterns/graph-paper.svg`.
 
-The Graph Paper partial fills its positioned parent with a local repeating SVG, inheriting colour. Give each instance a **unique id**; a missing id fails the build. Use a rounded, clipped parent, approximately 10% pattern opacity and a relative content layer above it. It is non-interactive and hidden from assistive technology. Keep body text contrast at least 4.5:1 against the lightest/darkest patterned area. Prefer one purposeful highlight per page; leave photographs and forms unpatterned.
-
-**Attribution is required:** Graph Paper is by Steve Schoger / [Hero Patterns](https://heropatterns.com/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bundled SVG changes black fill to `currentColor`; consumers set colour and opacity. Keep a visible linked credit on the page or in its footer, naming the creator, source, licence and changes. Example: “Graph Paper by Steve Schoger / Hero Patterns · CC BY 4.0. Colour and opacity adapted.” The showcase demonstrates this. Do not treat these patterns as MIT-licensed theme code.
+If you keep Graph Paper, retain its visible linked attribution: Graph Paper by Steve Schoger / [Hero Patterns](https://heropatterns.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); colour and opacity adapted. The pattern is not MIT-licensed theme code.
 
 ## Configuration
 
@@ -270,7 +261,7 @@ The theme calculates one Major Second scale from a fluid `--type-base` and `--ty
 
 H4 uses +2, H5 +1 and H6 0. A card title may use +1 or +2 even when its semantic level is H2/H3: HTML heading levels describe the document, not the size of its cards. Skip scale steps when the visual hierarchy needs stronger contrast. Use explicit weight utilities for emphasis, not a heavier default everywhere.
 
-New sites get heading and prose defaults without choosing typography classes. Shared hero components and page layouts use `text-lg` for introductions, as does `components/section-heading.html`. In local templates, use at most `text-lg` for introductions and paragraphs. Keep long text in a readable column, normally no wider than 65–75ch.
+New sites get heading and prose defaults without choosing typography classes. Shared hero components and page layouts use `text-lg` for introductions. In local templates, use at most `text-lg` for introductions and paragraphs. Keep long text in a readable column, normally no wider than 65–75ch.
 
 Existing `text-display-*`, `text-headline-*`, `text-title-*`, `text-body-*` and `text-label-*` classes remain aliases of this scale, including their line heights. Heading-size aliases inherit the element's weight; body and label aliases retain their default weight. They are optional, not another system to configure. Standard `text-xs` through `text-9xl` now follow the theme scale rather than Tailwind's original sizes; remove old responsive body enlargements and check local headings/cards when updating an existing site.
 

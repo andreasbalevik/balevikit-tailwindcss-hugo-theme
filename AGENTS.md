@@ -14,7 +14,7 @@ Kort bruksguide for AI-agenter som jobber med `balevikit-tailwindcss-hugo-theme`
 Theme er det som samler: header, footer, sidestruktur og gjenbrukbare partials (bilder, prose, SEO). Prosjektet henter strukturen fra theme og lager innholdet selv.
 
 - Gjenbruk theme sine partials og layouts før du bygger lokalt
-- Nye ikoner bruker `components/icon.html` (Heroicons Outline). Diskrete mønsterflater bruker `components/patterns/graph-paper.html`; se DESIGN.md og README for bruk og kreditering.
+- Nye ikoner bruker `components/icon.html` (Heroicons Outline). Se DESIGN.md og README for bruk.
 - Lokalt arbeid er innhold: content, prosjektspesifikke seksjoner og komponenter
 - Ikke kopier eller gjenoppfinn det theme allerede dekker
 

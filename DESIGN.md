@@ -143,11 +143,10 @@ Overstyr inngangsverdiene i nettstedets `assets/css/custom.css` med `:root { --t
 - Avrunding: `sm` 4 px, `md` 6 px, `lg` 8 px, `full` for runde handlinger.
 - Dybde: `shadow-sm` på kort og bildefelt, `shadow-md` på listekort og `shadow-lg` bare på elementer som ligger oppå et bilde, som karusellknapper og hero-overlegg. Ingen løft, skalering eller hopp ved hover.
 
-### Ikoner, mønster og bilder
+### Ikoner og bilder
 
 - Ikoner er Heroicons Outline, 24 px med 1,5 px strek, hentet gjennom `components/icon.html`. Bare ikoner som finnes i `assets/icons/heroicons/` kan brukes; en ukjent navn stopper bygget. Et nytt ikon hentes fra Heroicons, men `stroke="#0F172A"` og `width`/`height` i kildefila byttes til `currentColor` og `viewBox` slik at `class` på partialen styrer farge og storrelse.
-- Graph Paper-mønsteret ligger i `components/patterns/graph-paper.html`, brukes på utvalgte flater med omtrent 10 % opacity, aldri oppå fotografier eller skjema.
-- Bilder går gjennom `components/images/image.html`, med varianter for hero (`components/hero/banner.html`) og karusell med fullskjerm (`components/images/carousel.html`). Alle bilder har påkrevd alt-tekst eller er merket dekorative.
+- Bilder går gjennom `components/images/image.html`, med varianter for hero (`components/hero.html`) og karusell med fullskjerm (`components/images/carousel.html`). Alle bilder har påkrevd alt-tekst eller er merket dekorative.
 
 ### Komponenter
 
@@ -160,12 +159,6 @@ Overstyr inngangsverdiene i nettstedets `assets/css/custom.css` med `:root { --t
 | Ikon | `components/icon.html` | Heroicons Outline, dekorative SVG-er skjules for hjelpemidler |
 | Karusell | `components/images/carousel.html` | Fullskjerm i native `<dialog>`; `theme.js` eier fokus, scroll-lås og backdrop-klikk |
 | Skjemafelt | `styles.css` (`.field`, `.field-input`, `.field-error`) | Stil berre; hvert nettsted eier felt, navn, action og valideringstekst |
-| Mønster | `components/patterns/graph-paper.html` | Diskret tekstur på fremhevede flater |
-| FAQ-accordion | `components/faq.html` | Tar `dict "items"` med `question`/`answer`; matcher FAQPage-skjemaet (`faq` i frontmatter) |
-| Seksjonsoverskrift | `components/section-heading.html` | Eyebrow, tittel, divider og beskrivelse med valgfri sentrering |
-| Byline | `components/byline.html` | Avatar, forfattar og publisert/sist-oppdatert-dato frå `page` |
-| Sitatband | `components/statement-band.html` | Mørkt editorialt sitat med kjelde på `secondary`-flate |
-| Prisformat | `components/format/price.html` | Grupperer heiltal i tusen med mellomrom (t.d. `1 500`) |
 | JS-lastar | `utils/js-asset.html` | Fingertrykt `defer`-script for eit nettstads-eige JS-innslagspunkt (`dict "src"`) |
 
 ### Skjema
@@ -252,8 +245,7 @@ Bilder skal støtte historien og gi siden en tydelig identitet.
 - La større bilder gi karakter og visuell variasjon.
 - Velg utsnitt og komposisjon som gir plass til teksten.
 - Bruk Heroicons Outline fra temaets `components/icon.html` for nye innholds- og handlingsikoner. Hold samme strektykkelse og stil; la tekst forklare betydningen.
-- Bruk Hero Patterns bare på utvalgte fremhevede flater der en diskret tekstur støtter innholdet. Temaet tilbyr Graph Paper; bruk omtrent 10 % opacity, behold lesbar kontrast og ikke legg mønster oppå fotografier eller skjema.
-- Ikoner og mønstre leveres lokalt som SVG uten JavaScript eller eksterne forespørsler. Dekorative SVG-er skjules for hjelpemidler. Behold synlig kreditering for Hero Patterns, som beskrevet i README.
+- Ikoner leveres lokalt som SVG uten JavaScript eller eksterne forespørsler. Dekorative SVG-er skjules for hjelpemidler.
 - Bruk illustrasjoner til å forklare eller tilføre verdi, ikke til å fylle plass.
 - Ikke bruk bilder der tekst alene formidler budskapet bedre.
 
@@ -413,4 +405,4 @@ Palettkontrollen er ingen garanti for lokale komponenter, CSS-overstyringer, gje
 5. Verifiser UI-endringer i en faktisk nettleser: berørte brukerflyter, mobil og desktop, tastatur, fokus, zoom, uten JS og kontrast der det er relevant. Hvis du ikke kan gjøre kontrollen selv, be brukeren sjekke manuelt med konkrete sider, skjermbredder og handlinger. Ikke bygg en kompatibilitetsmatrise for vanlig innholdsarbeid.
 6. Skill bygg og kildekontroll fra faktisk visuell/hjelpemiddelbasert godkjenning. Ikke påstå kontroller du ikke har utført.
 
-`exampleSite/` viser ekte header/footer, palett-/fontvalg og lesbar prosa, delt i tre menypunkter: **Innhold** (tekst, hierarki og løsningsmønstre samlet på én side), **Komponenter** (komponentbibliotek: kun komponenter brukt på minst to sider i løsningene, hver navngitt og vist i ramme; hero/image er sidens egen `h1`) og **Bilder** (preset, egendefinerte størrelser, bredder, karusell og brytpunkter). Det er et lite arbeidsverksted, ikke et komponentrammeverk.
+`exampleSite/` viser ekte header/footer, palett-/fontvalg og lesbar prosa, delt i tre menypunkter: **Innhold** (tekst, hierarki og løsningsmønstre samlet på én side), **Komponenter** (komponentbibliotek: komponenter brukt i minst to prosjekter, hver navngitt og vist i ramme; hero er sidens egen `h1`) og **Bilder** (preset, egendefinerte størrelser, bredder, karusell og brytpunkter). Det er et lite arbeidsverksted, ikke et komponentrammeverk.
