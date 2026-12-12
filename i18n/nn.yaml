@@ -54,3 +54,6 @@
 
 - id: gallery
   translation: "Galleri"
+
+- id: home
+  translation: "Heim"

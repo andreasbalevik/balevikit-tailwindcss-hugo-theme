@@ -1,0 +1,36 @@
+{{/*
+  Byline — avatar, author name, and "last updated" date for long-form content
+  (activities, inspirations). Keeps the author block
+  identical wherever a page shows who wrote it and when it was last touched.
+
+  Params:
+    page        (required) the content page, for .Params.author / .Lastmod / .GitInfo
+    borderClass (optional) divider color under the byline, default "border-on-dominant/15"
+    label       (optional) text before the date, default "Updated"
+    published   (optional) true to also show the publication date before the updated date
+*/}}
+
+{{ $page := .page }}
+{{ $borderClass := .borderClass | default "border-on-dominant/15" }}
+{{ $label := .label | default "Updated" }}
+
+<div class="flex items-center gap-3 pb-6 border-b {{ $borderClass }} mb-8">
+    <div class="w-9 h-9 rounded-full bg-secondary ring-2 ring-on-secondary/40 flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4 text-on-secondary" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z" clip-rule="evenodd"/>
+        </svg>
+    </div>
+    <div class="flex flex-col gap-0.5">
+        <span class="text-sm font-semibold">{{ with $page.Params.author }}{{ . }}{{ else }}{{ site.Params.author | default site.Title }}{{ end }}</span>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-700">
+            {{ if and .published (not $page.PublishDate.IsZero) }}
+            <span>Published <time datetime="{{ $page.PublishDate.Format "2006-01-02" }}">{{ $page.PublishDate.Format "Jan 2, 2006" }}</time></span>
+            {{ end }}
+            {{ if not $page.Lastmod.IsZero }}
+            <span>{{ $label }} <time datetime="{{ $page.Lastmod.Format "2006-01-02" }}">{{ $page.Lastmod.Format "Jan 2, 2006" }}</time></span>
+            {{ else if $page.GitInfo }}
+            <span>{{ $label }} <time datetime="{{ $page.GitInfo.AuthorDate.Format "2006-01-02" }}">{{ $page.GitInfo.AuthorDate.Format "Jan 2, 2006" }}</time></span>
+            {{ end }}
+        </div>
+    </div>
+</div>

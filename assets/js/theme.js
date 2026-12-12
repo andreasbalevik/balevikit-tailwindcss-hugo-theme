@@ -18,6 +18,7 @@ class CarouselComponent {
     this.indicators = element.querySelectorAll('[data-carousel-slide-to]');
     this.currentIndex = 0;
     this.peer = null;
+    this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (this.items.length === 0) return;
     this.init();
@@ -64,7 +65,7 @@ class CarouselComponent {
     current.classList.remove('hidden');
     current.offsetHeight; // trigger reflow for transition
     current.style.opacity = '1';
-    current.style.transition = 'opacity 0.7s ease-in-out';
+    current.style.transition = this.reduceMotion ? 'none' : 'opacity 0.7s ease-in-out';
 
     this.setIndicatorState();
 
@@ -97,7 +98,7 @@ class CarouselComponent {
     current.classList.remove('hidden');
     current.offsetHeight;
     current.style.opacity = '1';
-    current.style.transition = 'opacity 0.7s ease-in-out';
+    current.style.transition = this.reduceMotion ? 'none' : 'opacity 0.7s ease-in-out';
 
     this.setIndicatorState();
   }
@@ -309,6 +310,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Fullscreen open buttons
   document.querySelectorAll('[data-open-modal]').forEach(btn => {
     btn.addEventListener('click', e => {
+      e.preventDefault();
       e.stopPropagation();
       const modal = document.getElementById(btn.dataset.openModal);
       if (!modal) return;

@@ -1,3 +1,17 @@
+{{/*
+  WebPage + BreadcrumbList schema for regular pages with a description.
+
+  - The "image" field uses a downscaled (max 1200px wide) derivative instead
+    of the raw original resource, so full-resolution camera originals are not
+    published purely for invisible JSON-LD metadata. Lookup tries the global
+    assets mount first, then page-bundle resources.
+  - Both schemas are built as data and serialised with jsonify, so titles,
+    descriptions and image URLs containing quotes, backslashes or ampersands
+    do not break the JSON.
+  - The breadcrumb walk is built from the page's real ancestor chain with
+    each ancestor's own Permalink, so a top-level page gets Home -> page
+    only and no level is duplicated or given a malformed URL.
+*/}}
 {{ $blogSection := site.Params.blog_section | default "blog" }}
 {{ $productSection := site.Params.product_section | default "products" }}
 {{ $articleSchemaEnabled := false }}
@@ -11,51 +25,46 @@
 {{ end }}
 {{ $description := .Page.Params.description | default (.Summary | plainify) }}
 {{ if and .IsPage (not .IsHome) (ne .Section $blogSection) (ne .Section $productSection) (not $articleSchemaEnabled) $description }}
+{{ $webPage := dict
+  "@context" "https://schema.org"
+  "@type" "WebPage"
+  "name" .Title
+  "url" .Permalink
+  "description" $description
+}}
+{{ with .Page.Params.images }}
+  {{ range first 1 . }}
+    {{ $imageURL := .src | absURL }}
+    {{ with resources.GetMatch .src }}
+      {{ $image := . }}
+      {{ if gt .Width 1200 }}
+        {{ $image = .Resize "1200x q82" }}
+      {{ end }}
+      {{ $imageURL = $image.Permalink }}
+    {{ end }}
+    {{ $webPage = merge $webPage (dict "image" $imageURL) }}
+  {{ end }}
+{{ end }}
 <!-- WEBPAGE -->
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "name": "{{ .Title }}",
-  "url": "{{ .Permalink }}",
-  "description": "{{ $description }}"{{ with .Page.Params.images }}
-    {{ range first 1 . }}
-      {{ with $.Page.Resources.GetMatch .src }},
-  "image": "{{ .Permalink }}"
-      {{ else }},
-  "image": "{{ .src | absURL }}"
-      {{ end }}
-    {{ end }}
-  {{ end }}
-}
+{{ $webPage | jsonify | safeJS }}
 </script>
 
 <!-- BREADCRUMB SCHEMA -->
+{{ $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" (i18n "home") "item" site.Home.Permalink) }}
+{{ $ancestors := .Ancestors.Reverse }}
+{{ range $ancestors }}
+  {{ if not .IsHome }}
+    {{ $crumbs = $crumbs | append (dict "@type" "ListItem" "position" (add (len $crumbs) 1) "name" .Title "item" .Permalink) }}
+  {{ end }}
+{{ end }}
+{{ $crumbs = $crumbs | append (dict "@type" "ListItem" "position" (add (len $crumbs) 1) "name" .Title "item" .Permalink) }}
+{{ $breadcrumb := dict
+  "@context" "https://schema.org"
+  "@type" "BreadcrumbList"
+  "itemListElement" $crumbs
+}}
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "{{ i18n "home" }}",
-      "item": "{{ site.Home.Permalink }}"
-    },{{ with .Section }}
-    {{ $section := . }}
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "{{ with site.GetPage $section }}{{ .Title }}{{ else }}{{ $section | title }}{{ end }}",
-      "item": "{{ with site.GetPage $section }}{{ .Permalink }}{{ else }}{{ printf "%s/" $section | absLangURL }}{{ end }}"
-    },{{ end }}
-    {
-      "@type": "ListItem",
-      "position": {{ if .Section }}3{{ else }}2{{ end }},
-      "name": "{{ .Title }}",
-      "item": "{{ .Permalink }}"
-    }
-  ]
-}
+{{ $breadcrumb | jsonify | safeJS }}
 </script>
 {{ end }}

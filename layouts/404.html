@@ -13,7 +13,7 @@
 
     <a href="{{ site.Home.RelPermalink }}"
        class="inline-flex items-center gap-2 text-base font-semibold text-primary hover:underline">
-      <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      {{ partial "components/icon.html" (dict "name" "arrow-left" "class" "size-5 shrink-0") }}
       {{ i18n "tilbake" | default "Tilbake til forsiden" }}
     </a>
 

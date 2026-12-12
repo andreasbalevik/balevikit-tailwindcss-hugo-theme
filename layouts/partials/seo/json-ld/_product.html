@@ -1,3 +1,18 @@
+{{/*
+  Product + BreadcrumbList schema for pages in `product_section` with actual
+  product data (product_info) or an explicit product opt-in.
+
+  - Image URLs use downscaled (max 1200px wide) derivatives via the global
+    assets mount, falling back to the given src as an absolute URL.
+  - AggregateOffer lowPrice/highPrice are the real minimum and maximum
+    across all prices (not first/last); the offer is omitted entirely when
+    there are no prices.
+  - Both schemas are built as data and serialised with jsonify, so titles,
+    descriptions, image URLs, SKUs, tags and keywords containing quotes,
+    backslashes or ampersands do not break the JSON.
+  - Breadcrumbs follow the page's real ancestors with each level's own
+    Permalink, so no level is duplicated and no malformed URL is emitted.
+*/}}
 {{ $productSection := site.Params.product_section | default "products" }}
 {{ $description := .Page.Params.description | default (.Summary | plainify) }}
 {{ $productSchemaEnabled := false }}
@@ -9,106 +24,88 @@
     {{ $productSchemaEnabled = true }}
   {{ end }}
 {{ end }}
+{{ $prices := .Page.Params.product_info.prices }}
+{{ $hasPrices := gt (len ($prices | default slice)) 0 }}
+{{ $minPrice := dict }}
+{{ $maxPrice := dict }}
+{{ if $hasPrices }}
+  {{ $minPrice = index $prices 0 }}
+  {{ $maxPrice = index $prices 0 }}
+  {{ range $prices }}
+    {{ if lt .price $minPrice.price }}{{ $minPrice = . }}{{ end }}
+    {{ if gt .price $maxPrice.price }}{{ $maxPrice = . }}{{ end }}
+  {{ end }}
+{{ end }}
 {{ if and .IsPage (eq .Section $productSection) $description (or .Params.product_info $productSchemaEnabled) }}
+{{ $images := slice }}
+{{ range .Page.Params.images }}
+  {{ $imageURL := .src | absURL }}
+  {{ with resources.GetMatch .src }}
+    {{ $image := . }}
+    {{ if gt .Width 1200 }}
+      {{ $image = .Resize "1200x q82" }}
+    {{ end }}
+    {{ $imageURL = $image.Permalink }}
+  {{ end }}
+  {{ $images = $images | append $imageURL }}
+{{ end }}
+{{ $product := dict
+  "@context" "https://schema.org"
+  "@type" "Product"
+  "name" .Title
+  "description" $description
+  "url" .Permalink
+  "brand" (dict "@type" "Brand" "name" site.Title)
+}}
+{{ with .Page.Params.product_info.sku }}
+  {{ $product = merge $product (dict "sku" .) }}
+{{ end }}
+{{ with $images }}
+  {{ $product = merge $product (dict "image" .) }}
+{{ end }}
+{{ if $hasPrices }}
+  {{ $offer := dict
+    "@type" "AggregateOffer"
+    "priceCurrency" (site.Params.currency | default "NOK")
+    "lowPrice" (string $minPrice.price)
+    "highPrice" (string $maxPrice.price)
+    "offerCount" (string (len $prices))
+    "url" $.Permalink
+  }}
+  {{ with $.Page.Params.product_info.priceValidUntil }}
+    {{ $offer = merge $offer (dict "priceValidUntil" .) }}
+  {{ end }}
+  {{ $product = merge $product (dict "offers" $offer) }}
+{{ end }}
+{{ with .Page.Params.aggregateRating }}
+  {{ $product = merge $product (dict "aggregateRating" (dict
+    "@type" "AggregateRating"
+    "ratingValue" (string .ratingValue)
+    "reviewCount" (string .reviewCount)
+    "bestRating" "5"
+    "worstRating" "1"
+  )) }}
+{{ end }}
+{{ with .Page.Params.tags }}
+  {{ $product = merge $product (dict "category" .) }}
+{{ end }}
+{{ with .Page.Params.keywords }}
+  {{ $product = merge $product (dict "keywords" (delimit (first 10 .) ", ")) }}
+{{ end }}
 <!-- PRODUCT / SERVICE SCHEMA -->
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Product",
-  "name": "{{ .Title }}",
-  "description": "{{ $description }}",
-  "url": "{{ .Permalink }}"{{ with .Page.Params.product_info.sku }},
-  "sku": "{{ . }}"{{ end }}{{ with .Page.Params.images }}
-    {{ range first 1 . }}
-      {{ with $.Page.Resources.GetMatch .src }},
-  "image": [
-    "{{ .Permalink }}"
-      {{ else }},
-  "image": [
-    "{{ .src | absURL }}"
-      {{ end }}
-    {{ end }}
-    {{ range after 1 . }}
-      {{ with $.Page.Resources.GetMatch .src }}
-    ,"{{ .Permalink }}"
-      {{ else }}
-    ,"{{ .src | absURL }}"
-      {{ end }}
-    {{ end }}
-  ]{{ end }},
-  "brand": {
-    "@type": "Brand",
-    "name": "{{ site.Title }}"
-  },
-  "provider": {
-    "@type": "Organization",
-    "name": "{{ site.Title }}",
-    "url": "{{ site.BaseURL }}"{{ with site.Params.address }},
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "{{ . }}"{{ with site.Params.addressLocality }},
-      "addressLocality": "{{ . }}"{{ end }}{{ with site.Params.addressRegion }},
-      "addressRegion": "{{ . }}"{{ end }}{{ with site.Params.postalCode }},
-      "postalCode": "{{ . }}"{{ end }},
-      "addressCountry": "{{ site.Params.addressCountry | default "NO" }}"
-    }{{ end }}{{ if and site.Params.latitude site.Params.longitude }},
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": "{{ site.Params.latitude }}",
-      "longitude": "{{ site.Params.longitude }}"
-    }{{ end }}{{ with site.Params.phone }},
-    "telephone": "{{ . }}"{{ end }}{{ with site.Params.email }},
-    "email": "{{ . }}"{{ end }}
-  }{{ with .Page.Params.product_info }},
-  "offers": {
-    "@type": "AggregateOffer",
-    "priceCurrency": "{{ site.Params.currency | default "NOK" }}"{{ with .prices }}
-      {{ $firstPrice := index . 0 }}
-      {{ $lastPrice := index . (sub (len .) 1) }},
-    "lowPrice": "{{ $firstPrice.price }}",
-    "highPrice": "{{ $lastPrice.price }}",
-    "offerCount": "{{ len . }}"{{ end }},
-    "availability": "https://schema.org/InStock",
-    "url": "{{ $.Permalink }}"{{ with .priceValidUntil }},
-    "priceValidUntil": "{{ . }}"{{ end }}
-  }{{ end }}{{ with .Page.Params.aggregateRating }},
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "{{ .ratingValue }}",
-    "reviewCount": "{{ .reviewCount }}",
-    "bestRating": "5",
-    "worstRating": "1"
-  }{{ end }}{{ with .Page.Params.tags }},
-  "category": [{{ range $index, $tag := . }}{{ if $index }}, {{ end }}"{{ $tag }}"{{ end }}]{{ end }}{{ with .Page.Params.keywords }},
-  "keywords": "{{ delimit (first 10 .) ", " }}"{{ end }}
-}
+{{ $product | jsonify | safeJS }}
 </script>
 
 <!-- BREADCRUMB SCHEMA -->
+{{ $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" (i18n "home") "item" site.Home.Permalink) }}
+{{ range .Ancestors.Reverse }}
+  {{ if not .IsHome }}
+    {{ $crumbs = $crumbs | append (dict "@type" "ListItem" "position" (add (len $crumbs) 1) "name" .Title "item" .Permalink) }}
+  {{ end }}
+{{ end }}
+{{ $crumbs = $crumbs | append (dict "@type" "ListItem" "position" (add (len $crumbs) 1) "name" .Title "item" .Permalink) }}
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "{{ site.BaseURL }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "{{ with site.GetPage $productSection }}{{ .Title }}{{ else }}{{ $productSection | title }}{{ end }}",
-      "item": "{{ site.BaseURL }}{{ $productSection }}/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "{{ .Title }}",
-      "item": "{{ .Permalink }}"
-    }
-  ]
-}
+{{ dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $crumbs | jsonify | safeJS }}
 </script>
 {{ end }}

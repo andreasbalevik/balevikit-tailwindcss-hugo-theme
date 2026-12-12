@@ -39,12 +39,18 @@
   "description": "{{ $description }}",
   "url": "{{ .Permalink }}",{{ with .Page.Params.images }}
     {{ range first 1 . }}
-      {{ with $.Page.Resources.GetMatch .src }}
+      {{ $image := resources.GetMatch .src }}
+      {{ with $.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
+      {{ with $image }}
+        {{ $schemaImage := . }}
+        {{ if gt .Width 1200 }}
+          {{ $schemaImage = .Resize "1200x q82" }}
+        {{ end }}
   "image": {
     "@type": "ImageObject",
-    "url": "{{ .Permalink }}",
-    "width": "{{ .Width }}",
-    "height": "{{ .Height }}"
+    "url": "{{ $schemaImage.Permalink }}",
+    "width": "{{ $schemaImage.Width }}",
+    "height": "{{ $schemaImage.Height }}"
   },
       {{ else }}
   "image": "{{ .src | absURL }}",

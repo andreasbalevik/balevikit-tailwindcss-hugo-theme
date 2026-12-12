@@ -1,25 +1,7 @@
-{{ if not (hugo.IsDevelopment) }}
-<!-- Resource hints for external resources -->
-<!-- Analytics -->
-<link rel="dns-prefetch" href="//www.googletagmanager.com">
-<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
-<link rel="dns-prefetch" href="//www.google-analytics.com">
-<link rel="dns-prefetch" href="//www.googleadservices.com">
-
-<!-- CDN -->
-<link rel="dns-prefetch" href="//cdn.jsdelivr.net">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-
-<!-- Fonts (if using Google Fonts or similar) -->
-<link rel="dns-prefetch" href="//fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-<link rel="dns-prefetch" href="//fonts.gstatic.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<!-- Image CDN / Optimization services (if used) -->
-<link rel="dns-prefetch" href="//www.instagram.com">
-<link rel="dns-prefetch" href="//www.facebook.com">
-
-<!-- Netlify -->
-<link rel="dns-prefetch" href="//identity.netlify.com">
-{{ end }}
+{{/*
+  Intentionally empty. The theme sends no dns-prefetch/preconnect hints by
+  default: hints for third parties the site does not load would still leak
+  the visit (DNS lookups and preconnected IPs) to those hosts. A site that
+  actually loads a third-party resource adds its own hints by overriding
+  this partial or via custom-script-head.html.
+*/}}

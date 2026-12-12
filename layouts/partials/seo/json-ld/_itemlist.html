@@ -23,20 +23,30 @@
         "url": "{{ $page.Permalink }}"{{ with ($page.Params.description | default ($page.Summary | plainify)) }},
         "description": "{{ . }}"{{ end }}{{ with $page.Params.images }}
           {{ range first 1 . }}
-            {{ with $page.Resources.GetMatch .src }},
-        "image": "{{ .Permalink }}"
+            {{ $image := resources.GetMatch .src }}
+            {{ with $page.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
+            {{ with $image }}
+              {{ $schemaImage := . }}
+              {{ if gt .Width 1200 }}
+                {{ $schemaImage = .Resize "1200x q82" }}
+              {{ end }},
+        "image": "{{ $schemaImage.Permalink }}"
             {{ else }},
         "image": "{{ .src | absURL }}"
             {{ end }}
           {{ end }}
         {{ end }}{{ with $page.Params.product_info }}{{ with .prices }}
-          {{ $firstPrice := index . 0 }}
-          {{ $lastPrice := index . (sub (len .) 1) }},
+          {{ $minPrice := index . 0 }}
+          {{ $maxPrice := index . 0 }}
+          {{ range . }}
+            {{ if lt .price $minPrice.price }}{{ $minPrice = . }}{{ end }}
+            {{ if gt .price $maxPrice.price }}{{ $maxPrice = . }}{{ end }}
+          {{ end }},
         "offers": {
           "@type": "AggregateOffer",
           "priceCurrency": "{{ site.Params.currency | default "NOK" }}",
-          "lowPrice": "{{ $firstPrice.price }}",
-          "highPrice": "{{ $lastPrice.price }}"
+          "lowPrice": "{{ $minPrice.price }}",
+          "highPrice": "{{ $maxPrice.price }}"
         }{{ end }}{{ end }}
       }
       {{ else if eq $.Section $blogSection }}
@@ -46,8 +56,14 @@
         "url": "{{ $page.Permalink }}"{{ with ($page.Params.description | default ($page.Summary | plainify)) }},
         "description": "{{ . }}"{{ end }}{{ with $page.Params.images }}
           {{ range first 1 . }}
-            {{ with $page.Resources.GetMatch .src }},
-        "image": "{{ .Permalink }}"
+            {{ $image := resources.GetMatch .src }}
+            {{ with $page.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
+            {{ with $image }}
+              {{ $schemaImage := . }}
+              {{ if gt .Width 1200 }}
+                {{ $schemaImage = .Resize "1200x q82" }}
+              {{ end }},
+        "image": "{{ $schemaImage.Permalink }}"
             {{ else }},
         "image": "{{ .src | absURL }}"
             {{ end }}
@@ -61,8 +77,14 @@
         "url": "{{ $page.Permalink }}"{{ with ($page.Params.description | default ($page.Summary | plainify)) }},
         "description": "{{ . }}"{{ end }}{{ with $page.Params.images }}
           {{ range first 1 . }}
-            {{ with $page.Resources.GetMatch .src }},
-        "image": "{{ .Permalink }}"
+            {{ $image := resources.GetMatch .src }}
+            {{ with $page.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
+            {{ with $image }}
+              {{ $schemaImage := . }}
+              {{ if gt .Width 1200 }}
+                {{ $schemaImage = .Resize "1200x q82" }}
+              {{ end }},
+        "image": "{{ $schemaImage.Permalink }}"
             {{ else }},
         "image": "{{ .src | absURL }}"
             {{ end }}

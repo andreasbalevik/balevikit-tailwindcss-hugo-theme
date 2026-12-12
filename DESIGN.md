@@ -11,20 +11,20 @@ colors:
 typography:
   display-lg:
     fontFamily: Inter
-    fontSize: 3.4277rem
-    fontWeight: 600
+    fontSize: 3.25rem
+    fontWeight: 500
     lineHeight: 1.1
     letterSpacing: -0.02em
   headline-lg:
     fontFamily: Inter
-    fontSize: 2.1399rem
-    fontWeight: 600
+    fontSize: 2.375rem
+    fontWeight: 500
     lineHeight: 1.2
     letterSpacing: -0.01em
   headline-md:
     fontFamily: Inter
-    fontSize: 1.6908rem
-    fontWeight: 600
+    fontSize: 1.625rem
+    fontWeight: 500
     lineHeight: 1.3
     letterSpacing: -0.005em
   title-lg:
@@ -41,13 +41,13 @@ typography:
     letterSpacing: 0
   body-lg:
     fontFamily: Inter
-    fontSize: 1.3359rem
+    fontSize: 1.25rem
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: 0
   body-md:
     fontFamily: Inter
-    fontSize: 1.1875rem
+    fontSize: 1.125rem
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: 0
@@ -60,7 +60,7 @@ typography:
   label-sm:
     fontFamily: Inter
     fontSize: 0.9383rem
-    fontWeight: 500
+    fontWeight: 400
     lineHeight: 1.4
     letterSpacing: 0.01em
 rounded:
@@ -93,21 +93,21 @@ Verdiene under er temaets standarder i `assets/css/styles.css`. Et nettsted over
 
 ### Typeroller
 
-Skalaen er Major Second (1.125) på 19 px grunnstørrelse, uttrykt i `rem`. Velg en rolle, ikke en størrelse: vekt, leiing og sperring er en del av rolla.
+Skalaen er bygd rundt 18 px brødtekst (`body-md`), uttrykt i `rem`. Display- og headline-rollene er medium (500); tittel-rollene og `label-lg` er 600. Velg en rolle, ikke en størrelse: vekt, leiing og sperring er en del av rolla.
 
 | Rolle | rem | px ved 16 px rot | Vekt | Leiing |
 | --- | --- | --- | --- | --- |
-| `display-lg` | 3.4277 | 54.8 | 600 | 1.1 |
-| `display-lg-mobile` | 2.4074 | 38.5 | 600 | 1.12 |
-| `headline-lg` | 2.1399 | 34.2 | 600 | 1.2 |
-| `headline-lg-mobile` | 1.9021 | 30.4 | 600 | 1.25 |
-| `headline-md` | 1.6908 | 27.1 | 600 | 1.3 |
+| `display-lg` | 3.25 | 52.0 | 500 | 1.1 |
+| `display-lg-mobile` | 2.375 | 38.0 | 500 | 1.12 |
+| `headline-lg` | 2.375 | 38.0 | 500 | 1.2 |
+| `headline-lg-mobile` | 1.875 | 30.0 | 500 | 1.25 |
+| `headline-md` | 1.625 | 26.0 | 500 | 1.3 |
 | `title-lg` | 1.5029 | 24.0 | 600 | 1.35 |
 | `title-md` | 1.3359 | 21.4 | 600 | 1.4 |
-| `body-lg` | 1.3359 | 21.4 | 500 | 1.6 |
-| `body-md` | 1.1875 | 19.0 | 500 | 1.6 |
+| `body-lg` | 1.25 | 20.0 | 400 | 1.6 |
+| `body-md` | 1.125 | 18.0 | 400 | 1.6 |
 | `label-lg` | 1.0556 | 16.9 | 600 | 1.4 |
-| `label-sm` | 0.9383 | 15.0 | 500 | 1.4 |
+| `label-sm` | 0.9383 | 15.0 | 400 | 1.4 |
 
 Brødtekst er `body-md`. Mobilvariantene brukes der en stor overskrift ellers ville fylt hele skjermen; begge variantene er samme rolle, ikke to nivåer i hierarkiet.
 
@@ -149,6 +149,12 @@ Brødtekst er `body-md`. Mobilvariantene brukes der en stor overskrift ellers vi
 | Karusell | `components/images/carousel.html` | Fullskjerm i native `<dialog>`; `theme.js` eier fokus, scroll-lås og backdrop-klikk |
 | Skjemafelt | `styles.css` (`.field`, `.field-input`, `.field-error`) | Stil berre; hvert nettsted eier felt, navn, action og valideringstekst |
 | Mønster | `components/patterns/graph-paper.html` | Diskret tekstur på fremhevede flater |
+| FAQ-accordion | `components/faq.html` | Tar `dict "items"` med `question`/`answer`; matcher FAQPage-skjemaet (`faq` i frontmatter) |
+| Seksjonsoverskrift | `components/section-heading.html` | Eyebrow, tittel, divider og beskrivelse med valgfri sentrering |
+| Byline | `components/byline.html` | Avatar, forfattar og publisert/sist-oppdatert-dato frå `page` |
+| Sitatband | `components/statement-band.html` | Mørkt editorialt sitat med kjelde på `secondary`-flate |
+| Prisformat | `components/format/price.html` | Grupperer heiltal i tusen med mellomrom (t.d. `1 500`) |
+| JS-lastar | `utils/js-asset.html` | Fingertrykt `defer`-script for eit nettstads-eige JS-innslagspunkt (`dict "src"`) |
 
 ### Skjema
 
@@ -373,7 +379,7 @@ Farger bruker `#RRGGBB`. Temaet bruker `#1f2c3d` på dominant/surface når kontr
 
 Dette er ikke en kontrastgaranti for bildeoverlegg, lokale komponenter eller footerens tonede ikonfliser. Mål tekst, ikoner og fokus mot den faktiske flaten. Egne flater må ha eksplisitt tekstfarge, også på overskrifter.
 
-`sans` bruker selvhostet Inter med systemfont som fallback; `serif` bruker Georgia/Times New Roman. Standard brødtekst er 1.1875rem (19px ved 16px rotstørrelse), vekt 400, linjehøyde 1.6 og farge `#1f2c3d`. Typerollene følger Major Second (1.125) og bruker `rem`. Overskrifter og handlinger kan bruke sterkere vekt for hierarki. Ingen ekstern fonttjeneste er nødvendig. Eksisterende custom.css-tokens støttes; eksplisitte konfigverdier vinner bare for oppgitte egenskaper.
+`sans` bruker selvhostet Inter med systemfont som fallback; `serif` bruker Georgia/Times New Roman. Standard brødtekst er 1.125rem (18px ved 16px rotstørrelse), vekt 400, linjehøyde 1.6 og farge `#1f2c3d`. Typerollene bruker `rem` i ein roleg skala rundt brødteksten. Overskrifter og handlinger kan bruke sterkere vekt for hierarki. Ingen ekstern fonttjeneste er nødvendig. Eksisterende custom.css-tokens støttes; eksplisitte konfigverdier vinner bare for oppgitte egenskaper.
 
 ## Header, footer og JavaScript
 

@@ -19,8 +19,14 @@
   "description": "{{ . }}"{{ end }}
   {{ with .Page.Params.images }}
     {{ range first 1 . }}
-      {{ with $.Page.Resources.GetMatch .src }},
-  "image": "{{ .Permalink }}"
+      {{ $image := resources.GetMatch .src }}
+      {{ with $.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
+      {{ with $image }}
+        {{ $schemaImage := . }}
+        {{ if gt .Width 1200 }}
+          {{ $schemaImage = .Resize "1200x q82" }}
+        {{ end }},
+  "image": "{{ $schemaImage.Permalink }}"
       {{ else }},
   "image": "{{ .src | absURL }}"
       {{ end }}
