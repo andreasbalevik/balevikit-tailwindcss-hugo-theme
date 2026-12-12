@@ -16,6 +16,7 @@ class CarouselComponent {
     this.prevBtn = element.querySelector('[data-carousel-prev]');
     this.nextBtn = element.querySelector('[data-carousel-next]');
     this.indicators = element.querySelectorAll('[data-carousel-slide-to]');
+    this.counter = element.querySelector('[data-carousel-counter]');
     this.currentIndex = 0;
     this.peer = null;
     this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -77,6 +78,7 @@ class CarouselComponent {
   }
 
   // The visible dot may sit inside the 44px indicator button.
+  // With many slides the dots are replaced by this.counter (set in markup).
   setIndicatorState() {
     this.indicators.forEach((ind, i) => {
       const dot = ind.querySelector('[data-carousel-dot]') || ind;
@@ -86,6 +88,7 @@ class CarouselComponent {
       if (active) ind.setAttribute('aria-current', 'true');
       else ind.removeAttribute('aria-current');
     });
+    if (this.counter) this.counter.textContent = `${this.currentIndex + 1} / ${this.items.length}`;
   }
 
   updateDisplay() {

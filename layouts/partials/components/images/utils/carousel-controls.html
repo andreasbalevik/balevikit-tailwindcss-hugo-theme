@@ -4,14 +4,19 @@
   Each indicator is a 44x44 px button holding a 12 px visual dot. The active
   colour sits on the dot, so theme.js updates it in both the showItem and the
   updateDisplay path. aria-current marks the active slide only.
+
+  More than 6 images: dots would wrap over the image on narrow screens
+  (6 x 48 px pitch is the most that fits a 320 px viewport), so a compact
+  slide counter replaces them. theme.js keeps the counter text in sync.
 */}}
 {{ $images_length := len . }}
 
 {{ if gt $images_length 1}}
 
 <!-- Slider indicators -->
-<div class="absolute bottom-3 left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rtl:space-x-reverse" data-carousel-controls>
+<div class="absolute bottom-3 left-1/2 z-30 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rtl:space-x-reverse" data-carousel-controls>
 
+    {{ if le $images_length 6 }}
     {{ $counter := 0 }}
     {{ range . }}
     <button type="button"
@@ -22,6 +27,9 @@
         <span data-carousel-dot class="block h-3 w-3 rounded-full transition-colors duration-300 {{ if eq $counter 0 }}bg-primary{{ else }}bg-gray-300{{ end }}"></span>
     </button>
     {{ $counter = add $counter 1 }}
+    {{ end }}
+    {{ else }}
+    <span data-carousel-counter role="status" class="rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium tabular-nums text-gray-900 shadow-sm">1 / {{ $images_length }}</span>
     {{ end }}
 
 </div>
