@@ -7,9 +7,14 @@ faq:
   - question: "Braucht eine Website alle diese Komponenten?"
     answer: "Nein. Die meisten Seiten nutzen nur Header, Footer, Fließtext und Bilder. Eine Komponente wird gewählt, weil der Inhalt genau diese Form braucht – nicht umgekehrt."
   - question: "Warum werden hier nicht alle Komponenten des Themas gezeigt?"
-    answer: "Die Bibliothek enthält nur Komponenten, die auf mindestens zwei Seiten unserer Lösungen genutzt werden. Der Banner-Hero und die Musterfläche existieren jeweils nur auf einer Seite und wurden daher entfernt."
+    answer: "Die Bibliothek enthält nur Komponenten, die auf mindestens zwei Seiten unserer Lösungen genutzt werden. Die Musterfläche existiert nur auf einer Seite und wurde daher entfernt."
 demo:
   hero_label: "Bibliothek für die Komponenten des Themas"
+  heroes_title: "Hero-Varianten"
+  heroes_description: "Dieselbe Partiale zeigt eine Farbfläche oder ein Bild, mit gleichmäßigem Abstand um den Text oder mehr Platz darüber."
+  hero_color: "Hero mit Farbhintergrund"
+  hero_banner: "Hero mit Bild und gleichmäßigem Abstand"
+  hero_overlay: "Hero mit Bild und mehr Platz über dem Text"
   heading_title: "Abschnittsüberschrift"
   heading_description: "Dieselbe Partiale in zwei Ausrichtungen: Standard linksbündig, und optional zentriert, wenn ein Abschnitt für sich allein steht."
   heading_example_title: "Eine Abschnittsüberschrift mit Luft rundherum"
@@ -33,8 +38,8 @@ demo:
   form_title: "Formularfelder"
   form_description: "Das Thema liefert die Klassen `.field`, `.field-input` und `.field-error`. Jede Website besitzt ihre Felder, Namen und Validierungstexte selbst – hier ist ein konkretes Beispiel."
 ---
-Oben auf dieser Seite steht der Hero mit Bildpanel (`components/hero/image.html`). Er ist die einzige Hauptüberschrift der Seite: Der Text liegt auf Mobilgeräten in einem Panel unter dem Foto und ab Tabletgröße auf dem Foto. Ziehen Sie das Fenster in der Breite, um den Wechsel zu sehen.
+Oben auf dieser Seite steht der Hero mit Bildpanel (`components/hero.html`). Er ist die einzige Hauptüberschrift der Seite: Der Text liegt auf Mobilgeräten in einem Panel unter dem Foto und ab Tabletgröße auf dem Foto. Ziehen Sie das Fenster in der Breite, um den Wechsel zu sehen.
 
 Unter dem Hero kommen die Komponenten eine nach der anderen. Jede Demo beginnt mit dem Partial-Namen in Monospace, dann Titel und kurze Erklärung, und schließlich die Komponente selbst in einem Rahmen innerhalb des Containers. Die Abschnitte wechseln die Hintergrundfarbe, sodass Sie sehen, wo eine Komponente endet und die nächste beginnt. Die Schaltfläche „Nach oben“ rechts unten kommt aus dem Footer und erscheint, sobald Sie etwas gescrollt haben.
 
-Die Bibliothek enthält nur Komponenten, die auf mindestens zwei Seiten unserer Lösungen genutzt werden. Was nur auf jeweils einer Seite existiert – der Banner-Hero und die Musterfläche – wurde entfernt. Der Bildteil der Bibliothek mit Voreinstellungen, eigenen Größen und Karussell liegt auf [Bilder](/de/bilder/).
+Die Bibliothek enthält nur Komponenten, die auf mindestens zwei Seiten unserer Lösungen genutzt werden. Die Musterfläche, die nur auf einer Seite existiert, wurde entfernt. Der Bildteil der Bibliothek mit Voreinstellungen, eigenen Größen und Karussell liegt auf [Bilder](/de/bilder/).

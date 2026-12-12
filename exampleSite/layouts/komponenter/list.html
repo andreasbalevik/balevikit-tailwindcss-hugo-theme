@@ -12,7 +12,7 @@
      block right below it. The image components (presets, custom sizes,
      carousel) live on the Bilder page. */}}
 
-{{ partial "components/hero/image.html" (dict
+{{ partial "components/hero.html" (dict
   "page" .
   "src" "images/example1.jpg"
   "alt" (i18n "demo-image")
@@ -22,10 +22,36 @@
 
 <div class="container">
   <div class="max-w-3xl mx-auto">
-    <p class="font-mono text-label-sm text-primary mb-2">components/hero/image.html</p>
+    <p class="font-mono text-label-sm text-primary mb-2">components/hero.html</p>
     {{ partial "components/prose-content.html" . }}
   </div>
 </div>
+
+<section aria-labelledby="demo-heroes" class="bg-surface text-on-surface">
+  <div class="container">
+    <h2 id="demo-heroes">{{ $demo.heroes_title }}</h2>
+    <p>{{ $demo.heroes_description }}</p>
+    <div class="grid gap-8 mt-8">
+      {{ partial "components/hero.html" (dict
+        "variant" "banner" "title" $demo.hero_color "sectionHeading" true
+        "description" $demo.heading_example_description
+        "primary" (dict "label" $demo.faq_title "url" "#komponent-faq")
+      ) }}
+      {{ partial "components/hero.html" (dict
+        "variant" "banner" "src" "images/example1.jpg" "alt" ""
+        "title" $demo.hero_banner "sectionHeading" true "loading" "lazy" "fetchpriority" "low"
+        "description" $demo.heading_example_description
+      ) }}
+      {{ partial "components/hero.html" (dict
+        "page" . "src" "images/example1.jpg" "alt" (i18n "demo-image")
+        "title" $demo.hero_overlay "sectionHeading" true "alwaysOverlay" true "tall" true
+        "loading" "lazy" "fetchpriority" "low"
+        "description" $demo.heading_example_description
+        "primary" (dict "label" $demo.faq_title "url" "#komponent-faq")
+      ) }}
+    </div>
+  </div>
+</section>
 
 <section aria-labelledby="demo-heading" class="bg-surface text-on-surface">
   <div class="container">
@@ -34,18 +60,19 @@
       <h2 id="demo-heading" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.heading_title }}</h2>
       <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.heading_description }}</p>
     </div>
-    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
-      <div class="grid gap-8">
-        <div>
+    <div class="grid grid-cols-1 gap-8 mt-8">
+      <div>
+        <p class="mt-0 mb-3 text-label-sm text-on-surface">{{ $demo.heading_left_caption }}</p>
+        <div class="overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
           {{ partial "components/section-heading.html" (dict
-            "eyebrow" $demo.heading_eyebrow
             "title" $demo.heading_example_title
             "description" $demo.heading_example_description
-            "showEyebrow" true
           ) }}
-          <p class="mt-4 mb-0 text-label-sm text-gray-700">{{ $demo.heading_left_caption }}</p>
         </div>
-        <div>
+      </div>
+      <div>
+        <p class="mt-0 mb-3 text-label-sm text-on-surface">{{ $demo.heading_centered_caption }}</p>
+        <div class="overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
           {{ partial "components/section-heading.html" (dict
             "eyebrow" $demo.heading_eyebrow
             "title" $demo.heading_example_title
@@ -54,7 +81,6 @@
             "showEyebrow" true
             "showDivider" true
           ) }}
-          <p class="mt-6 mb-0 text-label-sm text-gray-700 text-center">{{ $demo.heading_centered_caption }}</p>
         </div>
       </div>
     </div>

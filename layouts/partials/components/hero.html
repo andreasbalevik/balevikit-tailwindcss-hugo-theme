@@ -1,0 +1,133 @@
+{{/* Shared hero. See README for parameters and examples. */}}
+
+{{ $page := .page }}
+{{ $src := .src }}
+{{ $alt := .alt | default "" }}
+{{ $label := .label }}
+{{ $description := .description }}
+{{ $mobileBg := .mobileBackground | default "secondary" }}
+{{ $gradient := .gradient | default "from-secondary/90 via-secondary/65 to-transparent" }}
+{{ $alwaysOverlay := .alwaysOverlay | default false }}
+{{ $showTags := .showTags | default false }}
+{{ $showVardeBadge := .showVardeBadge | default false }}
+{{ $badge := .badge }}
+{{ $banner := eq .variant "banner" }}
+{{ $title := .title }}
+{{ with $page }}{{ $title = $title | default .Title }}{{ end }}
+{{ if not $title }}{{ errorf "hero: title or page is required" }}{{ end }}
+{{ if and (not $src) (not $banner) }}{{ return }}{{ end }}
+
+{{ $hasBadgeArea := or $showTags $showVardeBadge $badge }}
+
+{{/* The scrim belongs to the text panel. Its fade starts above the first line,
+     and its height grows with the panel when text is enlarged. */}}
+{{ $gradientClass := cond $alwaysOverlay "absolute inset-x-0 -top-32 bottom-0" "hidden md:block absolute inset-x-0 -top-32 bottom-0" }}
+
+{{/* At md and above the image fills the hero, whose minimum height matches the
+     original photo crop. The panel can increase that height without clipping. */}}
+{{ $imageBoxClass := "max-h-[500px] md:absolute md:inset-0 md:max-h-none" }}
+{{ $imgClass := "w-full h-auto md:h-full object-cover" }}
+{{ $panelClass := "relative bg-secondary md:bg-transparent" }}
+{{ $panelPad := "px-5 py-8" }}
+{{ $labelClass := "text-on-secondary md:text-white" }}
+{{ $titleClass := "text-on-secondary md:text-white md:drop-shadow-lg" }}
+{{ $descClass := "text-lg text-on-secondary md:text-white md:drop-shadow" }}
+{{ $vardeBoxClass := "bg-white/15 md:bg-white/90 md:backdrop-blur-sm md:shadow" }}
+{{ $vardeImgClass := "w-12 md:w-14" }}
+
+{{ if $alwaysOverlay }}
+  {{ $labelClass = "text-white" }}
+  {{ $panelClass = "relative bg-transparent" }}
+  {{ $gradientClass = "absolute inset-x-0 -top-32 bottom-0" }}
+  {{ $titleClass = "text-white drop-shadow-lg" }}
+  {{ $descClass = "text-lg text-white drop-shadow" }}
+  {{ $vardeBoxClass = "bg-white/90 backdrop-blur-sm shadow" }}
+  {{ $vardeImgClass = "w-14" }}
+  {{ $imageBoxClass = "absolute inset-0 max-h-none [&>picture]:block [&>picture]:h-full" }}
+  {{ $imgClass = "w-full h-full object-cover" }}
+{{ else if eq $mobileBg "white" }}
+  {{ $panelClass = "relative bg-white/70 backdrop-blur-sm md:bg-transparent md:backdrop-blur-none" }}
+  {{ $panelPad = "px-5 py-5" }}
+  {{ $labelClass = "text-gray-700 md:text-white" }}
+  {{ $titleClass = "text-gray-900 md:text-white md:drop-shadow-lg" }}
+  {{ $descClass = "text-lg text-gray-700 md:text-white md:drop-shadow" }}
+  {{ $vardeBoxClass = "bg-white md:bg-white/90 md:backdrop-blur-sm md:shadow" }}
+{{ end }}
+
+{{ if and (not $banner) .tall }}
+  {{ $gradient = .gradient | default "from-secondary via-secondary/90 to-transparent" }}
+{{ end }}
+{{ if $banner }}
+  {{ $imageBoxClass = "absolute inset-0 pointer-events-none [&>picture]:block [&>picture]:h-full" }}
+  {{ $imgClass = .imgClass | default "w-full h-full object-cover" }}
+  {{ $panelClass = "relative" }}
+  {{ $gradientClass = "absolute inset-0" }}
+  {{ $gradient = .gradient | default "from-primary via-primary/95 to-primary/80" }}
+{{ end }}
+<div{{ with .id }} id="{{ . }}"{{ end }} class="relative overflow-hidden {{ if $banner }}bg-primary text-white{{ else if .tall }}md:flex md:flex-col md:justify-end md:min-h-[clamp(34rem,72svh,46rem)] {{ if $alwaysOverlay }}flex flex-col justify-end min-h-[34rem]{{ end }}{{ else }}md:flex md:flex-col md:justify-end md:min-h-[min(66.667vw,620px)] lg:min-h-[min(56.25vw,700px)] {{ if $alwaysOverlay }}flex flex-col justify-end min-h-[360px] sm:min-h-[440px]{{ end }}{{ end }}">
+    {{ with $src }}
+    <div class="{{ $imageBoxClass }}">
+        {{ partial "components/images/image.html" (dict "page" $page "src" . "alt" $alt "preset" "hero" "imgClass" $imgClass "loading" $.loading "fetchpriority" $.fetchpriority) }}
+    </div>
+    {{ end }}
+    {{ if $banner }}
+    <div class="absolute inset-0 bg-gradient-to-t {{ $gradient }} pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-black/20 pointer-events-none" aria-hidden="true"></div>
+    {{ end }}
+    <div class="{{ $panelClass }}">
+        {{ if not $banner }}<div class="{{ $gradientClass }} bg-gradient-to-t {{ $gradient }}" aria-hidden="true"></div>{{ end }}
+        <div class="relative {{ if $banner }}container md:py-24!{{ else }}{{ $panelPad }} md:container md:py-14{{ end }}">
+            <div class="{{ if $banner }}max-w-xl{{ else if .tall }}max-w-2xl{{ else }}max-w-3xl mx-auto{{ end }}">
+
+                {{ if $hasBadgeArea }}
+                <div class="flex items-center gap-3 flex-wrap mb-4">
+                    {{ if $showVardeBadge }}
+                    {{ with $page.Params.information.options.varde_experience_quality }}
+                    <span class="inline-block {{ $vardeBoxClass }} rounded-lg px-3 py-1.5">
+                        <img class="{{ $vardeImgClass }} h-auto" alt="Varde Experience Quality Badge" src="/images/varde-experience-quality-240.png" width="240" height="71" loading="lazy" />
+                    </span>
+                    {{ end }}
+                    {{ end }}
+                    {{ if $showTags }}
+                    {{ range $page.Params.tags }}
+                    {{ with site.GetPage (printf "/tags/%s" .) }}
+                    <a href="{{ .RelPermalink }}"
+                       class="inline-flex items-center min-h-11 px-3 py-2 rounded-md text-white text-label-sm font-semibold tracking-wide hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                       style="background-color: {{ .Params.color | default "#1d3640" }};">
+                        {{ .Title }}
+                    </a>
+                    {{ end }}
+                    {{ end }}
+                    {{ end }}
+                    {{ with $badge }}{{ . }}{{ end }}
+                </div>
+                {{ end }}
+
+                {{ with $label }}
+                <p class="text-label-lg {{ $labelClass }} mb-4">{{ . }}</p>
+                {{ end }}
+
+                {{ if .sectionHeading }}
+                <h2 class="mt-0 mb-4 md:mb-6 {{ if $banner }}text-white{{ else }}{{ $titleClass }}{{ end }} text-balance">{{ $title }}</h2>
+                {{ else }}
+                <h1 class="mt-0 mb-4 md:mb-6 {{ if $banner }}text-white{{ else }}{{ $titleClass }}{{ end }} text-balance">{{ $title }}</h1>
+                {{ end }}
+
+                {{ with $description }}
+                <p class="mt-3 md:mt-4 {{ if $banner }}text-lg text-white{{ else }}{{ $descClass }}{{ end }} max-w-2xl">{{ . }}</p>
+                {{ end }}
+                {{ if or .primary .secondary }}
+                <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-4">
+                    {{ with .primary }}
+                    <a href="{{ partial "layout/link.html" .url }}" class="inline-flex max-w-full items-center justify-center gap-2 text-center text-label-lg font-semibold {{ if or $banner $alwaysOverlay }}bg-white text-primary{{ else }}bg-primary text-white md:bg-white md:text-primary{{ end }} px-4 sm:px-8 py-4 rounded-lg touch-manipulation hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 {{ if or $banner $alwaysOverlay }}focus-visible:outline-white{{ else }}focus-visible:outline-primary md:focus-visible:outline-white{{ end }}">{{ .label }} {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "size-5 shrink-0") }}</a>
+                    {{ end }}
+                    {{ with .secondary }}
+                    <a href="{{ partial "layout/link.html" .url }}" class="inline-flex max-w-full items-center justify-center text-center text-label-lg border border-current px-8 py-4 rounded-lg touch-manipulation hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 {{ if or $banner $alwaysOverlay }}text-white focus-visible:outline-white{{ else if eq $mobileBg "white" }}text-gray-900 md:text-white focus-visible:outline-gray-900 md:focus-visible:outline-white{{ else }}text-on-secondary md:text-white focus-visible:outline-current{{ end }}">{{ .label }}</a>
+                    {{ end }}
+                </div>
+                {{ end }}
+            </div>
+            {{ with .credit }}<p class="mt-6 mb-0 text-right text-xs {{ if or $banner $alwaysOverlay }}text-white{{ else }}text-on-secondary md:text-white{{ end }}">{{ . }}</p>{{ end }}
+        </div>
+    </div>
+</div>

@@ -7,9 +7,14 @@ faq:
   - question: "Trenger en nettside alle disse komponentene?"
     answer: "Nei. De fleste sider bruker bare header, footer, prosa og bilder. Komponenten velges ut fra hva innholdet skal formidle – ikke omvendt."
   - question: "Hvorfor vises ikke alle temakomponenter her?"
-    answer: "Biblioteket tar bare med komponenter som brukes på minst to sider i løsningene våre. Bannerhelten og mønsterflaten finnes kun på én side hver, og er derfor tatt ut."
+    answer: "Biblioteket tar bare med komponenter som brukes på minst to sider i løsningene våre. Mønsterflaten finnes kun på én side og er derfor tatt ut."
 demo:
   hero_label: "Bibliotek for temaets komponenter"
+  heroes_title: "Hero i flere varianter"
+  heroes_description: "Samme partial kan vise en fargeflate eller et bilde, med jevn luft rundt teksten eller mer plass over."
+  hero_color: "Hero med fargebakgrunn"
+  hero_banner: "Hero med bilde og jevn luft"
+  hero_overlay: "Hero med bilde og mer plass over teksten"
   heading_title: "Seksjonsoverskrift"
   heading_description: "Samme partial i to justeringer: standard til venstre, og valgfritt sentrert når seksjonen skal stå alene."
   heading_example_title: "En seksjonstittel med luft rundt"
@@ -33,8 +38,8 @@ demo:
   form_title: "Skjemafelt"
   form_description: "Temaet gir klassene `.field`, `.field-input` og `.field-error`. Hvert nettsted eier feltene, navnene og valideringsteksten selv – her er et konkret eksempel."
 ---
-Øverst på denne siden står helten med bildepanel (`components/hero/image.html`). Den er sidens eneste hovedoverskrift: teksten ligger i et panel under fotoet på mobil og oppå fotoet fra nettbrett og oppover. Dra vinduet i bredden for å se skiftet.
+Øverst på denne siden står helten med bildepanel (`components/hero.html`). Den er sidens eneste hovedoverskrift: teksten ligger i et panel under fotoet på mobil og oppå fotoet fra nettbrett og oppover. Dra vinduet i bredden for å se skiftet.
 
 Under heroen kommer komponentene én etter én. Hver demo starter med partial-navnet i monospace, deretter en tittel og kort forklaring, og til slutt selve komponenten i en ramme inne i containeren. Seksjonene veksler bakgrunnsfarge, så du ser hvor en komponent slutter og neste begynner. «Til toppen»-knappen nederst til høyre kommer fra footeren og vises så snart du har scrollet litt.
 
-Biblioteket inneholder kun komponenter som brukes på minst to sider i løsningene våre. Det som bare finnes på én side hver – bannerhelten og mønsterflaten – er tatt ut. Bildedelen av biblioteket, med forhåndsinnstillinger, egendefinerte størrelser og karusell, ligger på [Bilder](/bilder/).
+Biblioteket inneholder kun komponenter som brukes på minst to sider i løsningene våre. Mønsterflaten, som bare finnes på én side, er tatt ut. Bildedelen av biblioteket, med forhåndsinnstillinger, egendefinerte størrelser og karusell, ligger på [Bilder](/bilder/).

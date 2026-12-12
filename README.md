@@ -170,26 +170,27 @@ hugo --minify
 
 A successful build verifies compilation, not the rendered UI. Check the site in a browser as described under [Verification in theme and consuming projects](#verification-in-theme-and-consuming-projects).
 
-## Image hero with actions
+## Hero
 
-Use `components/hero/banner.html` for a full-width background image with left-aligned text and up to two navigation actions:
+Use `components/hero.html` for a left-aligned title, optional description and actions:
 
 ```go-html-template
-{{ partial "components/hero/banner.html" (dict
-    "id" "hero"
+{{ partial "components/hero.html" (dict
+    "page" .
     "src" "images/hero.jpg"
-    "title" .Title
+    "alt" "A boat on the fjord"
     "description" .Description
+    "alwaysOverlay" true
+    "tall" true
     "primary" (dict "label" "Contact us" "url" "#contact")
-    "secondary" (dict "label" "See examples" "url" "#examples")
 ) }}
 ```
 
-`src` (an image under `assets/`) and `title` are required. `id`, `description`, `primary` and `secondary` are optional. The component renders the page's `h1`; use it once per page. Actions use `label` and `url`, with the same URL validation as header/footer links. Omit either action to hide it. Buttons stack on small screens and flow into rows when space permits; the hero grows with its text rather than clipping it.
+By default the image sits above the text on mobile, with a palette-based gradient behind the text on larger screens. Set `alwaysOverlay` to put text over the image on mobile too, and `tall` for more space above it on desktop and on mobile when using an overlay. Use `variant: banner` for even spacing and a primary-colour background; omit `src` for a solid colour, or include it for an image under a gradient. Image heroes need `src`; `page` supplies the title and allows page-bundle images. Pass `title` to override the page title, or when no page is provided. Use an empty `alt` only for decorative images.
 
-The background is decorative and has an empty alternative text. An 80% primary-colour overlay followed by a 40% black scrim protects white-text contrast over bright photos. Use a primary colour with at least 4.5:1 contrast against white (validated when using `params.design.accent`). The primary action keeps its white background on hover so it does not depend on the configured surface colour. `imgClass` optionally replaces the image utilities; retain `w-full h-full object-cover`, for example `"w-full h-full object-cover grayscale contrast-125"`.
+Optional `primary` and `secondary` actions contain `label` and `url`; URLs are validated. `credit`, `label`, `id`, `mobileBackground` (`secondary` or `white`), `gradient`, `badge`, `showTags`, and `showVardeBadge` are optional. The last two use page data. The component renders an `h1` by default; `sectionHeading: true` renders an `h2` for demonstrations or subsections. Use `loading: lazy` and `fetchpriority: low` for images below the initial viewport. `imgClass` overrides the image utilities for banners; retain `w-full h-full object-cover`.
 
-The hero reuses `components/images/image.html` with `preset = "hero"`: cropped desktop (1920×1080), tablet (768×512) and mobile (640×400) images, each in WebP and JPEG with 1×/2× variants. The browser selects sources at 1024px and 640px, with mobile as the fallback. The image loads eagerly with high fetch priority; no JavaScript is needed. Check that the source photo works with all three crops.
+Images use `components/images/image.html` with the `hero` preset, responsive WebP/JPEG sources and eager loading by default. Check image crops and text contrast against the actual background. Existing calls to `components/hero/image.html` and `components/hero/banner.html` remain supported.
 
 ## Icons and patterns
 
