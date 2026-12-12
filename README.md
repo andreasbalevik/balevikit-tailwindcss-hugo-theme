@@ -189,7 +189,7 @@ Use `components/hero/banner.html` for a full-width background image with left-al
 
 The background is decorative and has an empty alternative text. An 80% primary-colour overlay followed by a 40% black scrim protects white-text contrast over bright photos. Use a primary colour with at least 4.5:1 contrast against white (validated when using `params.design.accent`). The primary action keeps its white background on hover so it does not depend on the configured surface colour. `imgClass` optionally replaces the image utilities; retain `w-full h-full object-cover`, for example `"w-full h-full object-cover grayscale contrast-125"`.
 
-The hero reuses `components/images/image.html` with `preset = "hero"`: cropped desktop (1920×1080), tablet (768×512) and mobile (640×400) images, each in WebP and JPEG with 1×/2× variants. The browser selects sources at 1024px and 768px, with mobile as the fallback. The image loads eagerly with high fetch priority; no JavaScript is needed. Check that the source photo works with all three crops.
+The hero reuses `components/images/image.html` with `preset = "hero"`: cropped desktop (1920×1080), tablet (768×512) and mobile (640×400) images, each in WebP and JPEG with 1×/2× variants. The browser selects sources at 1024px and 640px, with mobile as the fallback. The image loads eagerly with high fetch priority; no JavaScript is needed. Check that the source photo works with all three crops.
 
 ## Icons and patterns
 

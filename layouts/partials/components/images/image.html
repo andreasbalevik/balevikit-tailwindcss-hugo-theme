@@ -72,7 +72,7 @@
 
 {{/* Use preset or custom sizes */}}
 {{ $sizes := .sizes }}
-{{ if .preset }}
+{{ if and (not $sizes) .preset }}
   {{ $sizes = index $presets .preset }}
 {{ end }}
 
@@ -140,7 +140,7 @@
 {{ $mobileJpegSrcset := printf "%s 1x, %s 2x" $mobileJpeg.RelPermalink $mobileJpeg2x.RelPermalink }}
 
 {{/* Determine if we need breakpoints (desktop/tablet/mobile are different) */}}
-{{ $needsBreakpoints := or (eq .preset "hero") (ne $sizes.desktop.width $sizes.mobile.width) (ne $sizes.desktop.height $sizes.mobile.height) }}
+{{ $needsBreakpoints := or (eq .preset "hero") (ne $sizes.desktop.width $sizes.mobile.width) (ne $sizes.desktop.height $sizes.mobile.height) (ne $sizes.tablet.width $sizes.mobile.width) (ne $sizes.tablet.height $sizes.mobile.height) }}
 
 <picture>
   {{ if $needsBreakpoints }}
