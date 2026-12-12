@@ -30,7 +30,7 @@ Bruk `DESIGN.md` for visuell retning, [writing-content.md](../writing-content.md
 - 60–30–10 er komposisjon, ikke kvote. Ingen ekstraroller eller separate designsystemer.
 - Eksplisitte konfigegenskaper vinner over custom.css; utelatte egenskaper arver. Fontvalg alene endrer ikke paletten.
 - Bruk Tailwind-utilities i templates. custom.css er for eksisterende tokens/lisensierte lokale fonter, ikke nye parallelle CSS-klasser eller `<style>`-blokker.
-- Bruk temaets typeroller: Major Second 1.125, 19px grunntekst i rem, Inter 500 og linjehøyde 1.6. Bruk `text-display-lg-mobile lg:text-display-lg`, `text-headline-lg-mobile lg:text-headline-lg` og øvrige navngitte roller; ikke innfør en parallell størrelsesskala. Kundespesifikke avvik overstyres i prosjektets `assets/css/custom.css`, ikke i temaet. Behold semantisk hierarki og tilgjengelig kontrast.
+- Bruk temaets typeroller: Major Second 1.125, 19px grunntekst i rem, Inter 400 og linjehøyde 1.6. Bruk `text-display-lg-mobile lg:text-display-lg`, `text-headline-lg-mobile lg:text-headline-lg` og øvrige navngitte roller; ikke innfør en parallell størrelsesskala. Kundespesifikke avvik overstyres i prosjektets `assets/css/custom.css`, ikke i temaet. Behold semantisk hierarki og tilgjengelig kontrast.
 - Render `.Content` med `components/prose-content.html`; hold h1 og UI utenfor prose.
 - Nye flater må ha eksplisitt lesbar tekst. Mål lenker, ikoner og fokus mot faktisk bakgrunn; konfigvalidering dekker ikke bildeoverlegg og lokale komponenter.
 

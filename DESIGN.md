@@ -42,13 +42,13 @@ typography:
   body-lg:
     fontFamily: Inter
     fontSize: 1.3359rem
-    fontWeight: 500
+    fontWeight: 400
     lineHeight: 1.6
     letterSpacing: 0
   body-md:
     fontFamily: Inter
     fontSize: 1.1875rem
-    fontWeight: 500
+    fontWeight: 400
     lineHeight: 1.6
     letterSpacing: 0
   label-lg:
@@ -373,7 +373,7 @@ Farger bruker `#RRGGBB`. Temaet bruker `#1f2c3d` på dominant/surface når kontr
 
 Dette er ikke en kontrastgaranti for bildeoverlegg, lokale komponenter eller footerens tonede ikonfliser. Mål tekst, ikoner og fokus mot den faktiske flaten. Egne flater må ha eksplisitt tekstfarge, også på overskrifter.
 
-`sans` bruker selvhostet Inter med systemfont som fallback; `serif` bruker Georgia/Times New Roman. Standard brødtekst er 1.1875rem (19px ved 16px rotstørrelse), vekt 500, linjehøyde 1.6 og farge `#1f2c3d`. Typerollene følger Major Second (1.125) og bruker `rem`. Overskrifter og handlinger kan bruke sterkere vekt for hierarki. Ingen ekstern fonttjeneste er nødvendig. Eksisterende custom.css-tokens støttes; eksplisitte konfigverdier vinner bare for oppgitte egenskaper.
+`sans` bruker selvhostet Inter med systemfont som fallback; `serif` bruker Georgia/Times New Roman. Standard brødtekst er 1.1875rem (19px ved 16px rotstørrelse), vekt 400, linjehøyde 1.6 og farge `#1f2c3d`. Typerollene følger Major Second (1.125) og bruker `rem`. Overskrifter og handlinger kan bruke sterkere vekt for hierarki. Ingen ekstern fonttjeneste er nødvendig. Eksisterende custom.css-tokens støttes; eksplisitte konfigverdier vinner bare for oppgitte egenskaper.
 
 ## Header, footer og JavaScript
 

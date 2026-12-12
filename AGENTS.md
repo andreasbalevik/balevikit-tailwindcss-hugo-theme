@@ -35,7 +35,7 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 
 - Enkle profilvalg i `params.design`: dominant, secondary, accent, font_body og font_heading. Se README for målt kontrast, fontvalg og presedens.
 - Eksisterende tokens i `assets/css/custom.css` via `@theme` støttes fortsatt. Prosjektfilen vinner over temaets placeholder; eksplisitt designkonfig vinner for oppgitte egenskaper.
-- Bruk temaets typeroller og Major Second 1.125: 19px grunntekst i rem, selvhostet Inter 500 og linjehøyde 1.6. Kundespesifikke typografiavvik overstyres i prosjektets `assets/css/custom.css`, ikke i temaet.
+- Bruk temaets typeroller og Major Second 1.125: 19px grunntekst i rem, selvhostet Inter 400 og linjehøyde 1.6. Kundespesifikke typografiavvik overstyres i prosjektets `assets/css/custom.css`, ikke i temaet.
 - Tailwind utility-klasser i templates; ikke egne CSS-klasser eller `<style>`-blokker.
 - Ta utgangspunkt i temaets felles container, balanserte kolonner og sentrerte seksjonsoverskrifter. Tilpass bredde og justering til innholdet og etablert design som beskrevet i DESIGN.md, og hold lange tekstblokker lesbare.
 
