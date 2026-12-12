@@ -42,6 +42,7 @@ disableKinds = ['taxonomy', 'term']
     target = 'data'
 
 [params]
+  showBreakpointIndicator = true
   description = 'Et lite verksted for felles header, footer, bilder og lesbar tekst.'
   email = 'demonstrasjon-med-en-svaert-lang-epostadresse@example.org'
   phone = '+47 900 00 000'
@@ -56,6 +57,9 @@ disableKinds = ['taxonomy', 'term']
   languageName = 'Norsk'
   languageCode = 'nb-NO'
   weight = 1
+  [languages.nb.params]
+    areas_title = 'Tre områder i verkstedet'
+    areas_open_label = 'Åpne området'
   [languages.nb.params.design]
     dominant = '#f0f7fb'
     surface = '#dcebf2'
@@ -75,29 +79,35 @@ disableKinds = ['taxonomy', 'term']
     contact = true
   [[languages.nb.params.footer.columns]]
     title = 'Finn fram'
-    links = [{label = 'Komponenter', url = '/'}, {label = 'Kontakt', url = '/kontakt/'}]
+    links = [{label = 'Innhold', url = '/innhold/'}, {label = 'Komponenter', url = '/komponenter/'}, {label = 'Bilder', url = '/bilder/'}, {label = 'Kontakt', url = '/kontakt/'}]
     social = true
   [[languages.nb.params.footer.columns]]
     title = 'Når du når oss'
     hours = [{label = 'Mandag–fredag', value = '09–16'}, {label = 'Helg', value = 'Stengt'}]
     partial = 'components/footer-note.html'
   [[languages.nb.menus.main]]
-    name = 'Komponenter'
-    pageRef = '/'
+    name = 'Innhold'
+    pageRef = '/innhold'
     weight = 1
+  [[languages.nb.menus.main]]
+    name = 'Komponenter'
+    pageRef = '/komponenter'
+    weight = 2
+  [[languages.nb.menus.main]]
+    name = 'Bilder'
+    pageRef = '/bilder'
+    weight = 3
   [[languages.nb.menus.main]]
     name = 'Kontakt'
     pageRef = '/kontakt'
-    weight = 2
-
-  [[languages.nb.menus.main]]
-    name = 'Bildekomponenter'
-    url = '/#images-title'
-    weight = 3
+    weight = 4
 [languages.en]
   languageName = 'English'
   languageCode = 'en-GB'
   weight = 2
+  [languages.en.params]
+    areas_title = 'Three workshop areas'
+    areas_open_label = 'Open area'
   [languages.en.params.design]
     dominant = '#fbf6ef'
     surface = '#f1e6d8'
@@ -111,33 +121,53 @@ disableKinds = ['taxonomy', 'term']
     contact = true
   [[languages.en.params.footer.columns]]
     title = 'Visit and get in touch'
-    links = [{label = 'Components', url = '/en/'}, {label = 'Contact', url = '/en/kontakt/'}]
+    links = [{label = 'Content', url = '/en/innhold/'}, {label = 'Components', url = '/en/komponenter/'}, {label = 'Images', url = '/en/bilder/'}, {label = 'Contact', url = '/en/kontakt/'}]
     hours = [{label = 'Monday–Friday', value = '09–16'}, {label = 'Weekend', value = 'Closed'}]
   [[languages.en.menus.main]]
-    name = 'Components'
-    pageRef = '/'
+    name = 'Content'
+    pageRef = '/innhold'
     weight = 1
+  [[languages.en.menus.main]]
+    name = 'Components'
+    pageRef = '/komponenter'
+    weight = 2
+  [[languages.en.menus.main]]
+    name = 'Images'
+    pageRef = '/bilder'
+    weight = 3
   [[languages.en.menus.main]]
     name = 'Contact'
     pageRef = '/kontakt'
-    weight = 2
+    weight = 4
 
 [languages.de]
   languageName = 'Deutsch'
   languageCode = 'de-DE'
   weight = 3
+  [languages.de.params]
+    areas_title = 'Drei Werkstattbereiche'
+    areas_open_label = 'Bereich öffnen'
   [languages.de.params.header.primary]
     label = 'Anfrage senden'
     url = '/de/kontakt/'
   [[languages.de.params.footer.columns]]
     title = 'Kontakt'
     text = 'Beispieldaten, kein echtes Unternehmen. Diese Seite zeigt das Standarddesign ohne Designkonfiguration.'
+    links = [{label = 'Inhalt', url = '/de/innhold/'}, {label = 'Komponenten', url = '/de/komponenter/'}, {label = 'Bilder', url = '/de/bilder/'}]
     contact = true
   [[languages.de.menus.main]]
-    name = 'Komponenten'
-    pageRef = '/'
+    name = 'Inhalt'
+    pageRef = '/innhold'
     weight = 1
+  [[languages.de.menus.main]]
+    name = 'Komponenten'
+    pageRef = '/komponenter'
+    weight = 2
+  [[languages.de.menus.main]]
+    name = 'Bilder'
+    pageRef = '/bilder'
+    weight = 3
   [[languages.de.menus.main]]
     name = 'Kontakt'
     pageRef = '/kontakt'
-    weight = 2
+    weight = 4

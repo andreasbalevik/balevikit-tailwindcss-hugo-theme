@@ -44,6 +44,14 @@ npm run build   # exampleSite/public/index.html
 
 The scripts run **inside exampleSite**, so Tailwind reads that site's `hugo_stats.json`. Do not run `hugo --source exampleSite` from the theme root and assume the CSS is equivalent: the Tailwind working directory matters. No copied header/footer or new demo framework is used.
 
+The demo is split into three areas in the main menu, in every language:
+
+- `/innhold/`: text and hierarchy on one page – typography specimens, the six production solutions in a table, and the recurring patterns (unit list → detail, price/options as data, FAQ, article with byline, contact → confirmation, credited images, multilingual structure).
+- `/komponenter/`: the component library. Only components used on at least two pages in the production solutions are shown, each named in monospace and framed in a stage: hero with image panel (the page hero, since it renders the page's only `h1`), section heading, statement band, FAQ, byline, price format, icons and form fields. One-off experiments (banner hero, pattern surface) are omitted.
+- `/bilder/`: the same photo in every image preset, custom sizes and container widths, the carousel, alt-text/loading variants, and the breakpoint sources. In development the breakpoint indicator strip is enabled (`showBreakpointIndicator`), so the active breakpoint is visible while resizing.
+
+Language profiles on the homepages (the three areas exist in all three languages):
+
 - `/`: fjord palette, system sans, two actions, three mixed footer columns.
 - `/en/`: earth palette, serif headings, no actions, two columns.
 - `/de/`: unconfigured default profile, one action, one column.
@@ -195,7 +203,7 @@ Use the theme partials rather than copying SVG markup into consumer templates.
 
 The partial renders local **Heroicons 2.2.0, 24px Outline** SVGs, inheriting text colour through `currentColor`. Default classes are `size-6 shrink-0`; supplied classes replace that default, so retain `shrink-0` for icons in flex layouts. Icons are decorative (`aria-hidden="true"`, `focusable="false"`): keep a visible text label, or give an icon-only button/link an accessible name. Unknown names fail the build rather than silently disappearing.
 
-Included names: `computer-desktop`, `code-bracket-square`, `server-stack`, `cog-6-tooth`, `arrow-right`, `arrow-top-right-on-square`, `paper-airplane`. Add only needed official Outline SVGs under `assets/icons/heroicons/`; preserve the bundled MIT licence. Source: [Heroicons](https://github.com/tailwindlabs/heroicons/tree/v2.2.0/optimized/24/outline).
+Included names: `computer-desktop`, `code-bracket-square`, `server-stack`, `cog-6-tooth`, `arrow-right`, `arrow-top-right-on-square`, `paper-airplane`, `photo`, `document-text`, `squares-2x2`. Add only needed official Outline SVGs under `assets/icons/heroicons/`; preserve the bundled MIT licence. Source: [Heroicons](https://github.com/tailwindlabs/heroicons/tree/v2.2.0/optimized/24/outline).
 
 Use 20–24px icons next to actions, 28px next to an option heading, and 40px for a service. Do not add an icon to every paragraph or mix styles inside the same content group. Existing Lucide controls are not migrated by this addition.
 

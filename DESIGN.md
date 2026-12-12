@@ -128,6 +128,7 @@ Brødtekst er `body-md`. Mobilvariantene brukes der en stor overskrift ellers vi
 
 - Én yttercontainer: `max-width: 1280px`, `padding-inline` 20 px, fra 1024 px 32 px. `padding-block` 48 px, fra 1024 px 64 px og fra 1536 px 80 px. Header, innhold og footer deler den.
 - Avstander følger Tailwinds 8 px-baserte skala.
+- Avstand har bevisst to lag, og ingen ekstra tokens: *inni* tekst styrer typografi-pluginen med em-baserte margener (proporsjonalt med elementet), mens avstand *mellom* elementer i maler og komponenter bruker vanlige rem-utilities på samme skala. Containerens padding (over) er definert i `@utility container` og deles av header, innhold og footer. Et eget avstandssystem med tokens er vurdert og forkastet – em/rem-grunnlaget gir allerede proporsjonene, og ekstra tokens ville gitt vedlikehold og læringskostnad uten tilsvarende gevinst.
 - Avrunding: `sm` 4 px, `md` 6 px, `lg` 8 px, `full` for runde handlinger.
 - Dybde: `shadow-sm` på kort og bildefelt, `shadow-md` på listekort og `shadow-lg` bare på elementer som ligger oppå et bilde, som karusellknapper og hero-overlegg. Ingen løft, skalering eller hopp ved hover.
 
@@ -399,4 +400,4 @@ Dette er ikke en kontrastgaranti for bildeoverlegg, lokale komponenter eller foo
 5. Verifiser UI-endringer i en faktisk nettleser: berørte brukerflyter, mobil og desktop, tastatur, fokus, zoom, uten JS og kontrast der det er relevant. Hvis du ikke kan gjøre kontrollen selv, be brukeren sjekke manuelt med konkrete sider, skjermbredder og handlinger. Ikke bygg en kompatibilitetsmatrise for vanlig innholdsarbeid.
 6. Skill bygg og kildekontroll fra faktisk visuell/hjelpemiddelbasert godkjenning. Ikke påstå kontroller du ikke har utført.
 
-`exampleSite/` viser ekte header/footer, palett-/fontvalg, lesbar prosa og eksisterende bildepartials. Det er et lite arbeidsverksted, ikke et komponentrammeverk.
+`exampleSite/` viser ekte header/footer, palett-/fontvalg og lesbar prosa, delt i tre menypunkter: **Innhold** (tekst, hierarki og løsningsmønstre samlet på én side), **Komponenter** (komponentbibliotek: kun komponenter brukt på minst to sider i løsningene, hver navngitt og vist i ramme; hero/image er sidens egen `h1`) og **Bilder** (preset, egendefinerte størrelser, bredder, karusell og brytpunkter). Det er et lite arbeidsverksted, ikke et komponentrammeverk.

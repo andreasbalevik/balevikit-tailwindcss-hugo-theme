@@ -23,7 +23,7 @@
         <p class="text-body-md text-pretty mb-3">{{ . }}</p>
         {{- end }}
         {{- if not .Date.IsZero }}
-        <p class="text-base text-gray-700">
+        <p class="text-label-sm text-gray-700">
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format "2. January 2006" }}</time>
         </p>
         {{- end }}

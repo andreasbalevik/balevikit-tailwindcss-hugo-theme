@@ -6,77 +6,34 @@
     {{ partial "components/prose-content.html" . }}
   </div>
 </div>
-<section aria-labelledby="graphics-title">
-  <div class="container pt-0!">
-    <div class="relative isolate overflow-hidden rounded-lg bg-secondary text-on-secondary p-6 md:p-12">
-      {{ partial "components/patterns/graph-paper.html" (dict "id" "demo-graph-paper" "class" "opacity-10") }}
-      <div class="relative text-center">
-        <h2 id="graphics-title" class="mt-0 mb-6 text-headline-lg-mobile lg:text-headline-lg text-on-secondary">Heroicons &amp; Hero Patterns</h2>
-        <div class="flex justify-center gap-8 mb-6">
-          {{ range slice "computer-desktop" "code-bracket-square" "server-stack" }}
-            {{ partial "components/icon.html" (dict "name" . "class" "size-10 shrink-0") }}
-          {{ end }}
-        </div>
-        <p class="text-label-sm my-0"><a href="https://heropatterns.com/" class="underline underline-offset-4">Graph Paper by Steve Schoger / Hero Patterns</a> · <a href="https://creativecommons.org/licenses/by/4.0/" class="underline underline-offset-4">CC BY 4.0</a>. Colour and opacity adapted.</p>
-      </div>
-    </div>
-  </div>
-</section>
-<section aria-labelledby="images-title" class="bg-surface text-on-surface">
+
+{{/* Overview of the three demo areas. Titles and descriptions come from
+     each section's own frontmatter, so the cards stay true in every
+     language. Icons are the local Heroicons from the theme. */}}
+<section aria-labelledby="areas-title" class="bg-surface text-on-surface">
   <div class="container">
-    <h2 id="images-title" class="mt-0 mb-6 text-headline-lg-mobile lg:text-headline-lg text-balance text-center text-on-surface">{{ i18n "image" }}</h2>
-    <div class="grid gap-8 lg:grid-cols-3">
-      {{ range slice "card" "square" "thumbnail" }}
-      <figure id="{{ . }}-example" class="min-w-0 scroll-mt-24">
-        {{ partial "components/images/image.html" (dict "src" "images/example1.jpg" "alt" (i18n "demo-image") "preset" . "imgClass" "w-full h-auto rounded-md object-cover") }}
-        <figcaption class="mt-3">{{ . }}</figcaption>
-      </figure>
+    <h2 id="areas-title" class="mt-0 mb-6 text-headline-lg-mobile lg:text-headline-lg text-balance text-center">{{ site.Params.areas_title }}</h2>
+    <ul role="list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 list-none p-0 m-0">
+      {{ range slice
+        (dict "path" "/innhold" "icon" "document-text")
+        (dict "path" "/komponenter" "icon" "squares-2x2")
+        (dict "path" "/bilder" "icon" "photo")
+      }}
+        {{ $icon := .icon }}
+        {{ with site.GetPage .path }}
+        <li>
+          <a href="{{ .RelPermalink }}" class="block h-full bg-white text-gray-900 wrap-anywhere border border-gray-200 rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
+            {{ partial "components/icon.html" (dict "name" $icon "class" "size-8 shrink-0 text-primary mb-4") }}
+            <h3 class="text-title-lg text-balance mt-0 mb-3 text-gray-900">{{ .Title }}</h3>
+            {{ with .Description }}
+            <p class="text-body-md text-pretty mb-3">{{ . }}</p>
+            {{ end }}
+            <p class="text-label-lg text-primary mt-0 mb-0">{{ site.Params.areas_open_label }}</p>
+          </a>
+        </li>
+        {{ end }}
       {{ end }}
-    </div>
-    <figure id="hero-example" class="mt-8 scroll-mt-24">
-      {{ partial "components/images/image.html" (dict "src" "images/example1.jpg" "alt" (i18n "demo-image") "preset" "hero" "imgClass" "w-full h-auto rounded-md object-cover") }}
-      <figcaption class="mt-3">hero · {{ i18n "image" }}</figcaption>
-    </figure>
-  </div>
-</section>
-<section aria-labelledby="carousel-title" class="bg-surface text-on-surface">
-  <div class="container">
-    <h2 id="carousel-title" class="mt-0 mb-6 text-headline-lg-mobile lg:text-headline-lg text-balance text-center">{{ i18n "gallery" }}</h2>
-    <div class="max-w-3xl mx-auto">
-      {{/* Two slides from one demo file: enough to show the controls and the
-           fullscreen <dialog>. */}}
-      {{ partial "components/images/carousel.html" (dict
-        "preset" "card"
-        "images" (slice
-          (dict "src" "images/example1.jpg" "alt" (i18n "demo-image"))
-          (dict "src" "images/example1.jpg" "alt" (i18n "demo-image"))
-        )
-      ) }}
-    </div>
-  </div>
-</section>
-<section aria-labelledby="forms-title">
-  <div class="container">
-    <div class="max-w-2xl mx-auto">
-      <h2 id="forms-title" class="mt-0 mb-6 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ i18n "contact-us" }}</h2>
-      <form class="grid gap-6" onsubmit="return false">
-        <div class="field">
-          <label for="demo-name">{{ i18n "name" }}</label>
-          <input class="field-input" id="demo-name" name="name" type="text" autocomplete="name" required>
-          <p class="field-error">{{ i18n "field-required" }}</p>
-        </div>
-        <div class="field">
-          <label for="demo-phone">{{ i18n "phone" }}</label>
-          <input class="field-input" id="demo-phone" name="phone" type="tel" autocomplete="tel">
-        </div>
-        <div class="field">
-          <label for="demo-message">{{ i18n "message" }}</label>
-          <textarea class="field-input" id="demo-message" name="message" rows="4" required></textarea>
-          <p class="field-error">{{ i18n "field-required" }}</p>
-        </div>
-        <button type="submit" class="justify-self-start min-h-11 rounded-md bg-primary px-5 py-3 font-medium text-on-accent">{{ i18n "send" }}</button>
-      </form>
-    </div>
+    </ul>
   </div>
 </section>
 {{ end }}

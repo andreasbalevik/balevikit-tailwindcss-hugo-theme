@@ -68,16 +68,16 @@
 {{ $panelClass := "relative bg-secondary md:bg-transparent" }}
 {{ $panelPad := "px-5 py-8" }}
 {{ $labelClass := "text-white" }}
-{{ $titleClass := "text-3xl md:text-4xl lg:text-5xl text-white md:drop-shadow-lg" }}
-{{ $descClass := "text-lg md:text-xl text-white md:drop-shadow" }}
+{{ $titleClass := "text-display-lg-mobile lg:text-display-lg text-white md:drop-shadow-lg" }}
+{{ $descClass := "text-body-lg text-white md:drop-shadow" }}
 {{ $vardeBoxClass := "bg-white/15 md:bg-white/90 md:backdrop-blur-sm md:shadow" }}
 {{ $vardeImgClass := "w-12 md:w-14" }}
 
 {{ if $alwaysOverlay }}
   {{ $panelClass = "relative bg-transparent" }}
   {{ $gradientClass = "absolute inset-x-0 -top-32 bottom-0" }}
-  {{ $titleClass = "text-3xl md:text-4xl lg:text-5xl text-white drop-shadow-lg" }}
-  {{ $descClass = "text-lg md:text-xl text-white drop-shadow" }}
+  {{ $titleClass = "text-display-lg-mobile lg:text-display-lg text-white drop-shadow-lg" }}
+  {{ $descClass = "text-body-lg text-white drop-shadow" }}
   {{ $vardeBoxClass = "bg-white/90 backdrop-blur-sm shadow" }}
   {{ $vardeImgClass = "w-14" }}
   {{ $imageBoxClass = "absolute inset-0 max-h-none" }}
@@ -86,8 +86,8 @@
   {{ $panelClass = "relative bg-white/70 backdrop-blur-sm md:bg-transparent md:backdrop-blur-none" }}
   {{ $panelPad = "px-5 py-5" }}
   {{ $labelClass = "text-gray-700 md:text-white" }}
-  {{ $titleClass = "text-3xl md:text-4xl lg:text-5xl text-gray-900 md:text-white md:drop-shadow-lg" }}
-  {{ $descClass = "text-lg md:text-xl text-gray-700 md:text-white md:drop-shadow" }}
+  {{ $titleClass = "text-display-lg-mobile lg:text-display-lg text-gray-900 md:text-white md:drop-shadow-lg" }}
+  {{ $descClass = "text-body-lg text-gray-700 md:text-white md:drop-shadow" }}
   {{ $vardeBoxClass = "bg-white md:bg-white/90 md:backdrop-blur-sm md:shadow" }}
 {{ end }}
 
@@ -114,7 +114,7 @@
                     {{ range $page.Params.tags }}
                     {{ with site.GetPage (printf "/tags/%s" .) }}
                     <a href="{{ .RelPermalink }}"
-                       class="inline-flex items-center min-h-11 px-3 py-2 rounded-md text-white text-sm font-semibold tracking-wide hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                       class="inline-flex items-center min-h-11 px-3 py-2 rounded-md text-white text-label-sm font-semibold tracking-wide hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                        style="background-color: {{ .Params.color | default "#1d3640" }};">
                         {{ .Title }}
                     </a>
@@ -126,15 +126,15 @@
                 {{ end }}
 
                 {{ with $label }}
-                <p class="text-base font-medium {{ $labelClass }} mb-4">{{ . }}</p>
+                <p class="text-label-lg {{ $labelClass }} mb-4">{{ . }}</p>
                 {{ end }}
 
-                <h1 class="mt-0 mb-4 md:mb-6 {{ $titleClass }} font-medium leading-[1.2] tracking-tight text-balance">
+                <h1 class="mt-0 mb-4 md:mb-6 {{ $titleClass }} text-balance">
                     {{ $page.Title }}
                 </h1>
 
                 {{ with $description }}
-                <p class="mt-3 md:mt-4 {{ $descClass }} leading-relaxed max-w-2xl">
+                <p class="mt-3 md:mt-4 {{ $descClass }} max-w-2xl">
                     {{ . }}
                 </p>
                 {{ end }}

@@ -10,12 +10,12 @@
         <div class="max-w-3xl mx-auto relative">
             <div class="absolute -top-6 -left-4 md:-left-8 text-8xl md:text-9xl text-primary/20 leading-none select-none" aria-hidden="true">"</div>
             <blockquote class="relative">
-                <p class="text-xl md:text-2xl text-white/90 leading-relaxed font-light italic">
+                <p class="text-headline-md text-white/90 leading-relaxed font-light italic">
                     {{ .quote }}
                 </p>
                 {{ with .source }}
                 <footer class="mt-8">
-                    <cite class="not-italic text-sm font-semibold text-white">— {{ . }}</cite>
+                    <cite class="not-italic text-label-sm font-semibold text-white">— {{ . }}</cite>
                 </footer>
                 {{ end }}
             </blockquote>

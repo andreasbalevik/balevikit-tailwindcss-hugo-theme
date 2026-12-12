@@ -1,0 +1,181 @@
+{{ define "main" }}
+{{ $demo := .Params.demo }}
+
+{{/* Component library: only components used on at least two pages in our
+     solutions are shown. Every demo follows the same pattern so the
+     component is easy to spot: the partial name in mono, a title and
+     short explanation, then the component itself in a framed "stage"
+     inside the container. Sections alternate background colour.
+
+     The hero with image panel is the page's only h1, so it is the page
+     hero itself rather than a framed demo; it is named in the intro
+     block right below it. The image components (presets, custom sizes,
+     carousel) live on the Bilder page. */}}
+
+{{ partial "components/hero/image.html" (dict
+  "page" .
+  "src" "images/example1.jpg"
+  "alt" (i18n "demo-image")
+  "label" $demo.hero_label
+  "description" .Description
+) }}
+
+<div class="container">
+  <div class="max-w-3xl mx-auto">
+    <p class="font-mono text-label-sm text-primary mb-2">components/hero/image.html</p>
+    {{ partial "components/prose-content.html" . }}
+  </div>
+</div>
+
+<section aria-labelledby="demo-heading" class="bg-surface text-on-surface">
+  <div class="container">
+    <div class="max-w-3xl">
+      <p class="font-mono text-label-sm text-primary mb-2">components/section-heading.html</p>
+      <h2 id="demo-heading" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.heading_title }}</h2>
+      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.heading_description }}</p>
+    </div>
+    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
+      <div class="grid gap-8">
+        <div>
+          {{ partial "components/section-heading.html" (dict
+            "eyebrow" $demo.heading_eyebrow
+            "title" $demo.heading_example_title
+            "description" $demo.heading_example_description
+            "showEyebrow" true
+          ) }}
+          <p class="mt-4 mb-0 text-label-sm text-gray-700">{{ $demo.heading_left_caption }}</p>
+        </div>
+        <div>
+          {{ partial "components/section-heading.html" (dict
+            "eyebrow" $demo.heading_eyebrow
+            "title" $demo.heading_example_title
+            "description" $demo.heading_example_description
+            "alignment" "center"
+            "showEyebrow" true
+            "showDivider" true
+          ) }}
+          <p class="mt-6 mb-0 text-label-sm text-gray-700 text-center">{{ $demo.heading_centered_caption }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="demo-statement">
+  <div class="container">
+    <div class="max-w-3xl">
+      <p class="font-mono text-label-sm text-primary mb-2">components/statement-band.html</p>
+      <h2 id="demo-statement" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.statement_title }}</h2>
+      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.statement_description }}</p>
+    </div>
+    {{/* The band is full-bleed by design; in the stage it fills the frame
+         edge to edge and its own container provides the inset. */}}
+    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 shadow-sm">
+      {{ partial "components/statement-band.html" (dict
+        "quote" $demo.statement_quote
+        "source" $demo.statement_source
+      ) }}
+    </div>
+  </div>
+</section>
+
+<section id="komponent-faq" aria-labelledby="demo-faq" class="scroll-mt-24 bg-surface text-on-surface">
+  <div class="container">
+    <div class="max-w-3xl">
+      <p class="font-mono text-label-sm text-primary mb-2">components/faq.html</p>
+      <h2 id="demo-faq" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.faq_title }}</h2>
+      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.faq_description }}</p>
+    </div>
+    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
+      <div class="max-w-3xl mx-auto">
+        {{ partial "components/faq.html" (dict "items" .Params.faq) }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="demo-byline">
+  <div class="container">
+    <div class="max-w-3xl">
+      <p class="font-mono text-label-sm text-primary mb-2">components/byline.html</p>
+      <h2 id="demo-byline" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.byline_title }}</h2>
+      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.byline_description }}</p>
+    </div>
+    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
+      <div class="max-w-3xl mx-auto">
+        {{ with site.GetPage "/innhold" }}
+          {{ partial "components/byline.html" (dict "page" . "published" true "label" $demo.byline_updated_label) }}
+        {{ end }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="demo-price" class="bg-surface text-on-surface">
+  <div class="container">
+    <div class="max-w-3xl">
+      <p class="font-mono text-label-sm text-primary mb-2">components/format/price.html</p>
+      <h2 id="demo-price" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.price_title }}</h2>
+      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.price_description }}</p>
+    </div>
+    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
+      <dl class="grid grid-cols-2 lg:grid-cols-4 gap-6 max-w-4xl mx-auto text-center">
+        {{ range slice 490 1500 12500 1000000 }}
+          <div class="border border-gray-200 rounded-lg p-6">
+            <dd class="text-title-lg mt-0 mb-0">{{ partial "components/format/price.html" . }}</dd>
+          </div>
+        {{ end }}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="demo-icons">
+  <div class="container">
+    <div class="max-w-3xl">
+      <p class="font-mono text-label-sm text-primary mb-2">components/icon.html</p>
+      <h2 id="demo-icons" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.icons_title }}</h2>
+      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.icons_description }}</p>
+    </div>
+    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
+      <ul role="list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 list-none p-0 m-0 max-w-4xl mx-auto">
+        {{ range slice "computer-desktop" "code-bracket-square" "server-stack" "cog-6-tooth" "document-text" "squares-2x2" "photo" "device-phone-mobile" "paper-airplane" "check-badge" }}
+          <li class="flex flex-col items-center gap-2 text-center">
+            {{ partial "components/icon.html" (dict "name" . "class" "size-10 shrink-0 text-primary") }}
+            <span class="font-mono text-label-sm wrap-anywhere">{{ . }}</span>
+          </li>
+        {{ end }}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="demo-form" class="bg-surface text-on-surface">
+  <div class="container">
+    <div class="max-w-3xl">
+      <p class="font-mono text-label-sm text-primary mb-2">styles.css · .field / .field-input / .field-error</p>
+      <h2 id="demo-form" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.form_title }}</h2>
+      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.form_description }}</p>
+    </div>
+    <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
+      <form class="grid gap-6 max-w-2xl mx-auto" onsubmit="return false">
+        <div class="field">
+          <label for="demo-name">{{ i18n "name" }}</label>
+          <input class="field-input" id="demo-name" name="name" type="text" autocomplete="name" required>
+          <p class="field-error">{{ i18n "field-required" }}</p>
+        </div>
+        <div class="field">
+          <label for="demo-phone">{{ i18n "phone" }}</label>
+          <input class="field-input" id="demo-phone" name="phone" type="tel" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="demo-message">{{ i18n "message" }}</label>
+          <textarea class="field-input" id="demo-message" name="message" rows="4" required></textarea>
+          <p class="field-error">{{ i18n "field-required" }}</p>
+        </div>
+        <button type="submit" class="justify-self-start min-h-11 rounded-md bg-primary px-5 py-3 font-medium text-on-accent">{{ i18n "send" }}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{{ end }}

@@ -7,12 +7,12 @@
       404 — Siden finnes ikke
     </h1>
 
-    <p class="text-lg leading-relaxed text-pretty text-gray-700 mb-8">
+    <p class="text-body-lg text-pretty text-gray-700 mb-8">
       Siden du leter etter er flyttet, slettet eller har aldri eksistert.
     </p>
 
     <a href="{{ site.Home.RelPermalink }}"
-       class="inline-flex items-center gap-2 text-base font-semibold text-primary hover:underline">
+       class="inline-flex items-center gap-2 text-label-lg text-primary hover:underline">
       {{ partial "components/icon.html" (dict "name" "arrow-left" "class" "size-5 shrink-0") }}
       {{ i18n "tilbake" | default "Tilbake til forsiden" }}
     </a>
