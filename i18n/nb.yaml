@@ -72,6 +72,9 @@
 - id: field-required
   translation: "Dette feltet er påkrevd."
 
+- id: slide-status
+  translation: "Bilde {current} av {total}"
+
 - id: gallery
   translation: "Galleri"
 - id: demo-components-link

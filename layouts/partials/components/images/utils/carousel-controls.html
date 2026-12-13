@@ -22,7 +22,7 @@
     <button type="button"
         class="inline-flex h-11 w-11 items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline"
         {{ if eq $counter 0 }}aria-current="true"{{ end }}
-        aria-label="{{ i18n "image" }} {{ $counter }}"
+        aria-label="{{ i18n "image" }} {{ add $counter 1 }}"
         data-carousel-slide-to="{{$counter}}">
         <span data-carousel-dot class="block h-3 w-3 rounded-full transition-colors duration-300 {{ if eq $counter 0 }}bg-primary{{ else }}bg-gray-300{{ end }}"></span>
     </button>

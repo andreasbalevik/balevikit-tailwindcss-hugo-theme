@@ -17,6 +17,10 @@ class CarouselComponent {
     this.nextBtn = element.querySelector('[data-carousel-next]');
     this.indicators = element.querySelectorAll('[data-carousel-slide-to]');
     this.counter = element.querySelector('[data-carousel-counter]');
+    // Live region for slide announcements; the initial showItem must stay silent.
+    this.status = element.querySelector('[data-carousel-status]');
+    this.statusFormat = this.status?.dataset.carouselStatusFormat || '{current} / {total}';
+    this.announceStatus = false;
     this.currentIndex = 0;
     this.peer = null;
     this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,6 +36,7 @@ class CarouselComponent {
 
     try {
       this.showItem(0);
+      this.announceStatus = true;
       if (this.el.hasAttribute('data-carousel-gallery')) {
         const track = this.el.querySelector('[data-carousel-track]');
         track.scrollLeft = 0;
@@ -89,6 +94,11 @@ class CarouselComponent {
       else ind.removeAttribute('aria-current');
     });
     if (this.counter) this.counter.textContent = `${this.currentIndex + 1} / ${this.items.length}`;
+    if (this.status && this.announceStatus) {
+      this.status.textContent = this.statusFormat
+        .replace('{current}', this.currentIndex + 1)
+        .replace('{total}', this.items.length);
+    }
   }
 
   updateDisplay() {

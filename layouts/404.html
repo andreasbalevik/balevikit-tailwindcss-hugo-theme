@@ -12,7 +12,7 @@
     </p>
 
     <a href="{{ site.Home.RelPermalink }}"
-       class="inline-flex items-center gap-2 text-label-lg text-primary hover:underline">
+       class="inline-flex items-center gap-2 text-label-lg text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
       {{ partial "components/icon.html" (dict "name" "arrow-left" "class" "size-5 shrink-0") }}
       {{ i18n "tilbake" | default "Back to homepage" }}
     </a>

@@ -1,5 +1,7 @@
 - id: menu
   translation: "Meny"
+- id: image
+  translation: "Bilete"
 - id: navigation
   translation: "Hovudmeny"
 - id: language
@@ -52,6 +54,9 @@
 - id: field-required
   translation: "Dette feltet er påkravd."
 
+- id: slide-status
+  translation: "Bilete {current} av {total}"
+
 - id: gallery
   translation: "Galleri"
 - id: demo-components-link
@@ -67,3 +72,5 @@
   translation: "2. jan. 2006"
 - id: page-not-found
   translation: "Sida finst ikkje"
+- id: tilbake
+  translation: "Tilbake til framsida"

@@ -44,6 +44,9 @@
 
     <!-- Images Container -->
     <div class="relative flex overflow-x-auto snap-x snap-mandatory bg-gray-100 {{ $containerClass }}" data-carousel-track role="region" aria-label="{{ i18n "gallery" }}" tabindex="0">
+        {{/* Live region announcing the visible slide after a change. Empty on
+             load; theme.js fills it on slide change, not on the initial showItem. */}}
+        <span class="sr-only" role="status" aria-live="polite" data-carousel-status data-carousel-status-format="{{ i18n "slide-status" }}"></span>
         {{ range $index, $image := $images }}
             <div class="duration-700 ease-in-out w-full h-full shrink-0 snap-start" data-carousel-item>
                 {{ if $preset }}

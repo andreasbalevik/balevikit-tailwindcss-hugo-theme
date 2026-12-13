@@ -72,6 +72,9 @@
 - id: field-required
   translation: "This field is required."
 
+- id: slide-status
+  translation: "Image {current} of {total}"
+
 - id: gallery
   translation: "Gallery"
 - id: demo-components-link
