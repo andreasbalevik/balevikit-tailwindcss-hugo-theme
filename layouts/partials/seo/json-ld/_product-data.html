@@ -1,0 +1,68 @@
+{{- $page := . -}}
+{{- $description := $page.Params.description | default ($page.Summary | plainify) -}}
+{{- $product := dict
+  "@type" "Product"
+  "name" $page.Title
+  "description" $description
+  "url" $page.Permalink
+-}}
+
+{{- $images := partial "seo/json-ld/_image-urls.html" (dict "page" $page) -}}
+{{- with $images -}}
+  {{- $product = merge $product (dict "image" .) -}}
+{{- end -}}
+
+{{- with $page.Params.product_info.brand -}}
+  {{- $product = merge $product (dict "brand" (dict "@type" "Brand" "name" .)) -}}
+{{- end -}}
+{{- with $page.Params.product_info.sku -}}
+  {{- $product = merge $product (dict "sku" .) -}}
+{{- end -}}
+{{- with $page.Params.tags -}}
+  {{- $product = merge $product (dict "category" .) -}}
+{{- end -}}
+{{- with $page.Params.keywords -}}
+  {{- $product = merge $product (dict "keywords" (delimit (first 10 .) ", ")) -}}
+{{- end -}}
+
+{{- $prices := $page.Params.product_info.prices | default slice -}}
+{{- if $prices -}}
+  {{- $minimum := index $prices 0 -}}
+  {{- $maximum := index $prices 0 -}}
+  {{- range $prices -}}
+    {{- if lt (float .price) (float $minimum.price) -}}
+      {{- $minimum = . -}}
+    {{- end -}}
+    {{- if gt (float .price) (float $maximum.price) -}}
+      {{- $maximum = . -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $offer := dict "priceCurrency" (site.Params.currency | default "NOK") "url" $page.Permalink -}}
+  {{- if eq (len $prices) 1 -}}
+    {{- $offer = merge $offer (dict "@type" "Offer" "price" (string $minimum.price)) -}}
+  {{- else -}}
+    {{- $offer = merge $offer (dict
+      "@type" "AggregateOffer"
+      "lowPrice" (string $minimum.price)
+      "highPrice" (string $maximum.price)
+      "offerCount" (len $prices)
+    ) -}}
+  {{- end -}}
+  {{- with $page.Params.product_info.priceValidUntil -}}
+    {{- $offer = merge $offer (dict "priceValidUntil" .) -}}
+  {{- end -}}
+  {{- $product = merge $product (dict "offers" $offer) -}}
+{{- end -}}
+
+{{- with $page.Params.aggregateRating -}}
+  {{- $product = merge $product (dict "aggregateRating" (dict
+    "@type" "AggregateRating"
+    "ratingValue" (string .ratingValue)
+    "reviewCount" (string .reviewCount)
+    "bestRating" "5"
+    "worstRating" "1"
+  )) -}}
+{{- end -}}
+
+{{- return $product -}}

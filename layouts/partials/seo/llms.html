@@ -1,0 +1,30 @@
+{{/* shortcut: Hugo resources publish to every host; use per-site outputs if multihost generation is added. */}}
+{{- if hugo.IsMultihost -}}
+  {{- errorf "SEO: llmsPages generation does not support multihost sites; remove llmsPages and provide a guide per host" -}}
+{{- end -}}
+{{- $lines := slice (printf "# %s" site.Title) -}}
+{{- with .Description | default site.Params.description -}}
+  {{- $lines = $lines | append (printf "> %s" (plainify . | replaceRE `\s+` " ")) -}}
+{{- end -}}
+{{- $lines = $lines | append "" (printf "- [%s](%s)" (.Title | default site.Title) .Permalink) -}}
+{{- range site.Params.llmsPages -}}
+  {{- with site.GetPage . -}}
+    {{- if and (not .IsHome) (.OutputFormats.Get "HTML") (not (partial "seo/is-noindex.html" (partial "seo/robots.html" .))) -}}
+      {{- $line := printf "- [%s](%s)" .Title (.OutputFormats.Get "HTML").Permalink -}}
+      {{- with .Description -}}
+        {{- $line = printf "%s: %s" $line (plainify . | replaceRE `\s+` " ") -}}
+      {{- end -}}
+      {{- $lines = $lines | append $line -}}
+    {{- end -}}
+  {{- else -}}
+    {{- warnf "SEO: unknown llmsPages path %q (%s)" . site.Language.Lang -}}
+  {{- end -}}
+{{- end -}}
+{{- $content := delimit $lines "\n" -}}
+{{- $path := path.Join (path.Dir (strings.TrimPrefix site.BaseURL .Permalink)) "llms.txt" -}}
+{{- $file := resources.FromString $path $content -}}
+{{- $publish := $file.RelPermalink -}}
+{{- if and (not hugo.IsMultihost) site.IsDefault (ne $path "llms.txt") -}}
+  {{- $root := resources.FromString "llms.txt" $content -}}
+  {{- $publish = $root.RelPermalink -}}
+{{- end -}}

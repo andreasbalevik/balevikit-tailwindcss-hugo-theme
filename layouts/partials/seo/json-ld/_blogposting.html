@@ -42,26 +42,26 @@
       {{ $image := resources.GetMatch .src }}
       {{ with $.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
       {{ with $image }}
-        {{ $schemaImage := . }}
-        {{ if gt .Width 1200 }}
-          {{ $schemaImage = .Resize "1200x q82" }}
-        {{ end }}
+        {{ if reflect.IsImageResourceWithMeta . }}
+          {{ $schemaImage := . }}
+          {{ if and (reflect.IsImageResourceProcessable .) (gt .Width 1200) }}
+            {{ $schemaImage = .Resize "1200x q82" }}
+          {{ end }}
   "image": {
     "@type": "ImageObject",
     "url": "{{ $schemaImage.Permalink }}",
     "width": "{{ $schemaImage.Width }}",
     "height": "{{ $schemaImage.Height }}"
   },
+        {{ else }}
+  "image": "{{ .Permalink }}",
+        {{ end }}
       {{ else }}
   "image": "{{ .src | absURL }}",
       {{ end }}
     {{ end }}
   {{ end }}
-  "author": {
-    "@type": "Person",
-    "name": "{{ site.Params.author | default site.Title }}"{{ with site.Params.author_url }},
-    "url": "{{ . }}"{{ end }}
-  },
+  "author": {{ partial "seo/json-ld/_author.html" . | jsonify | safeJS }},
   "publisher": {
     "@id": "{{ partial "seo/json-ld/_business-id.html" . }}",
     "@type": "Organization",

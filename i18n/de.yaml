@@ -72,6 +72,8 @@
 
 - id: gallery
   translation: "Galerie"
+- id: demo-components-link
+  translation: "Komponenten ansehen"
 - id: updated
   translation: "Aktualisiert"
 - id: published

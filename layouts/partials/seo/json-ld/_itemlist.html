@@ -1,100 +1,61 @@
-{{ $productSection := site.Params.product_section | default "products" }}
-{{ $blogSection := site.Params.blog_section | default "blog" }}
-{{ if and (or (eq .Kind "section") (eq .Kind "taxonomy")) (not .IsHome) (gt (len .Pages) 0) }}
-<!-- ITEM LIST SCHEMA for List Pages -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  "name": "{{ .Title }}",
-  "description": "{{ .Page.Params.description | default site.Params.description }}",
-  "url": "{{ .Permalink }}",
-  "numberOfItems": {{ len .Pages }},
-  "itemListElement": [
-    {{ range $index, $page := .Pages }}
-    {{ if $index }},{{ end }}
-    {
-      "@type": "ListItem",
-      "position": {{ add $index 1 }},
-      {{ if eq $.Section $productSection }}
-      "item": {
-        "@type": "Product",
-        "name": "{{ $page.Title }}",
-        "url": "{{ $page.Permalink }}"{{ with ($page.Params.description | default ($page.Summary | plainify)) }},
-        "description": "{{ . }}"{{ end }}{{ with $page.Params.images }}
-          {{ range first 1 . }}
-            {{ $image := resources.GetMatch .src }}
-            {{ with $page.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
-            {{ with $image }}
-              {{ $schemaImage := . }}
-              {{ if gt .Width 1200 }}
-                {{ $schemaImage = .Resize "1200x q82" }}
-              {{ end }},
-        "image": "{{ $schemaImage.Permalink }}"
-            {{ else }},
-        "image": "{{ .src | absURL }}"
-            {{ end }}
-          {{ end }}
-        {{ end }}{{ with $page.Params.product_info }}{{ with .prices }}
-          {{ $minPrice := index . 0 }}
-          {{ $maxPrice := index . 0 }}
-          {{ range . }}
-            {{ if lt (float .price) (float $minPrice.price) }}{{ $minPrice = . }}{{ end }}
-            {{ if gt (float .price) (float $maxPrice.price) }}{{ $maxPrice = . }}{{ end }}
-          {{ end }},
-        "offers": {
-          "@type": "AggregateOffer",
-          "priceCurrency": "{{ site.Params.currency | default "NOK" }}",
-          "lowPrice": "{{ $minPrice.price }}",
-          "highPrice": "{{ $maxPrice.price }}"
-        }{{ end }}{{ end }}
-      }
-      {{ else if eq $.Section $blogSection }}
-      "item": {
-        "@type": "BlogPosting",
-        "name": "{{ $page.Title }}",
-        "url": "{{ $page.Permalink }}"{{ with ($page.Params.description | default ($page.Summary | plainify)) }},
-        "description": "{{ . }}"{{ end }}{{ with $page.Params.images }}
-          {{ range first 1 . }}
-            {{ $image := resources.GetMatch .src }}
-            {{ with $page.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
-            {{ with $image }}
-              {{ $schemaImage := . }}
-              {{ if gt .Width 1200 }}
-                {{ $schemaImage = .Resize "1200x q82" }}
-              {{ end }},
-        "image": "{{ $schemaImage.Permalink }}"
-            {{ else }},
-        "image": "{{ .src | absURL }}"
-            {{ end }}
-          {{ end }}
-        {{ end }}
-      }
-      {{ else }}
-      "item": {
-        "@type": "WebPage",
-        "name": "{{ $page.Title }}",
-        "url": "{{ $page.Permalink }}"{{ with ($page.Params.description | default ($page.Summary | plainify)) }},
-        "description": "{{ . }}"{{ end }}{{ with $page.Params.images }}
-          {{ range first 1 . }}
-            {{ $image := resources.GetMatch .src }}
-            {{ with $page.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
-            {{ with $image }}
-              {{ $schemaImage := . }}
-              {{ if gt .Width 1200 }}
-                {{ $schemaImage = .Resize "1200x q82" }}
-              {{ end }},
-        "image": "{{ $schemaImage.Permalink }}"
-            {{ else }},
-        "image": "{{ .src | absURL }}"
-            {{ end }}
-          {{ end }}
-        {{ end }}
-      }
-      {{ end }}
-    }
-    {{ end }}
-  ]
-}
-</script>
-{{ end }}
+{{- $productSection := site.Params.product_section | default "products" -}}
+{{- $blogSection := site.Params.blog_section | default "blog" -}}
+{{- if and (or (eq .Kind "section") (eq .Kind "taxonomy")) (not .IsHome) (gt (len .Pages) 0) -}}
+  {{- $items := slice -}}
+  {{- range $index, $page := .Pages -}}
+    {{- $pageDescription := $page.Params.description | default ($page.Summary | plainify) -}}
+    {{- if eq $.Section $productSection -}}
+      {{- $hasProductData := or $page.Params.product_info $page.Params.product -}}
+      {{- with $page.Params.schema -}}
+        {{- if .product -}}
+          {{- $hasProductData = true -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if and $pageDescription $hasProductData -}}
+        {{- $product := partial "seo/json-ld/_product-data.html" $page -}}
+        {{- $items = $items | append (dict "@type" "ListItem" "position" (add $index 1) "item" $product) -}}
+      {{- else -}}
+        {{- $webPage := dict "@type" "WebPage" "name" $page.Title "url" $page.Permalink -}}
+        {{- with partial "seo/json-ld/_image-urls.html" (dict "page" $page "firstOnly" true) -}}
+          {{- $webPage = merge $webPage (dict "image" (index . 0)) -}}
+        {{- end -}}
+        {{- with $pageDescription -}}
+          {{- $webPage = merge $webPage (dict "description" .) -}}
+        {{- end -}}
+        {{- $items = $items | append (dict "@type" "ListItem" "position" (add $index 1) "item" $webPage) -}}
+      {{- end -}}
+    {{- else if eq $.Section $blogSection -}}
+      {{- $blogPost := dict "@type" "BlogPosting" "name" $page.Title "url" $page.Permalink -}}
+      {{- $images := partial "seo/json-ld/_image-urls.html" (dict "page" $page "firstOnly" true) -}}
+      {{- with $images -}}
+        {{- $blogPost = merge $blogPost (dict "image" (index . 0)) -}}
+      {{- end -}}
+      {{- with $pageDescription -}}
+        {{- $blogPost = merge $blogPost (dict "description" .) -}}
+      {{- end -}}
+      {{- $items = $items | append (dict "@type" "ListItem" "position" (add $index 1) "item" $blogPost) -}}
+    {{- else -}}
+      {{- $webPage := dict "@type" "WebPage" "name" $page.Title "url" $page.Permalink -}}
+      {{- $images := partial "seo/json-ld/_image-urls.html" (dict "page" $page "firstOnly" true) -}}
+      {{- with $images -}}
+        {{- $webPage = merge $webPage (dict "image" (index . 0)) -}}
+      {{- end -}}
+      {{- with $pageDescription -}}
+        {{- $webPage = merge $webPage (dict "description" .) -}}
+      {{- end -}}
+      {{- $items = $items | append (dict "@type" "ListItem" "position" (add $index 1) "item" $webPage) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $itemList := dict
+    "@context" "https://schema.org"
+    "@type" "ItemList"
+    "name" .Title
+    "url" .Permalink
+    "numberOfItems" (len $items)
+    "itemListElement" $items
+  -}}
+  {{- with (.Page.Params.description | default site.Params.description) -}}
+    {{- $itemList = merge $itemList (dict "description" .) -}}
+  {{- end -}}
+<script type="application/ld+json">{{ $itemList | jsonify | safeJS }}</script>
+{{- end -}}

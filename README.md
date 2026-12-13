@@ -24,7 +24,7 @@ mitt-prosjekt/
 - **Image pipeline** — automatic WebP conversion and resizing via Hugo's image processing
 - **Multilingual** — English, German and Norwegian Bokmål, plus Nynorsk labels for the shared frame
 - **Tailwind Typography** — beautiful prose styling for markdown content out of the box
-- **Local SVG graphics** — Heroicons Outline for new content/actions, without JavaScript or external requests. Existing Lucide-based controls remain supported.
+- **Local SVG graphics** — Heroicons Outline for content and actions, without JavaScript or external requests.
 
 ## Requirements
 
@@ -244,7 +244,9 @@ The partial renders local **Heroicons 2.2.0, 24px Outline** SVGs, inheriting tex
 
 Included names: `computer-desktop`, `code-bracket-square`, `server-stack`, `cog-6-tooth`, `arrow-right`, `arrow-top-right-on-square`, `paper-airplane`, `photo`, `document-text`, `squares-2x2`. Add only needed official Outline SVGs under `assets/icons/heroicons/`; preserve the bundled MIT licence. Source: [Heroicons](https://github.com/tailwindlabs/heroicons/tree/v2.2.0/optimized/24/outline).
 
-Use 20–24px icons next to actions, 28px next to an option heading, and 40px for a service. Do not add an icon to every paragraph or mix styles inside the same content group. Existing Lucide controls are not migrated by this addition.
+Use 20–24px icons next to actions, 28px next to an option heading, and 40px for a service. Do not add an icon to every paragraph or mix styles inside the same content group.
+
+The theme no longer loads Lucide. When upgrading, replace `data-lucide` icons with the icon partial in templates, or use a local shortcode that calls it for Markdown content. Calls to `utils/lucide-icons.html` must be removed; move any custom code from overrides of that partial to `custom-script-head.html`.
 
 ## Upgrading: removed components
 
@@ -483,6 +485,27 @@ The theme automatically generates Schema.org structured data, but only when the 
 
 The theme links the website and its publisher through a shared business ID. If a local template already uses an ID like `https://example.org/#verksemd`, set `businessFragment = "verksemd"` under `[params.schema]` to preserve it. Use the same fragment across languages. If you override `seo/json-ld/_organization.html`, emit an Organization with an `@id` from `partial "seo/json-ld/_business-id.html" .` whenever the organization rule is enabled; otherwise the website's publisher reference can point to a missing entity.
 
+### Publish a site guide for AI search
+
+Use the same business name, description and [official profiles](#social-media) as the website. The theme reads titles, descriptions and public URLs from Hugo. Keep author details with the [article](#article). Link to a [service](#add-a-service), [product](#product) or [blog post](#blogposting) once it has a public page.
+
+Merge these settings into the site's Hugo configuration. Place the first line before any TOML table.
+
+```toml
+enableRobotsTXT = true
+
+[params]
+  llmsPages = ["/services", "/products", "/contact"]
+```
+
+- Replace the example paths with content paths from your project. The homepage is included automatically. Hugo resolves each path in the current language. Use language-specific lists under `[languages.en.params]` and similar tables when offers differ.
+- Leave out `llmsPages` to disable generation or keep an existing `static/llms.txt` or custom generator. The theme skips pages without HTML output and pages marked `noindex` or `none`. Unknown paths produce a build warning. Automatic generation does not support Hugo multihost sites; provide a guide for each host instead.
+- The shared `robots.txt` allows crawling and lists the default sitemap on an indexable production homepage. Set `params.hideSitemap = true` if the sitemap is disabled. Keep a local `layouts/robots.txt` for custom rules. If you already publish `static/robots.txt`, leave Hugo's robots generator off.
+- For a private site set `private = true` under `[params]` and add `sitemap` to the top-level `disableKinds` list. The shared templates emit `noindex, nofollow`, disallow crawling and skip the guide. Protect confidential pages with access controls. Blocking crawlers alone does not remove URLs already indexed: use search-engine removal tools, or allow crawling of non-confidential pages while serving `noindex`. Check local overrides separately.
+- Build previews with `hugo --environment preview`. The theme leaves the noindex tags readable and omits the guide and sitemap link. Deploy from a clean output directory so old files cannot survive a configuration change. For live editing, run `hugo server --disableFastRender` to rebuild the guide and sitemap when content changes.
+
+After building, check `public/robots.txt`, `public/llms.txt` and language paths such as `public/en/llms.txt`. Follow the links to confirm that each page describes the offer in the expected language.
+
 ### Add a service
 
 Start with a visible description of the service, who it helps, terms and a booking link. Create a dedicated page when customers need enough detail to justify one. Set `service: true` in that page's front matter and append this optional snippet to the project's `layouts/partials/custom-script-head.html`. Keep any existing code in that file.
@@ -543,6 +566,7 @@ Add what you need to `[params]`:
   # Business details
   founder    = "Your Name"
   author     = "Your Name"
+  author_type = "Person"
   author_url = "https://example.com/about/"
   priceRange = "NOK 500-5000"
   hasMap     = "https://www.google.com/maps/place/..."
@@ -600,6 +624,8 @@ schema:
 
 You can also use `article: true` at the top level if you prefer a flat front matter structure.
 
+For Article and BlogPosting schema, a page-level `author` takes precedence over `params.author`. Set that author's `author_type` and `author_url` on the same page; site-level author details are used only when the page has no author. Authors default to `Person`. Set `author_type = "Organization"` for an organization. If neither page nor site has an author, the site's organization is used as the author.
+
 #### BlogPosting
 
 Blog posts get `BlogPosting` automatically when they are in the section defined as `blog_section` and have a `description` or enough content to generate a `summary`.
@@ -612,6 +638,8 @@ Blog posts get `BlogPosting` automatically when they are in the section defined 
 #### Product
 
 Product pages only get `Product` when they are in the section defined as `product_section` and the page actually contains product data or explicitly opts in.
+
+Product list entries use the same product data as their detail pages. Pages without product data remain WebPage entries. One price is emitted as `Offer`, multiple prices as `AggregateOffer`, and no prices means offers are omitted.
 
 ```toml
 [params]

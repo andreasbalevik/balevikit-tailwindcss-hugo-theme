@@ -1,3 +1,4 @@
+enableRobotsTXT = true
 baseURL = 'https://example.org/'
 title = 'Balevik IT · Temaverksted'
 defaultContentLanguage = 'nb'
@@ -42,6 +43,7 @@ disableKinds = ['taxonomy', 'term']
     target = 'data'
 
 [params]
+  llmsPages = ["/innhold", "/komponenter", "/bilder"]
   showBreakpointIndicator = true
   description = 'Et lite verksted for felles header, footer, bilder og lesbar tekst.'
   email = 'kontakt@example.org'
@@ -49,14 +51,12 @@ disableKinds = ['taxonomy', 'term']
   address = 'Eksempelvegen 1, 6800 Førde'
   ogimage = 'images/example1.jpg'
 
-[params.social]
-  instagram = 'https://www.instagram.com/'
-
 [languages.nb]
   languageName = 'Norsk'
   languageCode = 'nb-NO'
   weight = 1
   [languages.nb.params]
+    ogImageAlt = 'Tåkekledd norsk fjordlandskap med elveløp og skog'
     areas_title = 'Tre områder i verkstedet'
     areas_open_label = 'Åpne området'
   [languages.nb.params.design]
@@ -98,6 +98,7 @@ disableKinds = ['taxonomy', 'term']
   languageCode = 'en-GB'
   weight = 2
   [languages.en.params]
+    ogImageAlt = 'A misty Norwegian fjord landscape with a river and forest'
     areas_title = 'Three workshop areas'
     areas_open_label = 'Open area'
   [languages.en.params.design]
@@ -132,6 +133,7 @@ disableKinds = ['taxonomy', 'term']
   languageCode = 'de-DE'
   weight = 3
   [languages.de.params]
+    ogImageAlt = 'Nebelverhangene norwegische Fjordlandschaft mit Flusslauf und Wald'
     areas_title = 'Drei Werkstattbereiche'
     areas_open_label = 'Bereich öffnen'
   [languages.de.params.header.primary]

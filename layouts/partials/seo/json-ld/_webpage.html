@@ -28,23 +28,13 @@
 {{ $webPage := dict
   "@context" "https://schema.org"
   "@type" "WebPage"
-  "isPartOf" (dict "@id" (printf "%s#website" site.Home.Permalink))
+  "isPartOf" (dict "@id" (printf "%s#website" site.BaseURL))
   "name" .Title
   "url" .Permalink
   "description" $description
 }}
-{{ with .Page.Params.images }}
-  {{ range first 1 . }}
-    {{ $imageURL := .src | absURL }}
-    {{ with resources.GetMatch .src }}
-      {{ $image := . }}
-      {{ if gt .Width 1200 }}
-        {{ $image = .Resize "1200x q82" }}
-      {{ end }}
-      {{ $imageURL = $image.Permalink }}
-    {{ end }}
-    {{ $webPage = merge $webPage (dict "image" $imageURL) }}
-  {{ end }}
+{{ with partial "seo/json-ld/_image-urls.html" (dict "page" . "firstOnly" true) }}
+  {{ $webPage = merge $webPage (dict "image" (index . 0)) }}
 {{ end }}
 <!-- WEBPAGE -->
 <script type="application/ld+json">

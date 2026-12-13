@@ -1,0 +1,19 @@
+{{- $page := .page -}}
+{{- $sources := $page.Params.images -}}
+{{- if and .firstOnly $sources -}}
+  {{- $sources = first 1 $sources -}}
+{{- end -}}
+{{- $images := slice -}}
+{{- range $sources -}}
+  {{- $imageURL := .src | absURL -}}
+  {{- $resource := $page.Resources.GetMatch .src | default (resources.GetMatch .src) -}}
+  {{- with $resource -}}
+    {{- $image := . -}}
+    {{- if and (reflect.IsImageResourceProcessable .) (gt .Width 1200) -}}
+      {{- $image = .Resize "1200x q82" -}}
+    {{- end -}}
+    {{- $imageURL = $image.Permalink -}}
+  {{- end -}}
+  {{- $images = $images | append $imageURL -}}
+{{- end -}}
+{{- return $images -}}

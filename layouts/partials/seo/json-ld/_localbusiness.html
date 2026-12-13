@@ -19,7 +19,7 @@
       {{ with $.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
       {{ with $image }}
         {{ $schemaImage := . }}
-        {{ if gt .Width 1200 }}
+        {{ if and (reflect.IsImageResourceProcessable .) (gt .Width 1200) }}
           {{ $schemaImage = .Resize "1200x q82" }}
         {{ end }},
   "image": "{{ $schemaImage.Permalink }}"

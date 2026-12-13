@@ -1,0 +1,11 @@
+User-agent: *
+{{- if site.Params.private }}
+Disallow: /
+{{- else }}
+Allow: /
+{{- if and (not (partial "seo/is-noindex.html" (partial "seo/robots.html" site.Home))) (not site.Params.hideSitemap) }}
+{{- with or (site.GetPage "/_sitemapindex") (site.GetPage "/_sitemap") }}
+Sitemap: {{ .Permalink }}
+{{- end }}
+{{- end }}
+{{- end }}

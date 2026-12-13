@@ -37,10 +37,7 @@
   "@type": "Article",
   "headline": "{{ .Title }}",
   "description": "{{ $description }}",
-  "author": {
-    "@type": "Person",
-    "name": "{{ site.Params.author | default site.Title }}"
-  },
+  "author": {{ partial "seo/json-ld/_author.html" . | jsonify | safeJS }},
   "publisher": {
     "@id": "{{ partial "seo/json-ld/_business-id.html" . }}",
     "@type": "Organization",
@@ -62,7 +59,7 @@
       {{ with $.Resources.GetMatch .src }}{{ $image = . }}{{ end }}
       {{ with $image }}
         {{ $schemaImage := . }}
-        {{ if gt .Width 1200 }}
+        {{ if and (reflect.IsImageResourceProcessable .) (gt .Width 1200) }}
           {{ $schemaImage = .Resize "1200x q82" }}
         {{ end }},
   "image": "{{ $schemaImage.Permalink }}"

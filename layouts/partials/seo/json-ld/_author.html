@@ -1,0 +1,26 @@
+{{- $page := . -}}
+{{- $pageAuthor := $page.Params.author -}}
+{{- if ne (printf "%T" $pageAuthor) "string" -}}
+  {{- $pageAuthor = "" -}}
+{{- end -}}
+{{- $authorName := $pageAuthor | default site.Params.author -}}
+{{- $author := dict
+  "@type" "Organization"
+  "@id" (partial "seo/json-ld/_business-id.html" $page)
+  "name" site.Title
+  "url" site.BaseURL
+-}}
+{{- if $authorName -}}
+  {{- $authorType := $page.Params.author_type | default $page.Params.authorType -}}
+  {{- $authorURL := $page.Params.author_url | default $page.Params.authorUrl -}}
+  {{- if not $pageAuthor -}}
+    {{- $authorType = $authorType | default site.Params.author_type | default site.Params.authorType -}}
+    {{- $authorURL = $authorURL | default site.Params.author_url | default site.Params.authorUrl -}}
+  {{- end -}}
+  {{- $authorType = $authorType | default "Person" -}}
+  {{- $author = dict "@type" $authorType "name" $authorName -}}
+  {{- with $authorURL -}}
+    {{- $author = merge $author (dict "url" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $author -}}

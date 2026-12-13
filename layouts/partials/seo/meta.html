@@ -28,38 +28,21 @@
   {{- $description = i18n "not-found-description" -}}
 {{- end -}}
 {{- $author := site.Params.author | default site.Title -}}
-{{- $publisher := site.Title -}}
-{{- $robots := .Params.robots | default "index, follow" -}}
-{{/* Deploy previews must never be indexed. Build them with
-     `hugo --environment preview` (or HUGO_ENVIRONMENT=preview). */}}
-{{- $nonProduction := ne hugo.Environment "production" -}}
-{{/* Sites with extra thin or draft pages (for example a live status page that
-     is empty) override this partial and return true. */}}
-{{- $noindexHint := false -}}
-{{- if templates.Exists "partials/seo/noindex-hint.html" -}}
-  {{- $noindexHint = partial "seo/noindex-hint.html" . | default false -}}
+{{- if and .Params.author (eq (printf "%T" .Params.author) "string") -}}
+  {{- $author = .Params.author -}}
 {{- end -}}
-{{- if or (eq .Kind "404") $nonProduction $noindexHint -}}
-  {{- $robots = "noindex, nofollow" -}}
-{{- else if not (in $robots "noindex") -}}
-  {{- if not (in $robots "max-image-preview") -}}
-    {{- $robots = printf "%s, max-image-preview:large" $robots -}}
-  {{- end -}}
+{{- $publisher := site.Title -}}
+{{- $nonProduction := ne hugo.Environment "production" -}}
+{{- $robots := partial "seo/robots.html" . -}}
+{{- $homeHTML := false -}}
+{{- with site.Home -}}
+  {{- $homeHTML = .OutputFormats.Get "HTML" -}}
+{{- end -}}
+{{- if and .IsHome $homeHTML (eq .Permalink $homeHTML.Permalink) site.Params.llmsPages (not (partial "seo/is-noindex.html" $robots)) -}}
+  {{- partial "seo/llms.html" . -}}
 {{- end -}}
 {{- $canonicalURL := .Permalink -}}
-{{- $xDefaultURL := $canonicalURL -}}
-{{- $defaultLang := "" -}}
-{{- with index hugo.Sites 0 -}}
-  {{- $defaultLang = .Language.Lang -}}
-{{- end -}}
-{{- if and .IsTranslated $defaultLang -}}
-  {{- range .AllTranslations -}}
-    {{- if eq .Language.Lang $defaultLang -}}
-      {{- $xDefaultURL = .Permalink -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-
+{{- $alternates := partial "seo/alternates.html" . -}}
 {{- $pubDate := .PublishDate -}}
 {{- if $pubDate.IsZero -}}
   {{- $pubDate = .Date -}}
@@ -91,12 +74,16 @@
     {{- $img := resources.GetMatch .src -}}
     {{- with $.Resources.GetMatch .src -}}{{- $img = . -}}{{- end -}}
     {{- if $img -}}
-      {{- $resized := $img.Fill "1200x630 q85 webp" -}}
-      {{- $socialImage = $resized.Permalink -}}
-      {{- $socialImageType = printf "%s" $resized.MediaType -}}
-      {{- $socialImageWidth = $resized.Width -}}
-      {{- $socialImageHeight = $resized.Height -}}
       {{- $socialImageAlt = .alt | default "" -}}
+      {{- if reflect.IsImageResourceProcessable $img -}}
+        {{- $img = $img.Fill "1200x630 q85 webp" -}}
+      {{- end -}}
+      {{- $socialImage = $img.Permalink -}}
+      {{- $socialImageType = printf "%s" $img.MediaType -}}
+      {{- if reflect.IsImageResourceWithMeta $img -}}
+        {{- $socialImageWidth = $img.Width -}}
+        {{- $socialImageHeight = $img.Height -}}
+      {{- end -}}
     {{- else -}}
       {{- warnf "SEO: %s cannot find page image %q, using site fallback" $.RelPermalink .src -}}
     {{- end -}}
@@ -108,11 +95,15 @@
     {{- $socialImageAlt = site.Params.ogImageAlt | default "" -}}
     {{- $img := resources.GetMatch . -}}
     {{- if $img -}}
-      {{- $resized := $img.Fill "1200x630 q85 webp" -}}
-      {{- $socialImage = $resized.Permalink -}}
-      {{- $socialImageType = printf "%s" $resized.MediaType -}}
-      {{- $socialImageWidth = $resized.Width -}}
-      {{- $socialImageHeight = $resized.Height -}}
+      {{- if reflect.IsImageResourceProcessable $img -}}
+        {{- $img = $img.Fill "1200x630 q85 webp" -}}
+      {{- end -}}
+      {{- $socialImage = $img.Permalink -}}
+      {{- $socialImageType = printf "%s" $img.MediaType -}}
+      {{- if reflect.IsImageResourceWithMeta $img -}}
+        {{- $socialImageWidth = $img.Width -}}
+        {{- $socialImageHeight = $img.Height -}}
+      {{- end -}}
     {{- else -}}
       {{- $socialImage = . | absURL -}}
     {{- end -}}
@@ -133,11 +124,11 @@
   {{- end -}}
 {{- end -}}
 
-{{- if and (not $nonProduction) (not (in $robots "noindex")) -}}
+{{- if and (not $nonProduction) (not (partial "seo/is-noindex.html" $robots)) -}}
   {{- if not $title -}}{{ warnf "SEO: missing title on %s" .RelPermalink }}{{- end -}}
   {{- if not $description -}}{{ warnf "SEO: missing description on %s" .RelPermalink }}{{- end -}}
 {{- end -}}
-{{- if and .IsHome (not $nonProduction) (in $robots "noindex") -}}
+{{- if and .IsHome (not $nonProduction) (partial "seo/is-noindex.html" $robots) -}}
   {{- warnf "SEO: production homepage %s has noindex" .Permalink -}}
 {{- end -}}
 
@@ -150,8 +141,15 @@
 {{ partial "seo/preload.html" . }}
 
 <meta name="robots" content="{{ $robots }}">
-<link rel="sitemap" type="application/xml" title="Sitemap" href="{{ "sitemap.xml" | absURL }}">
-{{- if or (os.FileExists "static/llms.txt") (os.FileExists "layouts/_default/llms.txt") }}
+{{- if and (not (partial "seo/is-noindex.html" $robots)) (not site.Params.hideSitemap) }}
+  {{- with site.GetPage "/_sitemap" }}
+<link rel="sitemap" type="application/xml" title="Sitemap" href="{{ .Permalink }}">
+  {{- end }}
+{{- end }}
+{{- if and $homeHTML site.Params.llmsPages (not (partial "seo/is-noindex.html" (partial "seo/robots.html" site.Home))) }}
+  {{- $guidePath := path.Join (path.Dir (strings.TrimPrefix site.BaseURL $homeHTML.Permalink)) "llms.txt" }}
+<link rel="alternate" type="text/plain" title="llms.txt" href="{{ urls.JoinPath site.BaseURL $guidePath }}">
+{{- else if or (os.FileExists "static/llms.txt") (os.FileExists "layouts/_default/llms.txt") }}
 <link rel="alternate" type="text/plain" title="llms.txt" href="{{ "llms.txt" | absURL }}">
 {{- end }}
 {{- with .OutputFormats.Get "MARKDOWN" }}
@@ -182,11 +180,9 @@
 <meta property="og:site_name" content="{{ site.Title }}">
 {{ if not $lastmod.IsZero }}<meta property="og:updated_time" content="{{ $lastmod.Format $ISO8601 | safeHTML }}">{{ end }}
 <meta property="og:locale" content="{{ $ogLocale }}">
-{{ if .IsTranslated }}
-<link rel="alternate" hreflang="x-default" href="{{ $xDefaultURL }}">
-  {{ range .AllTranslations }}
-    {{ $translationLocale := .Language.LanguageCode | default .Lang | default "en" }}
-<meta property="og:locale:alternate" content="{{ replace $translationLocale "-" "_" }}">
+{{ range $alternates }}
+  {{ if ne .Lang $.Lang }}
+<meta property="og:locale:alternate" content="{{ replace .Language.Locale "-" "_" }}">
   {{ end }}
 {{ end }}
 
@@ -211,10 +207,10 @@
 
 <!-- PAGE LINKS -->
 <link rel="canonical" href="{{ $canonicalURL }}" itemprop="url">
-{{ if .IsTranslated }}
-  {{ range .AllTranslations }}
-    {{ $hrefLang := .Language.LanguageCode | default .Lang | default "en" }}
-<link rel="alternate" hreflang="{{ $hrefLang }}" href="{{ .Permalink }}">
+{{ with $alternates }}
+<link rel="alternate" hreflang="x-default" href="{{ (index . 0).Permalink }}">
+  {{ range . }}
+<link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}">
   {{ end }}
 {{ end }}
 

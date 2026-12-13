@@ -1,0 +1,18 @@
+{{- $robots := .Params.robots | default "index, follow" -}}
+{{/* Deploy previews must never be indexed. Build them with
+     `hugo --environment preview` (or HUGO_ENVIRONMENT=preview). */}}
+{{- $nonProduction := ne hugo.Environment "production" -}}
+{{/* Sites with extra thin or draft pages can override this partial and return
+     true. Use the passed page's .Site, not global site, for language-specific rules. */}}
+{{- $noindexHint := false -}}
+{{- if templates.Exists "partials/seo/noindex-hint.html" -}}
+  {{- $noindexHint = partial "seo/noindex-hint.html" . | default false -}}
+{{- end -}}
+{{- if or .Site.Params.private (eq .Kind "404") $nonProduction $noindexHint -}}
+  {{- $robots = "noindex, nofollow" -}}
+{{- else if not (partial "seo/is-noindex.html" $robots) -}}
+  {{- if not (in $robots "max-image-preview") -}}
+    {{- $robots = printf "%s, max-image-preview:large" $robots -}}
+  {{- end -}}
+{{- end -}}
+{{- return $robots -}}

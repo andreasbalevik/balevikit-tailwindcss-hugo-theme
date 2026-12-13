@@ -1,16 +1,38 @@
-{{ $description := .Page.Params.description | default site.Params.description }}
 {{ if and .IsHome site.BaseURL site.Title }}
+{{ $websiteURL := site.BaseURL }}
+{{ $websiteName := site.Title }}
+{{ if not hugo.IsMultihost }}
+  {{ range hugo.Sites }}
+    {{ if .IsDefault }}
+      {{ $websiteURL = .BaseURL }}
+      {{ $websiteName = .Title }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ $languages := slice }}
+{{ if hugo.IsMultihost }}
+  {{ $language := site.Language.Locale | default site.Language.Lang }}
+  {{ $languages = $languages | append $language }}
+{{ else }}
+  {{ range hugo.Sites }}
+    {{ $language := .Language.Locale | default .Language.Lang }}
+    {{ with $language }}{{ $languages = $languages | append . }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ $website := dict
+  "@context" "https://schema.org"
+  "@type" "WebSite"
+  "@id" (printf "%s#website" $websiteURL)
+  "url" $websiteURL
+  "name" $websiteName
+  "inLanguage" (uniq $languages)
+}}
+{{ with .Page.Params.description | default site.Params.description }}
+  {{ $website = merge $website (dict "description" .) }}
+{{ end }}
+{{ if (partial "seo/json-ld/_rules.html" .).organization }}
+  {{ $website = merge $website (dict "publisher" (dict "@id" (partial "seo/json-ld/_business-id.html" .))) }}
+{{ end }}
 <!-- WEBSITE -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "@id": "{{ site.Home.Permalink }}#website",{{ if (partial "seo/json-ld/_rules.html" .).organization }}
-  "publisher": { "@id": "{{ partial "seo/json-ld/_business-id.html" . }}" },{{ end }}
-  "url": "{{ site.BaseURL }}",
-  "name": "{{ site.Title }}",
-  "inLanguage": "{{ site.Language.Locale | default .Lang | default "en" }}"{{ with $description }},
-  "description": "{{ . }}"{{ end }}
-}
-</script>
+<script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
 {{ end }}

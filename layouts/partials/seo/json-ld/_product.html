@@ -24,80 +24,9 @@
     {{ $productSchemaEnabled = true }}
   {{ end }}
 {{ end }}
-{{ $prices := .Page.Params.product_info.prices }}
-{{ $hasPrices := gt (len ($prices | default slice)) 0 }}
-{{ $minPrice := dict }}
-{{ $maxPrice := dict }}
-{{ if $hasPrices }}
-  {{ $minPrice = index $prices 0 }}
-  {{ $maxPrice = index $prices 0 }}
-  {{ range $prices }}
-    {{ if lt (float .price) (float $minPrice.price) }}{{ $minPrice = . }}{{ end }}
-    {{ if gt (float .price) (float $maxPrice.price) }}{{ $maxPrice = . }}{{ end }}
-  {{ end }}
-{{ end }}
 {{ if and .IsPage (eq .Section $productSection) $description (or .Params.product_info $productSchemaEnabled) }}
-{{ $images := slice }}
-{{ range .Page.Params.images }}
-  {{ $imageURL := .src | absURL }}
-  {{ $resource := $.Resources.GetMatch .src | default (resources.GetMatch .src) }}
-  {{ with $resource }}
-    {{ $image := . }}
-    {{ if gt .Width 1200 }}
-      {{ $image = .Resize "1200x q82" }}
-    {{ end }}
-    {{ $imageURL = $image.Permalink }}
-  {{ end }}
-  {{ $images = $images | append $imageURL }}
-{{ end }}
-{{ $product := dict
-  "@context" "https://schema.org"
-  "@type" "Product"
-  "name" .Title
-  "description" $description
-  "url" .Permalink
-}}
-{{ with .Page.Params.product_info.brand }}
-  {{ $product = merge $product (dict "brand" (dict "@type" "Brand" "name" .)) }}
-{{ end }}
-{{ with .Page.Params.product_info.sku }}
-  {{ $product = merge $product (dict "sku" .) }}
-{{ end }}
-{{ with $images }}
-  {{ $product = merge $product (dict "image" .) }}
-{{ end }}
-{{ if $hasPrices }}
-  {{ $offer := dict "priceCurrency" (site.Params.currency | default "NOK") "url" $.Permalink }}
-  {{ if eq (len $prices) 1 }}
-    {{ $offer = merge $offer (dict "@type" "Offer" "price" (string $minPrice.price)) }}
-  {{ else }}
-    {{ $offer = merge $offer (dict
-      "@type" "AggregateOffer"
-      "lowPrice" (string $minPrice.price)
-      "highPrice" (string $maxPrice.price)
-      "offerCount" (len $prices)
-    ) }}
-  {{ end }}
-  {{ with $.Page.Params.product_info.priceValidUntil }}
-    {{ $offer = merge $offer (dict "priceValidUntil" .) }}
-  {{ end }}
-  {{ $product = merge $product (dict "offers" $offer) }}
-{{ end }}
-{{ with .Page.Params.aggregateRating }}
-  {{ $product = merge $product (dict "aggregateRating" (dict
-    "@type" "AggregateRating"
-    "ratingValue" (string .ratingValue)
-    "reviewCount" (string .reviewCount)
-    "bestRating" "5"
-    "worstRating" "1"
-  )) }}
-{{ end }}
-{{ with .Page.Params.tags }}
-  {{ $product = merge $product (dict "category" .) }}
-{{ end }}
-{{ with .Page.Params.keywords }}
-  {{ $product = merge $product (dict "keywords" (delimit (first 10 .) ", ")) }}
-{{ end }}
+{{ $product := partial "seo/json-ld/_product-data.html" . }}
+{{ $product = merge $product (dict "@context" "https://schema.org") }}
 <!-- PRODUCT / SERVICE SCHEMA -->
 <script type="application/ld+json">
 {{ $product | jsonify | safeJS }}

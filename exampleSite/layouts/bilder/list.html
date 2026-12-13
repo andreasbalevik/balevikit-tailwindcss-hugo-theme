@@ -167,4 +167,9 @@
     </div>
   </div>
 </section>
+<div class="container mt-8 text-center">
+  {{ with site.GetPage "komponenter" }}
+    <a class="text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="{{ .RelPermalink }}">{{ i18n "demo-components-link" }}</a>
+  {{ end }}
+</div>
 {{ end }}

@@ -54,6 +54,8 @@
 
 - id: gallery
   translation: "Galleri"
+- id: demo-components-link
+  translation: "Sjå komponentane i bruk"
 
 - id: home
   translation: "Heim"

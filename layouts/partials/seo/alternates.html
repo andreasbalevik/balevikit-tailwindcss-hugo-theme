@@ -1,0 +1,18 @@
+{{/* AllTranslations has the same language order on every sibling. Prefer
+     the default language, then the first eligible translation in that order. */}}
+{{- $pages := slice -}}
+{{- $self := false -}}
+{{- if and .IsTranslated (ne .Kind "404") -}}
+  {{- range .AllTranslations -}}
+    {{- if and (.OutputFormats.Get "HTML") .Permalink (not (partial "seo/is-noindex.html" (partial "seo/robots.html" .))) -}}
+      {{- if eq .Lang $.Lang }}{{ $self = true }}{{ end -}}
+      {{- if .Site.IsDefault -}}
+        {{- $pages = (slice .) | append $pages -}}
+      {{- else -}}
+        {{- $pages = $pages | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if or (not $self) (lt (len $pages) 2) }}{{ $pages = slice }}{{ end -}}
+{{- return $pages -}}
