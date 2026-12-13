@@ -1,5 +1,9 @@
-- id: menu
-  translation: "Meny"
+- id: contact-us
+  translation: "Kontakt oss"
+- id: phone
+  translation: "Telefon"
+- id: email
+  translation: "E-post"
 - id: image
   translation: "Bilete"
 - id: navigation
@@ -18,6 +22,8 @@
   translation: "Nettside levert og administrert av Balevik IT"
 - id: org-number
   translation: "Org.nr."
+- id: demo-image
+  translation: "Demo av bildebeskjering"
 - id: followUs
   translation: "Følg oss"
 - id: information

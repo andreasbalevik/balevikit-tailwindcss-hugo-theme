@@ -8,10 +8,6 @@
   translation: "Sprache"
 - id: open-menu
   translation: "Menü öffnen"
-- id: next
-  translation: "Nächste"
-- id: previous
-  translation: "Vorherige"
 - id: tilbake
   translation: "Geh zurück"
 - id: page-not-found
@@ -26,8 +22,6 @@
   translation: "Information"
 - id: privacyPolicy
   translation: "Datenschutzerklärung"
-- id: menu
-  translation: "Menü"
 - id: navigation
   translation: "Hauptnavigation"
 - id: close-menu
