@@ -52,8 +52,8 @@ disableKinds = ['taxonomy', 'term']
   ogimage = 'images/example1.jpg'
 
 [languages.nb]
-  languageName = 'Norsk'
-  languageCode = 'nb-NO'
+  label = 'Norsk'
+  locale = 'nb-NO'
   weight = 1
   [languages.nb.params]
     ogImageAlt = 'Tåkekledd norsk fjordlandskap med elveløp og skog'
@@ -94,8 +94,8 @@ disableKinds = ['taxonomy', 'term']
     pageRef = '/bilder'
     weight = 3
 [languages.en]
-  languageName = 'English'
-  languageCode = 'en-GB'
+  label = 'English'
+  locale = 'en-GB'
   weight = 2
   [languages.en.params]
     ogImageAlt = 'A misty Norwegian fjord landscape with a river and forest'
@@ -129,8 +129,8 @@ disableKinds = ['taxonomy', 'term']
     weight = 3
 
 [languages.de]
-  languageName = 'Deutsch'
-  languageCode = 'de-DE'
+  label = 'Deutsch'
+  locale = 'de-DE'
   weight = 3
   [languages.de.params]
     ogImageAlt = 'Nebelverhangene norwegische Fjordlandschaft mit Flusslauf und Wald'

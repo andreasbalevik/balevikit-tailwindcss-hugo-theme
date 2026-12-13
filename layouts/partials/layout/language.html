@@ -1,12 +1,12 @@
 <details data-header-language class="group/language relative shrink-0">
-  <summary aria-label="{{ i18n "language" }}: {{ site.Language.LanguageName | default site.Language.Lang }}" class="inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-2 rounded-md border border-on-dominant/30 px-3 text-label-sm hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant [&::-webkit-details-marker]:hidden">
+  <summary aria-label="{{ i18n "language" }}: {{ site.Language.Label | default site.Language.Lang }}" class="inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-2 rounded-md border border-on-dominant/30 px-3 text-label-sm hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant [&::-webkit-details-marker]:hidden">
     {{ partial "components/icon.html" (dict "name" "globe-alt" "class" "size-6!" ) }}
     <span aria-hidden="true">{{ upper site.Language.Lang }}</span>
   </summary>
   <nav aria-label="{{ i18n "language" }}" class="absolute right-0 top-full z-10 mt-2 max-h-[70dvh] w-[180px] max-w-[calc(100vw-32px)] overflow-y-auto rounded-md border border-on-dominant/20 bg-dominant p-[8px] text-on-dominant">
-    <span lang="{{ site.Language.Lang }}" aria-current="true" class="flex min-h-11 items-center rounded-md px-3 py-2 font-semibold wrap-anywhere underline underline-offset-4">{{ site.Language.LanguageName | default site.Language.Lang }}</span>
+    <span lang="{{ site.Language.Lang }}" aria-current="true" class="flex min-h-11 items-center rounded-md px-3 py-2 font-semibold wrap-anywhere underline underline-offset-4">{{ site.Language.Label | default site.Language.Lang }}</span>
     {{ range . }}
-    <a href="{{ if hugo.IsMultihost }}{{ .Permalink }}{{ else }}{{ .RelPermalink }}{{ end }}" lang="{{ .Language.Lang }}" hreflang="{{ .Language.LanguageCode | default .Language.Lang }}" class="flex min-h-11 items-center rounded-md px-3 py-2 wrap-anywhere hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant">{{ .Language.LanguageName | default .Language.Label | default .Language.Lang }}</a>
+    <a href="{{ if hugo.IsMultihost }}{{ .Permalink }}{{ else }}{{ .RelPermalink }}{{ end }}" lang="{{ .Language.Lang }}" hreflang="{{ .Language.Locale | default .Language.Lang }}" class="flex min-h-11 items-center rounded-md px-3 py-2 wrap-anywhere hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant">{{ .Language.Label | default .Language.Lang }}</a>
     {{ end }}
   </nav>
 </details>
