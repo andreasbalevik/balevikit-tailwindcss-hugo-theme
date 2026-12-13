@@ -6,7 +6,11 @@
 {{ $label := .label }}
 {{ $description := .description }}
 {{ $mobileBg := .mobileBackground | default "secondary" }}
-{{ $gradient := .gradient | default "from-secondary/90 via-secondary/65 to-transparent" }}
+{{/* The scrim must stay at alpha >= 0.67 over the whole panel to keep white text
+     at 4.5:1 even over a white image. The fade to transparent is therefore
+     pushed into the 8rem band above the panel, matching the -top-32 below: the
+     via stop sits exactly at the panel top at any panel height. */}}
+{{ $gradient := .gradient | default "from-secondary/90 via-secondary/72 via-[calc(100%_-_8rem)] to-transparent" }}
 {{ $alwaysOverlay := .alwaysOverlay | default false }}
 {{ $showTags := .showTags | default false }}
 {{ $showVardeBadge := .showVardeBadge | default false }}

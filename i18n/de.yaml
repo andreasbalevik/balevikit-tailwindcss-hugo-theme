@@ -12,6 +12,8 @@
   translation: "Geh zurück"
 - id: page-not-found
   translation: "Seite nicht gefunden"
+- id: phone
+  translation: "Telefon"
 - id: email
   translation: "Email"
 - id: scrollToTop
