@@ -69,8 +69,8 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 - Behold produksjonsvalidering, inkludert skjema-, URL- og kontrastvalidering. Hugo-bygg er ikke tester og skal fortsatt brukes.
 - Konsument: `hugo --minify` fra prosjektroten må bygge uten feil og generere faktisk utility-CSS.
 - Temarepo: `npm ci`, `npm run dev`, `npm run build`. Demoen bruker ekte header/footer og kjøres fra exampleSite.
-- Verifiser UI-endringer i en faktisk nettleser med tilgjengelige nettleserverktøy, uten å innføre en testrigg i prosjektet. Se etter lesbare linjelengder, tydelig hierarki og luft med faktisk innhold på mobil og desktop, inkludert 320px. Kontroller også zoom, tastatur/fokus, uten JS og faktisk kontrast der endringen berører dette.
-- Hvis nettleserverifisering ikke kan gjennomføres eller ikke dekker hele endringen, be brukeren kontrollere resten manuelt. Oppgi sider, skjermbredder, handlinger og forventet resultat. Ikke lever bare en merknad om manglende nettleser.
+- Brukeren verifiserer UI-endringer manuelt i nettleser. Bruk nettleserverktøy bare når brukeren ber om det.
+- Oppgi hva brukeren bør kontrollere, med relevante sider, skjermbredder, handlinger og forventede resultater. Ta med tastatur/fokus, zoom, uten JS og kontrast der endringen berører dette.
 - Skill bygg, kildekontroll og faktisk nettleserverifisering. Ikke påstå visuell godkjenning eller kontroller som ikke er utført.
 - Ved oppsett av konsumentprosjekter: legg samme regel om ingen tester og nettleser-/manuell verifisering i prosjektets egne Copilot-/agentinstruksjoner, som vist i README.
 - Minste støttede Hugo-versjon er 0.160.1, verifisert med extended 0.160.1, Node 26.4.0 og Tailwind/CLI 4.2.2.

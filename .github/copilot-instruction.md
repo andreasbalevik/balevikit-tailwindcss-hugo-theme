@@ -39,6 +39,6 @@ Bruk `DESIGN.md` for visuell retning, [writing-content.md](../writing-content.md
 - Gjør bare bestilte endringer. Gjenbruk før nybygg og bevar kundedata/arbeidsflyt.
 - Demo: `npm run dev`, `npm run build` fra temaroten. Konsument: `hugo --minify` fra prosjektroten.
 - Ikke skriv eller behold automatiserte tester av noe slag i temaet, exampleSite eller konsumentprosjektene. Ikke legg til testfiler, testfixtures, testskript, selvtester eller testrigger. Behold Hugo-bygg og produksjonsvalidering.
-- Verifiser UI-endringer i en faktisk nettleser på mobil og desktop, inkludert 320 px, tastatur/fokus, zoom, uten JS og kontrast der det er relevant. Bruk tilgjengelige nettleserverktøy uten å innføre en testrigg.
-- Hvis du ikke kan verifisere i nettleser, be brukeren kontrollere manuelt og oppgi hvilke sider, skjermbredder, handlinger og forventede resultater som må sjekkes. Skill bygg, kildekontroll og faktisk visuell godkjenning; ikke påstå kontroller du ikke har utført.
+- Brukeren sjekker UI-endringer manuelt i nettleser. Bruk nettleserverktøy bare på forespørsel, og oppgi relevante sider, skjermbredder, handlinger og forventede resultater for brukerens kontroll. Ta med tastatur/fokus, zoom, uten JS og kontrast der endringen berører dette.
+- Skill bygg, kildekontroll og faktisk visuell godkjenning; ikke påstå kontroller du ikke har utført.
 - Ved oppsett av et konsumentprosjekt: legg disse verifiseringsreglene i prosjektets egne Copilot-/agentinstruksjoner, som vist i README. Ikke gjeninnfør generator eller kompatibilitetsmatrise for dette enkle temaet.

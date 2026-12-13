@@ -304,7 +304,7 @@ Design for både små og store skjermer fra starten. **WCAG 2.2 AA er kvalitetsm
 
 ### 10. Kvalitetskontroll
 
-Vurder hele siden før designet ferdigstilles. Ved visuelle endringer, mål sammenlignbare avstander, kanter og padding i nettleseren, og angi konkrete avvik når elementer som bør samsvare, ikke gjør det.
+Vurder hele siden før designet ferdigstilles. Ved visuelle endringer, be brukeren kontrollere avstander, kanter og padding. Hvis brukeren ber deg om nettleserkontroll, mål sammenlignbare elementer og angi konkrete avvik.
 
 1. Har siden en tydelig visuell og innholdsmessig rød tråd?
 2. Er det umiddelbart klart hva virksomheten tilbyr?
@@ -405,7 +405,7 @@ Palettkontrollen er ingen garanti for lokale komponenter, CSS-overstyringer, gje
 2. Gjenbruk temaets partials før ny markup; legg bare kundespesifikt innhold lokalt.
 3. Bruk Tailwind-utilities, ikke et nytt designsystem eller nye konfiglag.
 4. Ikke skriv eller behold automatiserte tester, testskript eller testrigger i temaet eller konsumentprosjektene. Behold produksjonsvalidering og bygg med `npm run build`.
-5. Verifiser UI-endringer i en faktisk nettleser: berørte brukerflyter, mobil og desktop, tastatur, fokus, zoom, uten JS og kontrast der det er relevant. Hvis du ikke kan gjøre kontrollen selv, be brukeren sjekke manuelt med konkrete sider, skjermbredder og handlinger. Ikke bygg en kompatibilitetsmatrise for vanlig innholdsarbeid.
+5. Brukeren kontrollerer UI-endringer manuelt i nettleser. Bruk nettleserverktøy bare på forespørsel, og oppgi relevante sider, skjermbredder og handlinger for brukerens kontroll. Ta med tastatur, fokus, zoom, uten JS og kontrast der endringen berører dette.
 6. Skill bygg og kildekontroll fra faktisk visuell/hjelpemiddelbasert godkjenning. Ikke påstå kontroller du ikke har utført.
 
 `exampleSite/` viser ekte header/footer, palett-/fontvalg og lesbar prosa, delt i tre menypunkter: **Innhold** (en eksempelartikkel med bare tekst som viser typografi, overskriftsnivåer og tekstelementer sammen), **Komponenter** (komponentbibliotek: komponenter brukt i minst to prosjekter, hver navngitt og vist i ramme; hero er sidens egen `h1`) og **Bilder** (preset, egendefinerte størrelser, bredder, karusell og brytpunkter). I komponentbiblioteket skal hver variant vises i en egen avgrenset flate med bakgrunn og en kort beskrivelse, slik at alternativene er lette å skille. Det er et lite arbeidsverksted, ikke et komponentrammeverk.

@@ -808,8 +808,8 @@ Keep the principles in the theme; reference them rather than copying them. Do no
 
 - Do not write or keep automated tests of any kind in the theme, exampleSite or consuming Hugo projects. This includes test files, fixtures, scripts, self-tests and test frameworks.
 - Keep Hugo production builds and production validation intact. A successful build does not establish visual correctness.
-- Verify UI changes in a real browser using available browser tools, without adding project test infrastructure. Check affected flows on mobile and desktop, including keyboard/focus, zoom, no-JavaScript behavior and contrast where relevant.
-- If browser verification is unavailable or incomplete, ask the user to check the remaining behavior manually. Specify pages, viewport widths, actions and expected results; do not merely report that a browser is missing.
+- The user checks UI changes manually in a browser. Use browser tools only when the user asks.
+- Explain what the user should check, including relevant pages, viewport widths, actions and expected results. Include keyboard/focus, zoom, no-JavaScript behavior and contrast where the change affects them.
 - Report builds, source inspection and actual browser verification separately. Never claim checks that were not performed.
 
 Add this instruction to the consuming project's `.github/copilot-instructions.md` and root `AGENTS.md`, alongside the writing-content instruction:
@@ -817,10 +817,10 @@ Add this instruction to the consuming project's `.github/copilot-instructions.md
 ```text
 Ikke skriv eller behold automatiserte tester, testskript, selvtester eller
 testrigger i dette Hugo-prosjektet eller temaet. Behold Hugo-bygg og
-produksjonsvalidering. Verifiser UI-endringer i en faktisk nettleser.
-Hvis du ikke kan gjøre det selv, be meg sjekke manuelt og oppgi konkrete
-sider, skjermbredder, handlinger og forventede resultater. Følg også
-verifiseringsreglene i themes/balevikit-tailwindcss-hugo-theme/AGENTS.md.
+produksjonsvalidering. Jeg sjekker UI-endringer manuelt i nettleser; bruk
+nettleserverktøy bare når jeg ber om det. Oppgi relevante sider,
+skjermbredder, handlinger og forventede resultater for min kontroll. Følg
+også verifiseringsreglene i themes/balevikit-tailwindcss-hugo-theme/AGENTS.md.
 ```
 
 ## Custom templates
