@@ -1,0 +1,6 @@
+{{- $schema := site.Params.schema | default dict -}}
+{{- $fragment := "organization" -}}
+{{- if $schema.localBusiness -}}
+  {{- $fragment = "localbusiness" -}}
+{{- end -}}
+{{- return (printf "%s#%s" site.BaseURL ($schema.businessFragment | default $fragment)) -}}

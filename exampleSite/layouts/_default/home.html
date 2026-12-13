@@ -21,15 +21,11 @@
       }}
         {{ $icon := .icon }}
         {{ with site.GetPage .path }}
-        <li>
-          <a href="{{ .RelPermalink }}" class="block h-full bg-white text-gray-900 wrap-anywhere border border-gray-200 rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-            {{ partial "components/icon.html" (dict "name" $icon "class" "size-8 shrink-0 text-primary mb-4") }}
-            <h3 class="text-title-lg text-balance mt-0 mb-3 text-gray-900">{{ .Title }}</h3>
-            {{ with .Description }}
-            <p class="text-body-md text-pretty mb-3">{{ . }}</p>
-            {{ end }}
-            <p class="text-label-lg text-primary mt-0 mb-0">{{ site.Params.areas_open_label }}</p>
-          </a>
+        <li class="flex">
+          {{ partial "components/card.html" (dict
+            "title" .Title "description" .Description "url" .RelPermalink
+            "icon" $icon "headingLevel" 3 "linkLabel" site.Params.areas_open_label
+          ) }}
         </li>
         {{ end }}
       {{ end }}

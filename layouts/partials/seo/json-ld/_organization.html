@@ -1,10 +1,11 @@
-{{ $hasOrganizationSignals := or site.Params.logo site.Params.email site.Params.phone site.Params.address site.Params.social site.Params.founder }}
-{{ if and .IsHome site.BaseURL site.Title $hasOrganizationSignals }}
+{{ if (partial "seo/json-ld/_rules.html" .).organization }}
+{{ $hasCoordinates := and (or site.Params.latitude (in (slice "0" "-0") (printf "%v" site.Params.latitude))) (or site.Params.longitude (in (slice "0" "-0") (printf "%v" site.Params.longitude))) }}
 <!-- ORGANIZATION -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": "{{ partial "seo/json-ld/_business-id.html" . }}",
   "url": "{{ site.BaseURL }}",
   "name": "{{ site.Title }}"{{ with site.Params.logo }}{{ with resources.Get . }},
   "logo": "{{ .Permalink }}"{{ end }}{{ end }}
@@ -16,14 +17,7 @@
     "contactType": "customer service"
   }
   {{ end }}{{ with site.Params.address }},
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "{{ . }}"{{ with site.Params.addressLocality }},
-    "addressLocality": "{{ . }}"{{ end }}{{ with site.Params.addressRegion }},
-    "addressRegion": "{{ . }}"{{ end }}{{ with site.Params.postalCode }},
-    "postalCode": "{{ . }}"{{ end }},
-    "addressCountry": "{{ site.Params.addressCountry | default "NO" }}"
-  }
+  "address": {{ partial "seo/json-ld/_address.html" . | jsonify | safeJS }}
   {{ end }}{{ with site.Params.social }}
     {{ $urls := slice }}{{ range . }}{{ $urls = $urls | append . }}{{ end }}
     {{ if $urls }},
@@ -34,7 +28,7 @@
     "@type": "Person",
     "name": "{{ . }}"
   }
-  {{ end }}{{ if and site.Params.latitude site.Params.longitude site.Params.areaServedRadius }},
+  {{ end }}{{ if and $hasCoordinates site.Params.areaServedRadius }},
   "areaServed": {
     "@type": "GeoCircle",
     "geoMidpoint": {

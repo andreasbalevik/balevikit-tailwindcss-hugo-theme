@@ -2,7 +2,11 @@
 {{ if index $schemaRules "organization" }}{{ partial "seo/json-ld/_organization.html" . }}{{ end }}
 {{ if index $schemaRules "website" }}{{ partial "seo/json-ld/_website.html" . }}{{ end }}
 {{ if index $schemaRules "siteNavigation" }}{{ partial "seo/json-ld/_sitenavigation.html" . }}{{ end }}
-{{ if index $schemaRules "localBusiness" }}{{ partial "seo/json-ld/_localbusiness.html" . }}{{ end }}
+{{ if index $schemaRules "localBusiness" }}
+  {{ partial "seo/json-ld/_localbusiness.html" . }}
+{{ else if and .IsHome (site.Params.schema | default dict).localBusiness (not site.Params.address) }}
+  {{ warnf "SEO: %s needs params.address for LocalBusiness. Skipping local markup." .Permalink }}
+{{ end }}
 {{ if index $schemaRules "faqPage" }}{{ partial "seo/json-ld/_faqpage.html" . }}{{ end }}
 {{ if index $schemaRules "webPage" }}{{ partial "seo/json-ld/_webpage.html" . }}{{ end }}
 {{ if index $schemaRules "product" }}{{ partial "seo/json-ld/_product.html" . }}{{ end }}

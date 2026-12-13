@@ -1,18 +1,14 @@
-{{ $localBusinessEnabled := false }}
-{{ with site.Params.schema }}
-  {{ if .localBusiness }}
-    {{ $localBusinessEnabled = true }}
-  {{ end }}
-{{ end }}
-{{ $hasBusinessSignals := or site.Params.email site.Params.phone site.Params.address (and site.Params.latitude site.Params.longitude) site.Params.priceRange site.Params.hasMap site.Params.logo }}
+{{ if not site.Params.address }}
+  {{ warnf "SEO: %s needs params.address for LocalBusiness. Skipping local markup." .Permalink }}
+{{ else if and .IsHome site.Title }}
 {{ $description := .Page.Params.description | default site.Params.description }}
-{{ if and .IsHome $localBusinessEnabled $hasBusinessSignals }}
+{{ $hasCoordinates := and (or site.Params.latitude (in (slice "0" "-0") (printf "%v" site.Params.latitude))) (or site.Params.longitude (in (slice "0" "-0") (printf "%v" site.Params.longitude))) }}
 <!-- LOCAL BUSINESS SCHEMA -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  "@id": "{{ site.BaseURL }}#localbusiness",
+  "@id": "{{ partial "seo/json-ld/_business-id.html" . }}",
   "name": "{{ site.Title }}",
   "url": "{{ site.BaseURL }}",
   "inLanguage": "{{ site.Language.Locale | default .Lang | default "en" }}"{{ with $description }},
@@ -40,15 +36,8 @@
   {{ end }}{{ with site.Params.phone }},
   "telephone": "{{ . }}"{{ end }}{{ with site.Params.email }},
   "email": "{{ . }}"{{ end }}{{ with site.Params.address }},
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "{{ . }}"{{ with site.Params.addressLocality }},
-    "addressLocality": "{{ . }}"{{ end }}{{ with site.Params.addressRegion }},
-    "addressRegion": "{{ . }}"{{ end }}{{ with site.Params.postalCode }},
-    "postalCode": "{{ . }}"{{ end }},
-    "addressCountry": "{{ site.Params.addressCountry | default "NO" }}"
-  }
-  {{ end }}{{ if and site.Params.latitude site.Params.longitude }},
+  "address": {{ partial "seo/json-ld/_address.html" . | jsonify | safeJS }}
+  {{ end }}{{ if $hasCoordinates }},
   "geo": {
     "@type": "GeoCoordinates",
     "latitude": "{{ site.Params.latitude }}",
@@ -57,12 +46,12 @@
   {{ end }}{{ with site.Params.openingHours }},
   "openingHoursSpecification": {
     "@type": "OpeningHoursSpecification",
-    "dayOfWeek": {{ .dayOfWeek | jsonify }},
+    "dayOfWeek": {{ .dayOfWeek | jsonify | safeJS }},
     "opens": "{{ .opens }}",
     "closes": "{{ .closes }}"
   }
   {{ end }}{{ with site.Params.priceRange }},
-  "priceRange": "{{ . }}"{{ end }}{{ if and site.Params.latitude site.Params.longitude site.Params.areaServedRadius }},
+  "priceRange": "{{ . }}"{{ end }}{{ if and $hasCoordinates site.Params.areaServedRadius }},
   "areaServed": {
     "@type": "GeoCircle",
     "geoMidpoint": {

@@ -14,20 +14,10 @@
 
   <ul role="list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 list-none p-0 m-0">
     {{ range .Pages }}
-    <li>
-      <a href="{{ .Permalink }}" class="block h-full bg-white text-gray-900 wrap-anywhere border border-gray-200 rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow">
-        <h2 class="text-title-lg text-balance mt-0 mb-3 text-gray-900">
-          {{ .Title }}
-        </h2>
-        {{- with .Params.description }}
-        <p class="text-body-md text-pretty mb-3">{{ . }}</p>
-        {{- end }}
-        {{- if not .Date.IsZero }}
-        <p class="text-label-sm text-gray-700">
-          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format "2. January 2006" }}</time>
-        </p>
-        {{- end }}
-      </a>
+    <li class="flex">
+      {{ partial "components/card.html" (dict
+        "title" .Title "description" .Params.description "date" .Date "url" .Permalink
+      ) }}
     </li>
     {{ end }}
   </ul>

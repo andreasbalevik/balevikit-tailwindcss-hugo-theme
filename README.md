@@ -46,8 +46,8 @@ The scripts run **inside exampleSite**, so Tailwind reads that site's `hugo_stat
 
 The demo is split into three areas in the main menu, in every language:
 
-- `/innhold/`: text and hierarchy on one page – typography specimens, the six production solutions in a table, and the recurring patterns (unit list → detail, price/options as data, FAQ, article with byline, contact → confirmation, credited images, multilingual structure).
-- `/komponenter/`: shared hero variants, icons and form field styles, each shown with a short explanation. The image-panel hero also provides the page's only `h1`.
+- `/innhold/`: a text-only example article showing typography, heading levels and text elements together.
+- `/komponenter/`: shared hero and card variants, icons and form field styles, each shown with a short explanation. The image-panel hero also provides the page's only `h1`.
 - `/bilder/`: the same photo in every image preset, custom sizes and container widths, the carousel, alt-text/loading variants, and the breakpoint sources. In development the breakpoint indicator strip is enabled (`showBreakpointIndicator`), so the active breakpoint is visible while resizing.
 
 Language profiles on the homepages (the three areas exist in all three languages):
@@ -55,7 +55,6 @@ Language profiles on the homepages (the three areas exist in all three languages
 - `/`: fjord palette, system sans, two actions, three mixed footer columns.
 - `/en/`: earth palette, serif headings, no actions, two columns.
 - `/de/`: unconfigured default profile, one action, one column.
-- Contact pages show the active menu and links to translations of that same page.
 
 Read [DESIGN.md](DESIGN.md) for the shared visual rules and customer freedom.
 
@@ -192,6 +191,45 @@ Optional `primary` and `secondary` actions contain `label` and `url`; URLs are v
 
 Images use `components/images/image.html` with the `hero` preset, responsive WebP/JPEG sources and eager loading by default. Check image crops and text contrast against the actual background. Existing calls to `components/hero/image.html` and `components/hero/banner.html` remain supported.
 
+## Cards
+
+Use `components/card.html` for a heading and short description, optionally with an image above the text or a decorative Heroicon beside the heading:
+
+```go-html-template
+{{ partial "components/card.html" (dict
+    "page" .
+    "src" "images/example.jpg"
+    "alt" "A boat on the fjord"
+    "title" "Fishing trips"
+    "description" "Explore trips on the fjord."
+    "url" (relLangURL "trips/")
+    "headingLevel" 3
+) }}
+```
+
+`title` is required. Omit `src` for a text-only card, or use `icon` with a Heroicon name instead of `src`. Set `alt` to describe an informative image, or to an empty string when it is decorative. Pass `page` for page-bundle images. Images use the `card` preset and lazy loading; a missing image produces a Hugo warning. The heading defaults to `h2`; choose `headingLevel` from 2–6 to fit the page hierarchy.
+
+Omit `url` for a non-interactive card. URLs accept relative paths and `http`, `https`, `tel` and `mailto` schemes. With `url`, the heading is a link and the entire card is its click target; do not put other interactive controls inside it. Optional `linkLabel` adds a visible action cue, and `date` accepts a Hugo date.
+
+For custom content, use the card as a Hugo partial decorator and set `content` to `true`:
+
+```go-html-template
+{{ with partial "components/card.html" (dict
+    "content" true
+    "title" "Fishing trips"
+    "url" (relLangURL "trips/")
+    "linkLabel" "Explore trips"
+) }}
+  <div class="p-6">
+    <h3 class="text-title-lg mt-0">{{ .title }}</h3>
+    <p>Explore trips on the fjord.</p>
+    <ul class="list-disc pl-5 mb-0"><li>Guided trips</li><li>Equipment included</li></ul>
+  </div>
+{{ end }}
+```
+
+The block supplies all content and its layout, including any heading, image, icon, price or badge. Pass everything the block needs in the dictionary: the block receives that dictionary as its context and cannot use variables from the surrounding template. Use the theme's image and icon partials where appropriate. `title` is required and identifies a linked card for assistive technology; include a matching visible heading in the block. For linked custom cards, `linkLabel` is required and appears with an arrow; one link wraps the whole card. Do not add other links, buttons, form controls or elements with `tabindex` inside it. Omit `url` for a card without a whole-card link; its content can have independent actions. Standard content parameters such as `src`, `icon`, `description`, `date` and `headingLevel` do not render automatically in custom-content mode. Check colours and contrast if you override the theme.
+
 ## Icons
 
 Use the theme partial rather than copying SVG markup into consumer templates.
@@ -213,6 +251,8 @@ Use 20–24px icons next to actions, 28px next to an option heading, and 40px fo
 The theme no longer provides `components/byline.html`, `components/faq.html`, `components/format/price.html`, `components/section-heading.html`, `components/statement-band.html` or `components/patterns/graph-paper.html`. If your site uses one, copy the partial from the previous theme version into the same path under your site's `layouts/partials/` before upgrading, or replace its calls. Copy any dependencies your site needs too; Graph Paper also needs `assets/patterns/graph-paper.svg`.
 
 If you keep Graph Paper, retain its visible linked attribution: Graph Paper by Steve Schoger / [Hero Patterns](https://heropatterns.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); colour and opacity adapted. The pattern is not MIT-licensed theme code.
+
+The old partials under `components/images/deprecated/` have also been removed. Replace image calls with `components/images/image.html` and carousel calls with `components/images/carousel.html`. Their arguments and crops differ from the old partials; check the new partials' usage and review the images after upgrading.
 
 ## Configuration
 
@@ -343,7 +383,7 @@ One deferred `assets/js/theme.js` owns the mobile menu, language selector, back-
 
 The back-to-top control is a native link to the focusable `#main-content` target and uses a local Heroicon. It works without JavaScript and external icon scripts. JavaScript hides it near the top, except while it has keyboard focus; native navigation and CSS handle scrolling and reduced motion.
 
-`theme.js` contains only JavaScript that is part of the theme. Site-specific JavaScript, such as booking modals, filters, custom galleries or native `<dialog>` handling, belongs in the site's own file (for example `assets/js/site.js`) loaded from the site's `layouts/partials/custom-script.html`. Do not override `layouts/partials/utils/js.html` or put site logic in `theme.js`. The theme's fullscreen carousel never controls `<dialog>` elements.
+`theme.js` contains only JavaScript that is part of the theme. Site-specific JavaScript, such as booking modals, filters, custom galleries or native `<dialog>` handling, belongs in the site's own file (for example `assets/js/site.js`) loaded from the site's `layouts/partials/custom-script.html`. Do not override `layouts/partials/utils/js.html` or put site logic in `theme.js`. The theme's fullscreen carousel controls only its own `<dialog>` elements.
 
 ## Footer
 
@@ -434,13 +474,42 @@ The optional local `layouts/partials/components/footer-note.html` receives a dic
 The theme automatically generates Schema.org structured data, but only when the page and its data actually make sense for the schema type. A central rule layer decides which schemas are eligible before any JSON-LD partial is rendered.
 
 
+### Launch a business site
+
+1. Set the public HTTPS `baseURL` and use the business name as `title`. Write a homepage heading and introduction that explain what customers can get, where you serve them and how to get in touch. Link directly to the main offers.
+2. Fill in the contact fields below using the same details customers see on the page. Only include official profiles. For a physical location, set `params.schema.localBusiness = true` and supply the public address. Use `streetAddress` for the street alone if `address` also includes directions or a country.
+3. Give each important page a distinct `title`, `description` and a relevant photo in `images` with `src` and `alt`. Set `params.ogImage` and `params.ogImageAlt` for pages without a photo. Use `seoTitle` when the visible heading needs more context in search.
+4. Build with `hugo --minify`. Review SEO warnings for missing page images, missing titles or descriptions, missing local addresses and production homepages marked noindex. Inspect the generated canonical, robots, language links and sitemap before publishing. Check the deployed URL in Search Console and track queries, clicks and enquiries for each important page.
+
+The theme links the website and its publisher through a shared business ID. If a local template already uses an ID like `https://example.org/#verksemd`, set `businessFragment = "verksemd"` under `[params.schema]` to preserve it. Use the same fragment across languages. If you override `seo/json-ld/_organization.html`, emit an Organization with an `@id` from `partial "seo/json-ld/_business-id.html" .` whenever the organization rule is enabled; otherwise the website's publisher reference can point to a missing entity.
+
+### Add a service
+
+Start with a visible description of the service, who it helps, terms and a booking link. Create a dedicated page when customers need enough detail to justify one. Set `service: true` in that page's front matter and append this optional snippet to the project's `layouts/partials/custom-script-head.html`. Keep any existing code in that file.
+
+```go-html-template
+{{ if and .IsPage .Params.service .Description }}
+  {{ $service := dict
+    "@context" "https://schema.org"
+    "@type" "Service"
+    "name" .Title
+    "description" .Description
+    "url" .Permalink
+    "provider" (dict "@type" "Organization" "@id" (partial "seo/json-ld/_business-id.html" .) "name" site.Title)
+  }}
+  <script type="application/ld+json">{{ $service | jsonify | safeJS }}</script>
+{{ end }}
+```
+
+Use this example when the homepage identifies the provider. If your site already emits Service data, keep just one implementation. For accommodation or events, use the same extension point with fields specific to the visible listing.
+
 ### Available schemas
 
 | Schema | When rendered | Configuration |
 |--------|--------------|---------------|
 | `Organization` | Homepage only, when the site has org data (logo, contact info, address, social profile, or founder) | `title`, `baseURL` and relevant `[params]` |
 | `WebSite` | Homepage only, when `title` and `baseURL` are set | `title`, `baseURL`, optional `params.description` |
-| `LocalBusiness` | Homepage only, when `[params.schema].localBusiness = true` and business signals are present | `params.schema.localBusiness = true` + contact/business data |
+| `LocalBusiness` | Homepage only, when `[params.schema].localBusiness = true` and a public address is set in the default template | `params.schema.localBusiness = true` + contact/business data |
 | `FAQPage` | Pages with at least one `faq` item with both `question` and `answer` | `faq` in front matter |
 | `WebPage` | Regular single pages outside `blog_section` and `product_section`, with `description` or `summary` | page front matter |
 | `Article` | Single pages where article schema is explicitly enabled and the page has `description` or `summary` | `article: true` or `schema.article: true` |
@@ -578,6 +647,7 @@ title: "Standard website"
 description: "2–5 pages with custom design."
 product_info:
   sku: "WEB-STD-01"
+  brand: "Example Studio"
   priceValidUntil: "2027-12-31"
   prices:
     - price: "5000"
@@ -587,6 +657,8 @@ aggregateRating:
   reviewCount: "12"
 ---
 ```
+
+Use the actual product brand. Older versions assumed the site name. Set `product_info.brand` explicitly to keep it. Set `params.currency` if prices use a currency other than NOK. Enter amounts without currency symbols or thousands separators. One price produces an `Offer`, multiple offers produce an `AggregateOffer`, and an empty list omits pricing. Only include offers and reviews customers can see. Model distinct variants separately.
 
 For domain-specific types like `TouristTrip`, override `_product.html` locally in your project.
 

@@ -1,94 +1,60 @@
 ---
 title: "Innhold"
-description: "Typografi og hierarki, og mønstrene fra de virkelige Hugo-løsningene – samlet på én side: kun det som brukes på minst to sider."
+description: "En eksempelinnholdsside som viser typografi og innholdselementer i sammenheng."
+layout: "single"
 date: 2026-12-10
 lastmod: 2026-12-10
 author: "Eksempelforfatter"
 ---
-Denne siden er hele innholdsboken: tekst, hierarki og mønstrene fra løsningene. Den bruker temaets standardmal for seksjoner, uten egendefinerte oppsett – samme mal som gir oversiktene på [Komponenter](/komponenter/) og [Bilder](/bilder/) sin resten av rammen.
 
-Hierarkiet er bevisst enkelt, så leseren alltid vet hvor hun er:
+En god innholdsside hjelper leseren å finne fram. Her ser du hvordan overskrifter, tekst, lister og andre elementer fungerer sammen i temaets vanlige artikkelmal.
 
-1. Siden har én hovedoverskrift (`h1`) fra malen.
-2. Hver naturlig del av teksten får en overskrift på nivå to (`h2`) – som «Typografi i praksis» under.
-3. Underseksjoner bruker nivå tre og fire (`h3`, `h4`) – aldri som pynt, kun når teksten faktisk går dypere.
+## Start med det viktigste
 
-Brødtekst og overskrifter bruker samme navngitte typeroller overalt. Lengre tekstblokker holdes i en smal, sentrert lesekolonne, mens tabeller og seksjonsflater kan bruke hele bredden.
+Gi leseren svaret tidlig, og bruk resten av siden til å utdype. **Fet tekst** kan løfte fram et viktig poeng, mens *kursiv tekst* gir en mer diskret fremheving. En [lenke til bildedemoen](/bilder/) viser hvor leseren kan finne mer informasjon.
 
-## Typografi i praksis
+### Del inn teksten
 
-Et vanlig avsnitt er kort nok til å leses i ett åndedrag, men langt nok til at setningene kan bygge på hverandre. **Uthevet tekst** viser hva som er viktigst, mens *kursiv tekst* gir roligere fremheving. En [lenke til kontaktsiden](/kontakt/) er alltid understreket, så den er gjenkjennelig også uten farger.
+Overskrifter viser hvordan innholdet henger sammen. Bruk en punktliste når flere ting hører til samme tema:
 
-### Lister samler det som hører sammen
+- Skriv én tanke i hvert punkt.
+- La punktene ha nok plass til å brytes over flere linjer når det er nødvendig.
+- Bruk lenker der leseren kan gå videre.
 
-- Første punkt får plass til en hel tanke.
-- Andre punkt viser at punktene kan brytes over linjer uten at avstanden forsvinner.
-- Tredje punkt holder samme ro og samme innrykk.
+#### Gå dypere ved behov
 
-1. Nummererte lister passer til rekkefølger og steg.
-2. Rekkefølgen skal tåles å leses høyt.
+Under en overskrift på nivå tre kan nivå fire samle detaljer som hører til samme del.
 
-> Et blokksitat brukes når noen andre har sagt det viktigste, eller når ett poeng fortjener en pause. Det skal fortsatt være en del av teksten rundt.
+##### Samle detaljene
 
-Kort kode, for eksempel `hugo --minify`, står midt i setningen. En hel kodeblokk får egen linje:
+Nivå fem kan brukes når en detalj trenger en egen underdeling.
+
+###### Den minste underdelingen
+
+Nivå seks er det siste overskriftsnivået. Bruk det bare når innholdet faktisk trenger så mange nivåer.
+
+## Gjør informasjonen lett å bruke
+
+En nummerert liste passer når rekkefølgen betyr noe:
+
+1. Finn ut hva leseren trenger svar på.
+2. Samle informasjonen i en naturlig rekkefølge.
+3. Les siden gjennom og fjern gjentakelser.
+
+> God struktur gjør det enklere å finne fram, både når man leser hele siden og når man skanner den.
+
+En tabell kan sammenligne korte opplysninger:
+
+| Element | Bruk |
+| --- | --- |
+| Overskrift | Viser strukturen |
+| Liste | Samler punkter |
+| Lenke | Leder videre |
+
+Kort kode som `hugo --minify` kan stå i et avsnitt. Et lengre eksempel får en egen kodeblokk:
 
 ```text
-{{ partial "components/prose-content.html" . }}
+hugo --minify
 ```
 
-#### Nivå fire: detaljer under et nivå tre
-
-Nivå fire er siste nivå som fortsatt har plass i hierarkiet på vanlige sider. Det brukes til virkelige detaljer, aldri til småetiketter. Et temaavbrudd under markerer et naturlig skifte:
-
----
-
-Teksten fortsetter rolig etterpå, uten ny overskrift. Det er hele poenget med hierarkiet: overskriftene viser strukturen, avsnittene forklarer den, og listene samler det som hører sammen.
-
-## Våre Hugo-løsninger
-
-Seks nettsteder, samme tema – med ulike innholdsmodeller og skjema. Tabellen viser hva temaet faktisk brukes til i drift.
-
-| Løsning | Hva den er | Innholdsmodeller | Skjema og tilpasninger |
-| --- | --- | --- | --- |
-| Balevik IT | Egen konsulentside | Tjenester, referanser, kontakt, takk | `LocalBusiness`, `FAQPage`; forsiden satt sammen av seksjons-partials |
-| Leikanger Auto | Verksted og bilutleie | Tjenester som liste, utleigealternativer, om oss, kontakt | `LocalBusiness`, `FAQPage`, `ItemList`; egne partials for skjema og pris |
-| Fjord Apartments | Ferieleiligheter, tre språk | Leiligheter (enheter), aktiviteter, info | `LocalBusiness` (lokal override), `ItemList`; bildelister i frontmatter |
-| Balestrand Fjord Angling | Opplevelser som bookes | Activities, Inspirations, logbook, tags | `Product`, `BlogPosting`, `ItemList`; egne booking-partials og `llms.txt` |
-| Sognefjord Angling | Guider og aktiviteter på engelsk | Guider, aktiviteter, reiseinfo | `Article` pluss egne skjemaer for rute og valg; bilder med kilde og lisens |
-| Leikanger skyttarlag | Klubbside med verktøy | Forside, handlekorg, eksport, logg | Ingen skjema – JS-sider med eget oppsett og nettstedets eget skript |
-
-## Mønstre som brukes igjen
-
-Bare mønstre som finnes på minst to sider i løsningene, er med her og i komponentbiblioteket. Resten er fjernet – hellere én tydelig referanse enn femton halvgode eksempler.
-
-### Enhet: liste før detaljside
-
-Leiligheter, aktiviteter, tjenester og biler samles først som kort i en liste, deretter åpnes enheten. Detaljsiden bruker temaets hero, prosa og galleri. Prinsippet gjelder Fjord Apartments, Balestrand og Leikanger Auto – og er samme kortmønster som seksjonsoversiktene i demoen.
-
-### Pris og alternativer er data
-
-Pris per person, fra-priser og valgalternativer ligger i frontmatter – ikke i brødteksten, og aldri skrevet to steder. Slik kan samme tall brukes i kort, tabell og skjema. Balestrand (pris per person) og Leikanger Auto (fra-priser og alternativlister) bruker begge mønsteret.
-
-### FAQ er innhold og skjema samtidig
-
-Vanlige spørsmål ligger i frontmatter, rendres som `FAQPage`-skjema og kan vises på nettstedet. Brukt på Balevik ITs tjenesteside, Leikanger Auto og Fjord Apartments, pluss Balestrands aktivitet- og inspirasjonssider.
-
-### Artikkel med forfatter
-
-Inspirasjon og guider har forfatter, publisert- og oppdatertdato, og bilder med kreditert kilde og lisens. Balestrand bruker byline på fire sidetyper; Sognefjord Angling fører forfatter og gjennomgangsdato på guidene.
-
-### Kontakt fører til bekreftelse
-
-Forespørsel, bestilling eller melding går alltid til en egen bekreftelsesside (*Takk*, *Kvittering* eller *Forespørselsbekreftelse*). Brukt hos Balevik IT, Leikanger Auto og Balestrand. Flyten er beskrevet på [Kontakt](/kontakt/).
-
-### Bilder med alt-tekst og kilde
-
-Hvert bilde har beskrivende alt-tekst i frontmatter-listen, og guidebilder har i tillegg fotograf, lisens og tatt-dato. Bildene gjenbrukes mellom hero, galleri og kort med riktig beskjæring hver gang. Alle størrelsene finner du på [Bilder](/bilder/).
-
-### Flere språk, samme struktur
-
-Fjord Apartments driftes på norsk, engelsk og tysk med identisk frontmatter-struktur – kun tekster og alt-tekster oversettes. Språkvelgeren viser bare sidens faktiske oversettelser, akkurat som i demoen.
-
-## Grensen mellom tema og nettsted
-
-Lokale tilpasninger er bevisst små: ett overstyrt JSON-LD-skjema, en booking-partial, en egen listemal for én seksjon. Temaet eier fortsatt `baseof`, header, footer og bildepipe. Tung JavaScript – handlekurv, rutevalg og planlegging – ligger i nettstedets eget skript via `custom-script.html`. Temaets eget skript gjør kun det som hører til rammen: meny, språkvelger, til-toppen og karusell.
+På [Komponenter](/komponenter/) finner du flere av temaets gjenbrukbare deler.

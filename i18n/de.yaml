@@ -72,3 +72,9 @@
 
 - id: gallery
   translation: "Galerie"
+- id: updated
+  translation: "Aktualisiert"
+- id: published
+  translation: "Veröffentlicht"
+- id: date-format
+  translation: "2. Jan 2006"

@@ -1,0 +1,50 @@
+{{/* A card has one optional destination and no independent controls. */}}
+{{ if not .title }}
+  {{ errorf "components/card.html: title is required" }}
+{{ end }}
+{{ if and .content .url (not (strings.TrimSpace (default "" .linkLabel))) }}
+  {{ errorf "components/card.html: linkLabel is required for a linked card with custom content" }}
+{{ end }}
+
+<article class="not-prose relative w-full rounded-lg border border-gray-200 bg-white text-gray-900 shadow-sm wrap-anywhere {{ if .url }}hover:border-gray-700{{ end }}">
+  {{ if .content }}
+    {{ if .url }}
+      <a href="{{ partial "layout/link.html" .url }}" aria-label="{{ .linkLabel }} – {{ .title }}" class="block h-full text-gray-900 no-underline focus-visible:outline-2 focus-visible:outline-offset-4">
+        {{ templates.Inner . }}
+        <div class="px-6 pb-6 text-label-lg font-semibold"><span class="underline underline-offset-4">{{ .linkLabel }}</span> {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "inline-block size-5 align-middle") }}</div>
+      </a>
+    {{ else }}
+      {{ templates.Inner . }}
+    {{ end }}
+  {{ else }}
+  {{ $level := 2 }}
+  {{ if isset . "headingLevel" }}{{ $level = .headingLevel }}{{ end }}
+  {{ if not (in (slice 2 3 4 5 6) $level) }}
+    {{ errorf "components/card.html: headingLevel must be 2–6, got %v" $level }}
+  {{ end }}
+  {{ $level = int $level }}
+  {{ if and .src .icon }}
+    {{ errorf "components/card.html: use either src or icon, not both" }}
+  {{ end }}
+  {{ with .src }}
+    <div class="overflow-hidden rounded-t-lg">
+      {{ partial "components/images/image.html" (dict "page" $.page "src" . "alt" $.alt "preset" "card" "imgClass" "w-full h-auto object-cover") }}
+    </div>
+  {{ end }}
+  <div class="p-6">
+    <div class="flex items-center gap-3 mb-3">
+      {{ with .icon }}
+        {{ partial "components/icon.html" (dict "name" . "class" "size-8 shrink-0 text-primary") }}
+      {{ end }}
+      {{ printf "<h%d class=\"min-w-0 text-title-lg text-gray-900 text-balance mt-0 mb-0\">" $level | safeHTML }}
+        {{ with .url }}<a href="{{ partial "layout/link.html" . }}" {{ with $.linkLabel }}aria-label="{{ $.title }} – {{ . }}"{{ end }} class="underline underline-offset-4 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-4">{{ $.title }}</a>{{ else }}{{ .title }}{{ end }}
+      {{ printf "</h%d>" $level | safeHTML }}
+    </div>
+    {{ with .description }}<p class="text-base text-pretty mt-0 mb-0">{{ . }}</p>{{ end }}
+    {{ with .date }}
+      {{ if not .IsZero }}<p class="text-label-sm text-gray-700 mt-3 mb-0"><time datetime="{{ .Format "2006-01-02" }}">{{ . | time.Format "2. January 2006" }}</time></p>{{ end }}
+    {{ end }}
+    {{ if .url }}{{ with .linkLabel }}<p class="text-label-lg font-semibold mt-4 mb-0" aria-hidden="true">{{ . }} {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "inline-block size-5 align-middle") }}</p>{{ end }}{{ end }}
+  </div>
+  {{ end }}
+</article>

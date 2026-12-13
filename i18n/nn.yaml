@@ -57,3 +57,11 @@
 
 - id: home
   translation: "Heim"
+- id: updated
+  translation: "Oppdatert"
+- id: published
+  translation: "Publisert"
+- id: date-format
+  translation: "2. jan. 2006"
+- id: page-not-found
+  translation: "Sida finst ikkje"

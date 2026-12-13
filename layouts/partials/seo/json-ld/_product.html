@@ -32,15 +32,16 @@
   {{ $minPrice = index $prices 0 }}
   {{ $maxPrice = index $prices 0 }}
   {{ range $prices }}
-    {{ if lt .price $minPrice.price }}{{ $minPrice = . }}{{ end }}
-    {{ if gt .price $maxPrice.price }}{{ $maxPrice = . }}{{ end }}
+    {{ if lt (float .price) (float $minPrice.price) }}{{ $minPrice = . }}{{ end }}
+    {{ if gt (float .price) (float $maxPrice.price) }}{{ $maxPrice = . }}{{ end }}
   {{ end }}
 {{ end }}
 {{ if and .IsPage (eq .Section $productSection) $description (or .Params.product_info $productSchemaEnabled) }}
 {{ $images := slice }}
 {{ range .Page.Params.images }}
   {{ $imageURL := .src | absURL }}
-  {{ with resources.GetMatch .src }}
+  {{ $resource := $.Resources.GetMatch .src | default (resources.GetMatch .src) }}
+  {{ with $resource }}
     {{ $image := . }}
     {{ if gt .Width 1200 }}
       {{ $image = .Resize "1200x q82" }}
@@ -55,8 +56,10 @@
   "name" .Title
   "description" $description
   "url" .Permalink
-  "brand" (dict "@type" "Brand" "name" site.Title)
 }}
+{{ with .Page.Params.product_info.brand }}
+  {{ $product = merge $product (dict "brand" (dict "@type" "Brand" "name" .)) }}
+{{ end }}
 {{ with .Page.Params.product_info.sku }}
   {{ $product = merge $product (dict "sku" .) }}
 {{ end }}
@@ -64,14 +67,17 @@
   {{ $product = merge $product (dict "image" .) }}
 {{ end }}
 {{ if $hasPrices }}
-  {{ $offer := dict
-    "@type" "AggregateOffer"
-    "priceCurrency" (site.Params.currency | default "NOK")
-    "lowPrice" (string $minPrice.price)
-    "highPrice" (string $maxPrice.price)
-    "offerCount" (string (len $prices))
-    "url" $.Permalink
-  }}
+  {{ $offer := dict "priceCurrency" (site.Params.currency | default "NOK") "url" $.Permalink }}
+  {{ if eq (len $prices) 1 }}
+    {{ $offer = merge $offer (dict "@type" "Offer" "price" (string $minPrice.price)) }}
+  {{ else }}
+    {{ $offer = merge $offer (dict
+      "@type" "AggregateOffer"
+      "lowPrice" (string $minPrice.price)
+      "highPrice" (string $maxPrice.price)
+      "offerCount" (len $prices)
+    ) }}
+  {{ end }}
   {{ with $.Page.Params.product_info.priceValidUntil }}
     {{ $offer = merge $offer (dict "priceValidUntil" .) }}
   {{ end }}

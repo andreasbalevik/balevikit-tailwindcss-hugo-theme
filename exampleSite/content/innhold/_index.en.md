@@ -1,40 +1,60 @@
 ---
 title: "Content"
-description: "Typography, hierarchy and the patterns from our Hugo solutions – summarised on one page, only what is used on at least two pages."
+description: "An example content page showing typography and content elements together."
+layout: "single"
 date: 2026-12-10
 lastmod: 2026-12-10
 author: "Example author"
 ---
-This page is the whole content book: text, hierarchy and the patterns from the solutions. It deliberately uses the theme's standard section template, without custom layouts.
 
-The hierarchy is simple, so readers always know where they are:
+A good content page helps readers find their way. Here you can see how headings, text, lists and other elements work together in the theme's standard article template.
 
-1. The page has one main heading (`h1`) from the template.
-2. Each natural part of the text gets a heading at level two (`h2`).
-3. Subsections use level three and four (`h3`, `h4`) – never as decoration, only when the text really goes deeper.
+## Start with what matters
 
-Body text and headings use the same named type roles everywhere. Longer text blocks stay inside a centred reading column, while tables and section surfaces can use the full width. Links are always underlined, so they are recognisable without colour.
+Give readers the answer early, then use the rest of the page to explain. **Bold text** can highlight an important point, while *italic text* adds subtler emphasis. A [link to the image demo](/en/bilder/) shows where readers can find out more.
 
-## Our Hugo solutions
+### Divide the text
 
-Six websites, one theme – with different content models and schemas. Only patterns used on at least two pages are included here and in the component library; the rest has been removed.
+Headings show how the content fits together. Use a bulleted list when several points belong to the same topic:
 
-| Solution | What it is | Content models | Schema and adaptation |
-| --- | --- | --- | --- |
-| Balevik IT | Own consultancy site | Services, references, contact, thanks | `LocalBusiness`, `FAQPage`; homepage composed of section partials |
-| Leikanger Auto | Workshop and car rental | Services as list, rental options, about, contact | `LocalBusiness`, `FAQPage`, `ItemList`; own form and price partials |
-| Fjord Apartments | Holiday apartments, three languages | Apartments (units), activities, info | `LocalBusiness` (local override), `ItemList`; image lists in front matter |
-| Balestrand Fjord Angling | Bookable experiences | Activities, Inspirations, logbook, tags | `Product`, `BlogPosting`, `ItemList`; own booking partials and `llms.txt` |
-| Sognefjord Angling | Guides and activities in English | Guides, activities, travel info | `Article` plus custom schemas for route and choice; images with credit and licence |
-| Leikanger skyttarlag | Club site with tools | Home, cart, export, log | No schema – JavaScript pages with their own layout and site script |
+- Keep each point to one idea.
+- Leave enough room for points to wrap onto more than one line when needed.
+- Use links to help readers continue.
 
-## Patterns that recur
+#### Go deeper when needed
 
-- **Unit: list before detail.** Apartments, activities, services and cars are collected as cards first, then opened on a detail page with the theme's hero, prose and gallery.
-- **Price and options are data.** Price per person, from-prices and choices live in front matter, so the same numbers can feed cards, tables and schema.
-- **FAQ is content and schema at once.** Questions in front matter render as `FAQPage` schema and can be displayed by the site.
-- **Article with author.** Inspiration and guides carry byline, published and updated dates, and images with credited source and licence.
-- **Contact leads to confirmation.** Every enquiry ends on its own confirmation page (Thanks, Receipt or Request confirmation).
-- **Several languages, same structure.** Fjord Apartments runs in Norwegian, English and German with identical front-matter structure; only texts and alt texts are translated.
+Under a level-three heading, level four can group details that belong to the same section.
 
-Local adaptations stay deliberately small: one overridden JSON-LD schema, a booking partial, a custom list template for one section. The theme still owns `baseof`, header, footer and the image pipeline. Heavy JavaScript lives in the site's own script via `custom-script.html`. The components behind these patterns are named on [Components](/en/komponenter/), and the images in every size on [Images](/en/bilder/).
+##### Group the details
+
+Level five can be used when a detail needs its own subdivision.
+
+###### The smallest subdivision
+
+Level six is the last heading level. Use it only when the content really needs that many levels.
+
+## Make information easy to use
+
+A numbered list works when the order matters:
+
+1. Find out what readers need to know.
+2. Arrange the information in a natural order.
+3. Read the page through and remove repetition.
+
+> Good structure makes it easier to find your way, whether you read the whole page or scan it.
+
+A table can compare short pieces of information:
+
+| Element | Use |
+| --- | --- |
+| Heading | Shows structure |
+| List | Groups points |
+| Link | Leads onward |
+
+Inline code such as `hugo --minify` can sit in a paragraph. A longer example gets its own code block:
+
+```text
+hugo --minify
+```
+
+Find more of the theme's reusable parts on [Components](/en/komponenter/).

@@ -42,6 +42,7 @@
     "name": "{{ site.Params.author | default site.Title }}"
   },
   "publisher": {
+    "@id": "{{ partial "seo/json-ld/_business-id.html" . }}",
     "@type": "Organization",
     "name": "{{ site.Title }}",
     "url": "{{ site.BaseURL }}"{{ with site.Params.logo }}{{ with resources.Get . }},

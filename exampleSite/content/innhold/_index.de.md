@@ -1,40 +1,60 @@
 ---
 title: "Inhalt"
-description: "Typografie, Hierarchie und die Muster aus unseren Hugo-Lösungen – auf einer Seite zusammengefasst, nur was auf mindestens zwei Seiten genutzt wird."
+description: "Eine Beispielseite, die Typografie und Inhaltselemente im Zusammenspiel zeigt."
+layout: "single"
 date: 2026-12-10
 lastmod: 2026-12-10
 author: "Beispielautorin"
 ---
-Diese Seite ist das ganze Inhaltsbuch: Text, Hierarchie und die Muster aus den Lösungen. Sie nutzt bewusst die Standard-Abschnittsvorlage des Themas, ohne eigene Layouts.
 
-Die Hierarchie ist einfach, damit Lesende immer wissen, wo sie sind:
+Eine gute Inhaltsseite hilft beim Lesen und Zurechtfinden. Hier sehen Sie, wie Überschriften, Text, Listen und andere Elemente in der normalen Artikelvorlage des Themes zusammenspielen.
 
-1. Die Seite hat eine Hauptüberschrift (`h1`) aus der Vorlage.
-2. Jeder natürliche Teil des Textes bekommt eine Überschrift der Ebene zwei (`h2`).
-3. Unterabschnitte nutzen Ebene drei und vier (`h3`, `h4`) – nie als Dekoration, nur wenn der Text wirklich tiefer geht.
+## Das Wichtigste zuerst
 
-Fließtext und Überschriften nutzen überall dieselben benannten Schriftrollen. Längere Textblöcke bleiben in einer zentrierten Lesespalte, während Tabellen und Bereichsflächen die volle Breite nutzen dürfen. Links sind immer unterstrichen, also auch ohne Farbe erkennbar.
+Geben Sie die Antwort früh und nutzen Sie den Rest der Seite für Erklärungen. **Fetter Text** kann einen wichtigen Punkt hervorheben, während *kursiver Text* eine dezentere Betonung bietet. Ein [Link zur Bilderdemo](/de/bilder/) zeigt, wo Lesende mehr erfahren können.
 
-## Unsere Hugo-Lösungen
+### Den Text gliedern
 
-Sechs Websites, ein Thema – mit unterschiedlichen Inhaltsmodellen und Schemas. Nur Muster, die auf mindestens zwei Seiten genutzt werden, sind hier und in der Komponentenbibliothek enthalten; der Rest wurde entfernt.
+Überschriften zeigen, wie die Inhalte zusammengehören. Eine Aufzählung eignet sich für mehrere Punkte zu einem Thema:
 
-| Lösung | Was sie ist | Inhaltsmodelle | Schema und Anpassung |
-| --- | --- | --- | --- |
-| Balevik IT | Eigene Beratungsseite | Leistungen, Referenzen, Kontakt, Dank | `LocalBusiness`, `FAQPage`; Startseite aus Abschnitts-Partialen zusammengesetzt |
-| Leikanger Auto | Werkstatt und Autovermietung | Leistungen als Liste, Mietoptionen, Über uns, Kontakt | `LocalBusiness`, `FAQPage`, `ItemList`; eigene Formular- und Preis-Partiale |
-| Fjord Apartments | Ferienwohnungen, drei Sprachen | Wohnungen (Einheiten), Aktivitäten, Info | `LocalBusiness` (lokale Überschreibung), `ItemList`; Bildlisten im Front Matter |
-| Balestrand Fjord Angling | Buchbare Erlebnisse | Activities, Inspirations, Logbook, Tags | `Product`, `BlogPosting`, `ItemList`; eigene Booking-Partiale und `llms.txt` |
-| Sognefjord Angling | Ratgeber und Aktivitäten auf Englisch | Ratgeber, Aktivitäten, Reiseinfo | `Article` plus eigene Schemas für Route und Auswahl; Bilder mit Quellenangabe und Lizenz |
-| Leikanger skyttarlag | Vereinsseite mit Werkzeugen | Start, Warenkorb, Export, Log | Kein Schema – JavaScript-Seiten mit eigenem Layout und eigenem Skript |
+- Formulieren Sie einen Gedanken pro Punkt.
+- Lassen Sie genug Platz, damit längere Punkte bei Bedarf über mehrere Zeilen laufen können.
+- Nutzen Sie Links, um weiterführende Informationen anzubieten.
 
-## Muster, die sich wiederholen
+#### Bei Bedarf ins Detail gehen
 
-- **Einheit: Liste vor Detail.** Wohnungen, Aktivitäten, Leistungen und Autos werden zuerst als Karten gesammelt und dann auf einer Detailseite mit Hero, Fließtext und Galerie des Themas geöffnet.
-- **Preis und Optionen sind Daten.** Preis pro Person, Ab-Preise und Auswahlmöglichkeiten liegen im Front Matter, sodass dieselben Zahlen Karten, Tabellen und Schema speisen können.
-- **FAQ ist Inhalt und Schema zugleich.** Fragen im Front Matter werden als `FAQPage`-Schema gerendert und können auf der Website angezeigt werden.
-- **Artikel mit Autor.** Inspiration und Ratgeber tragen Autorenzeile, Veröffentlichungs- und Aktualisierungsdatum sowie Bilder mit Quellenangabe und Lizenz.
-- **Kontakt führt zur Bestätigung.** Jede Anfrage endet auf einer eigenen Bestätigungsseite (Dank, Quittung oder Anfragebestätigung).
-- **Mehrere Sprachen, gleiche Struktur.** Fjord Apartments läuft auf Norwegisch, Englisch und Deutsch mit identischer Front-Matter-Struktur; nur Texte und Alt-Texte werden übersetzt.
+Unter einer Überschrift der dritten Ebene kann die vierte Ebene zusammengehörige Details sammeln.
 
-Lokale Anpassungen bleiben bewusst klein: ein überschriebenes JSON-LD-Schema, eine Booking-Partiale, eine eigene Listen-Vorlage für einen Bereich. Das Thema besitzt weiterhin `baseof`, Header, Footer und die Bildpipeline. Schweres JavaScript liegt im eigenen Skript der Website, geladen über `custom-script.html`. Die Komponenten hinter diesen Mustern sind auf [Komponenten](/de/komponenter/) benannt, die Bilder in jeder Größe auf [Bilder](/de/bilder/).
+##### Details zusammenfassen
+
+Die fünfte Ebene kann ein Detail weiter untergliedern.
+
+###### Die kleinste Unterteilung
+
+Die sechste Ebene ist die letzte Überschriftenebene. Nutzen Sie sie nur, wenn der Inhalt wirklich so viele Ebenen braucht.
+
+## Informationen nutzbar machen
+
+Eine nummerierte Liste eignet sich, wenn die Reihenfolge wichtig ist:
+
+1. Klären Sie, was Lesende wissen möchten.
+2. Ordnen Sie die Informationen in einer natürlichen Reihenfolge.
+3. Lesen Sie die Seite durch und entfernen Sie Wiederholungen.
+
+> Eine gute Struktur erleichtert die Orientierung, ob man die ganze Seite liest oder sie überfliegt.
+
+Eine Tabelle kann kurze Angaben vergleichen:
+
+| Element | Verwendung |
+| --- | --- |
+| Überschrift | Zeigt die Struktur |
+| Liste | Sammelt Punkte |
+| Link | Führt weiter |
+
+Kurzer Code wie `hugo --minify` kann im Absatz stehen. Ein längeres Beispiel bekommt einen eigenen Codeblock:
+
+```text
+hugo --minify
+```
+
+Weitere wiederverwendbare Teile des Themes finden Sie unter [Komponenten](/de/komponenter/).

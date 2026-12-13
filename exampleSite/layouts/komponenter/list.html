@@ -53,6 +53,64 @@
   </div>
 </section>
 
+<section aria-labelledby="demo-cards">
+  <div class="container">
+    <div class="max-w-3xl">
+      <p class="font-mono text-label-sm text-primary mb-2">components/card.html</p>
+      <h2 id="demo-cards" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.cards_title }}</h2>
+      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.cards_description }}</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+      {{ range slice
+        (dict "label" $demo.card_image "description" $demo.card_static_description "src" "images/example1.jpg")
+        (dict "label" $demo.card_image_link "description" $demo.card_link_description "src" "images/example1.jpg" "url" "#demo-icons")
+        (dict "label" $demo.card_icon "description" $demo.card_static_description "icon" "photo")
+        (dict "label" $demo.card_icon_link "description" $demo.card_link_description "icon" "photo" "url" "#demo-icons")
+        (dict "label" $demo.card_text "description" $demo.card_static_description)
+        (dict "label" $demo.card_text_link "description" $demo.card_link_description "url" "#demo-icons")
+      }}
+        <div class="rounded-lg bg-surface text-on-surface p-6 md:p-8">
+          <h3 class="text-title-lg text-on-surface mt-0 mb-2">{{ .label }}</h3>
+          <p class="mt-0 mb-6">{{ .description }}</p>
+          {{ partial "components/card.html" (dict
+            "page" $ "src" .src "alt" "" "icon" .icon "url" .url "headingLevel" 4
+            "title" $demo.card_example_title "description" $demo.card_example_description
+          ) }}
+        </div>
+      {{ end }}
+      {{ range slice
+        (dict "label" $demo.card_custom "description" $demo.card_static_description)
+        (dict "label" $demo.card_custom_link "description" $demo.card_link_description "url" "#demo-icons")
+      }}
+        <div class="rounded-lg bg-surface text-on-surface p-6 md:p-8">
+          <h3 class="text-title-lg text-on-surface mt-0 mb-2">{{ .label }}</h3>
+          <p class="mt-0 mb-6">{{ .description }}</p>
+          {{ with partial "components/card.html" (dict
+            "content" true "title" $demo.card_example_title "url" .url "linkLabel" $demo.card_custom_action
+            "page" $ "src" "images/example1.jpg" "icon" "photo" "exampleDescription" $demo.card_example_description
+            "itemOne" $demo.card_custom_item_one "itemTwo" $demo.card_custom_item_two
+          ) }}
+            <div class="overflow-hidden rounded-t-lg">
+              {{ partial "components/images/image.html" (dict "page" .page "src" .src "alt" "" "preset" "card" "imgClass" "w-full h-auto object-cover") }}
+            </div>
+            <div class="p-6">
+              <div class="flex items-center gap-3 mb-3">
+                {{ partial "components/icon.html" (dict "name" .icon "class" "size-8 shrink-0 text-primary") }}
+                <h4 class="text-title-lg text-gray-900 mt-0 mb-0">{{ .title }}</h4>
+              </div>
+              <p class="text-base mt-0 mb-3">{{ .exampleDescription }}</p>
+              <ul class="list-disc pl-5 mb-0">
+                <li>{{ .itemOne }}</li>
+                <li>{{ .itemTwo }}</li>
+              </ul>
+            </div>
+          {{ end }}
+        </div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+
 <section aria-labelledby="demo-icons">
   <div class="container">
     <div class="max-w-3xl">

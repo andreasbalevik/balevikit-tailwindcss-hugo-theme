@@ -45,8 +45,9 @@
   {{- end -}}
 {{- end -}}
 
-{{- $hasBusinessSignals := or site.Params.email site.Params.phone site.Params.address (and site.Params.latitude site.Params.longitude) site.Params.priceRange site.Params.hasMap site.Params.logo -}}
-{{- $hasOrganizationSignals := or site.Params.logo site.Params.email site.Params.phone site.Params.address site.Params.social site.Params.founder -}}
+{{- $hasCoordinates := and (or site.Params.latitude (in (slice "0" "-0") (printf "%v" site.Params.latitude))) (or site.Params.longitude (in (slice "0" "-0") (printf "%v" site.Params.longitude))) -}}
+{{- $hasBusinessSignals := or site.Params.email site.Params.phone site.Params.address $hasCoordinates site.Params.priceRange site.Params.hasMap site.Params.logo -}}
+{{- $hasOrganizationSignals := or site.Params.logo site.Params.email site.Params.phone site.Params.address site.Params.social site.Params.founder (and $localBusinessEnabled $hasBusinessSignals) -}}
 
 {{- $hasOrganization := and .IsHome site.BaseURL site.Title $hasOrganizationSignals -}}
 {{- $hasWebsite := and .IsHome site.BaseURL site.Title -}}

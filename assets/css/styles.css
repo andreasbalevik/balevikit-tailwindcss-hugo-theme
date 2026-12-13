@@ -375,6 +375,17 @@
   display: none;
 }
 
+/* Modal dialogs contain their own scrolling; the page behind stays put.
+   Never lock html/body overflow — that removes the scrollbar and shifts layout. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 [data-carousel-gallery][data-enhanced] [data-carousel-item] {
   position: absolute;
   inset: 0;

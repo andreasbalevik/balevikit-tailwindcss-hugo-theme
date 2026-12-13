@@ -28,6 +28,7 @@
 {{ $webPage := dict
   "@context" "https://schema.org"
   "@type" "WebPage"
+  "isPartOf" (dict "@id" (printf "%s#website" site.Home.Permalink))
   "name" .Title
   "url" .Permalink
   "description" $description

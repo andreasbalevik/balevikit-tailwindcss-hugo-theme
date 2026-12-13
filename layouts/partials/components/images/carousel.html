@@ -16,8 +16,8 @@
              The fullscreen viewer always shows the whole image.
 
   The viewer is a native <dialog> opened with showModal(), so the browser owns
-  modality, background inertness and Escape. theme.js owns start focus, scroll
-  lock, backdrop dismissal and returning focus to the trigger.
+  modality, background inertness, Escape and returning focus to the trigger.
+  theme.js owns carousel sync, start focus and empty-background dismissal.
 */}}
 
 {{ $images := .images }}
@@ -68,7 +68,7 @@
                                 height="{{ $imgProcessed.Height }}"
                                 loading="lazy"
                                 decoding="async"
-                                onload="this.previousElementSibling.style.display='none'">
+                                data-carousel-spinner-target>
                         {{ end }}
                     </div>
                 {{ end }}
@@ -89,6 +89,7 @@
 
 <!-- Fullscreen viewer — native dialog, always full view without cropping -->
 <dialog id="{{ $modalId }}"
+    closedby="any"
     class="m-0 h-full max-h-none w-full max-w-none border-0 bg-black/95 p-0 backdrop:bg-black/95 open:block"
     aria-label="{{ i18n "fullscreen-image-viewer" }}"
     data-carousel-fullscreen-modal="{{ $fullscreenId }}">
@@ -100,7 +101,7 @@
         {{ partial "components/icon.html" (dict "name" "x-mark" "class" "size-6 shrink-0 text-white") }}
     </button>
 
-    <div class="w-full h-full flex items-center justify-center p-4 md:p-8" onclick="event.stopPropagation()">
+    <div class="w-full h-full flex items-center justify-center p-4 md:p-8">
         <div id="{{ $fullscreenId }}" class="relative w-full max-w-7xl h-[90vh]" data-carousel data-carousel-sync="{{ $id }}">
             <div class="relative w-full h-full overflow-hidden">
                 {{ range $index, $image := $images }}
@@ -119,20 +120,20 @@
                                     height="{{ $imgLarge.Height }}"
                                     loading="lazy"
                                     decoding="async"
-                                    onload="this.previousElementSibling.style.display='none'">
+                                    data-carousel-spinner-target>
                             {{ end }}
                         </div>
                     </div>
                 {{ end }}
             </div>
 
-            <button type="button" class="absolute top-1/2 -translate-y-1/2 start-4 z-30 flex items-center justify-center h-12 w-12 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:outline" data-carousel-prev onclick="event.stopPropagation()">
+            <button type="button" class="absolute top-1/2 -translate-y-1/2 start-4 z-30 flex items-center justify-center h-12 w-12 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:outline" data-carousel-prev>
                 <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/30 group-hover:bg-white/50 transition-colors duration-300">
                     {{ partial "components/icon.html" (dict "name" "chevron-left" "class" "size-6 shrink-0 text-white rtl:rotate-180") }}
                     <span class="sr-only">{{ i18n "previous" }}</span>
                 </span>
             </button>
-            <button type="button" class="absolute top-1/2 -translate-y-1/2 end-4 z-30 flex items-center justify-center h-12 w-12 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:outline" data-carousel-next onclick="event.stopPropagation()">
+            <button type="button" class="absolute top-1/2 -translate-y-1/2 end-4 z-30 flex items-center justify-center h-12 w-12 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:outline" data-carousel-next>
                 <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/30 group-hover:bg-white/50 transition-colors duration-300">
                     {{ partial "components/icon.html" (dict "name" "chevron-right" "class" "size-6 shrink-0 text-white rtl:rotate-180") }}
                     <span class="sr-only">{{ i18n "next" }}</span>

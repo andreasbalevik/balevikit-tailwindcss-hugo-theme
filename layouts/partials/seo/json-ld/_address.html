@@ -1,0 +1,20 @@
+{{- $street := site.Params.streetAddress | default site.Params.address -}}
+{{- if and (not site.Params.streetAddress) site.Params.postalCode site.Params.addressLocality -}}
+  {{- $suffix := printf ", %v %s" site.Params.postalCode site.Params.addressLocality -}}
+  {{- $street = strings.TrimSuffix $suffix $street -}}
+{{- end -}}
+{{- $address := dict
+  "@type" "PostalAddress"
+  "streetAddress" $street
+  "addressCountry" (site.Params.addressCountry | default "NO")
+-}}
+{{- with site.Params.addressLocality -}}
+  {{- $address = merge $address (dict "addressLocality" .) -}}
+{{- end -}}
+{{- with site.Params.addressRegion -}}
+  {{- $address = merge $address (dict "addressRegion" .) -}}
+{{- end -}}
+{{- with site.Params.postalCode -}}
+  {{- $address = merge $address (dict "postalCode" (string .)) -}}
+{{- end -}}
+{{- return $address -}}

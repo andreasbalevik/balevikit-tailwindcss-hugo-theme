@@ -39,8 +39,8 @@
           {{ $minPrice := index . 0 }}
           {{ $maxPrice := index . 0 }}
           {{ range . }}
-            {{ if lt .price $minPrice.price }}{{ $minPrice = . }}{{ end }}
-            {{ if gt .price $maxPrice.price }}{{ $maxPrice = . }}{{ end }}
+            {{ if lt (float .price) (float $minPrice.price) }}{{ $minPrice = . }}{{ end }}
+            {{ if gt (float .price) (float $maxPrice.price) }}{{ $maxPrice = . }}{{ end }}
           {{ end }},
         "offers": {
           "@type": "AggregateOffer",

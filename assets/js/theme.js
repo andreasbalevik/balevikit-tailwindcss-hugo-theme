@@ -213,34 +213,17 @@ function setupBackToTop() {
 // ============================================================================
 // DIALOGS
 // ============================================================================
-// Native <dialog> gives modality, background inertness and Escape for free.
-// What it does not give is start focus, scroll lock, backdrop dismissal and
-// focus returning to the trigger, which is what this section adds. Plain
-// div-based overlays are still toggled with the hidden class.
+// Native <dialog> owns modality, inertness, Escape and returning focus.
+// Scroll containment is CSS. The fullscreen viewer handles clicks on its
+// empty background; plain div-based overlays are still toggled with hidden.
 
 function isDialogOpen(dialog) {
   return !!(dialog && (dialog.open || dialog.hasAttribute('open')));
 }
 
-function restoreDialogState(dialog) {
-  document.body.style.overflow = dialog.__prevOverflow || '';
-  dialog.__prevOverflow = undefined;
-
-  const trigger = dialog.__trigger;
-  dialog.__trigger = null;
-  if (trigger && typeof trigger.focus === 'function') {
-    trigger.focus();
-  }
-}
-
 function openDialog(dialog, options) {
   if (!dialog || isDialogOpen(dialog)) return;
   options = options || {};
-
-  // Remember the element that opened the dialog so focus can return to it.
-  dialog.__trigger = options.trigger || document.activeElement;
-  dialog.__prevOverflow = document.body.style.overflow;
-  document.body.style.overflow = 'hidden';
 
   if (typeof dialog.showModal === 'function') {
     dialog.showModal();
@@ -251,7 +234,11 @@ function openDialog(dialog, options) {
   const focusTarget = options.focus ? dialog.querySelector(options.focus) : null;
   if (focusTarget && typeof focusTarget.focus === 'function') {
     focusTarget.focus();
+    return;
   }
+
+  const fallback = dialog.querySelector('button, [href], input, [tabindex]:not([tabindex="-1"])');
+  if (fallback && typeof fallback.focus === 'function') fallback.focus();
 }
 
 function closeDialog(dialog) {
@@ -261,7 +248,6 @@ function closeDialog(dialog) {
     dialog.close();
   } else {
     dialog.removeAttribute('open');
-    restoreDialogState(dialog);
   }
 }
 
@@ -291,14 +277,21 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // Fullscreen viewer: a <dialog> when the partial uses one, else a div.
-  document.querySelectorAll('dialog').forEach(dialog => {
-    // Fires for close(), Escape and any other native dismissal.
-    dialog.addEventListener('close', () => restoreDialogState(dialog));
-
+  // The fullscreen dialog covers the viewport, so its empty background is
+  // inside the dialog rather than on the native backdrop.
+  document.querySelectorAll('dialog[data-carousel-fullscreen-modal]').forEach(dialog => {
     dialog.addEventListener('click', event => {
-      if (event.target === dialog) closeDialog(dialog);
+      if (!event.target.closest('button, img')) closeDialog(dialog);
     });
+  });
+
+  document.querySelectorAll('[data-carousel-spinner-target]').forEach(img => {
+    const spinner = img.previousElementSibling;
+    if (!spinner) return;
+
+    const hideSpinner = () => { spinner.style.display = 'none'; };
+    if (img.complete && img.naturalWidth > 0) hideSpinner();
+    else img.addEventListener('load', hideSpinner, { once: true });
   });
 
   const closeModal = modal => {
@@ -306,7 +299,6 @@ document.addEventListener('DOMContentLoaded', function() {
       closeDialog(modal);
     } else {
       modal.classList.add('hidden');
-      document.body.style.overflow = '';
     }
   };
 
@@ -319,10 +311,9 @@ document.addEventListener('DOMContentLoaded', function() {
       if (!modal) return;
 
       if (modal.tagName === 'DIALOG') {
-        openDialog(modal, { trigger: btn, focus: '[data-close-modal]' });
+        openDialog(modal, { focus: '[data-close-modal]' });
       } else {
         modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
       }
 
       // Sync fullscreen to current main slide
