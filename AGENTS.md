@@ -38,10 +38,13 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 - Enkle profilvalg i `params.design`: dominant, surface, secondary, accent, font_body og font_heading. Se README for målt kontrast, fontvalg og presedens.
 - WCAG 2.2 AA-kontrast gjelder alle nettsteder: minst 4,5:1 for normal tekst, 3:1 for stor tekst og 3:1 for nødvendige ikoner, kontrollgrenser og tilstandsmarkeringer. Mål faktisk bakgrunn også ved transparens, bilder, gradienter, hover og fokus; palettvalidering alene er ikke nok.
 - Eksisterende tokens i `assets/css/custom.css` via `@theme` støttes fortsatt. Prosjektfilen vinner over temaets placeholder; eksplisitt designkonfig vinner for oppgitte egenskaper.
-- Use the theme's single responsive 18–19.2px × 1.125 scale (at a 16px root), self-hosted Inter, heading weight 600, body weight 400 and body line-height 1.6. HTML headings and prose have defaults; use at most `text-lg` for introductions and paragraphs, and `text-base` for body text. Existing named roles remain aliases. Keep site-specific typography overrides in the site's `assets/css/custom.css`, not the theme.
+- Use the theme's single responsive 18–19.2px × 1.125 scale (at a 16px root), self-hosted Inter, default heading weight 600, body weight 400 and body line-height 1.6. HTML headings and prose have defaults; the footer's lighter headings are an intentional exception. Start paragraphs and section introductions at inherited body size; use at most `text-lg` for a short introduction that needs emphasis. Existing named roles remain aliases. Keep site-specific typography overrides in the site's `assets/css/custom.css`, not the theme.
 - Start med naturlig layout og standardklasser i Tailwind. Trenger du kompliserte uttrykk, vurder først om du kan forenkle oppsettet.
 - Når standardklassene ikke dekker et felles behov, definer én Tailwind-klasse i temaet. Bruk `assets/css/custom.css` bare for reelle lokale unntak. Ikke kopier felles regler eller bruk `<style>` i malene.
 - Ta utgangspunkt i temaets felles container, balanserte kolonner og sentrerte seksjonsoverskrifter. Tilpass bredde og justering til innholdet og etablert design som beskrevet i DESIGN.md, og hold lange tekstblokker lesbare.
+- Kontroller at overskrifter, brødtekst og sekundær informasjon er lette å skille med størrelse, vekt og luft, ikke bare farge. Bruk semantiske overskriftsnivåer uavhengig av visuell størrelse.
+- Gi hver seksjon ett tydelig fokus. Hold overskrift, tekst og tilhørende handling nærmere hverandre enn andre grupper og seksjoner. Tilpass luft til innholdet fremfor å bruke faste store marger. Se hele siden i sammenheng, og unngå at tett tekst eller for mange like sterke elementer gjør den tung å skanne.
+- Velg hero, skjemaplassering og variasjon i seksjonsflater etter innhold og oppgave, ikke etter en tvungen mal. Se designprinsippene i `DESIGN.md`.
 
 ### Lokale templates
 
@@ -66,7 +69,7 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 - Behold produksjonsvalidering, inkludert skjema-, URL- og kontrastvalidering. Hugo-bygg er ikke tester og skal fortsatt brukes.
 - Konsument: `hugo --minify` fra prosjektroten må bygge uten feil og generere faktisk utility-CSS.
 - Temarepo: `npm ci`, `npm run dev`, `npm run build`. Demoen bruker ekte header/footer og kjøres fra exampleSite.
-- Verifiser UI-endringer i en faktisk nettleser med tilgjengelige nettleserverktøy, uten å innføre en testrigg i prosjektet. Kontroller mobil og desktop, inkludert 320px, zoom, tastatur/fokus, uten JS og faktisk kontrast der endringen berører dette.
+- Verifiser UI-endringer i en faktisk nettleser med tilgjengelige nettleserverktøy, uten å innføre en testrigg i prosjektet. Se etter lesbare linjelengder, tydelig hierarki og luft med faktisk innhold på mobil og desktop, inkludert 320px. Kontroller også zoom, tastatur/fokus, uten JS og faktisk kontrast der endringen berører dette.
 - Hvis nettleserverifisering ikke kan gjennomføres eller ikke dekker hele endringen, be brukeren kontrollere resten manuelt. Oppgi sider, skjermbredder, handlinger og forventet resultat. Ikke lever bare en merknad om manglende nettleser.
 - Skill bygg, kildekontroll og faktisk nettleserverifisering. Ikke påstå visuell godkjenning eller kontroller som ikke er utført.
 - Ved oppsett av konsumentprosjekter: legg samme regel om ingen tester og nettleser-/manuell verifisering i prosjektets egne Copilot-/agentinstruksjoner, som vist i README.

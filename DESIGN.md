@@ -83,7 +83,7 @@ components: {}
 
 Temaet gir Balevik IT-nettsidene et skandinavisk, moderne og tillitsskapende uttrykk med tydelig visuell struktur, god luft og gjennomtenkt bruk av bilder, farger og komponenter. Designet skal være profesjonelt, varmt og imøtekommende: verken sterilt eller overdekorert.
 
-Balestrand og Leikanger Auto er referanser. Gjenbruk prinsippene, ikke kundenes seksjoner eller ordlyd. Felles header/footer, lesbar tekst og luft samler identiteten; kundens farger, fonter, bilder og innhold gjør nettstedet unikt.
+Balevik IT og Balestrand Fjord Angling er eksempler på hvordan prinsippene kan brukes. Bruk dem som inspirasjon, ikke som maler for kundenes seksjoner eller ordlyd. Felles header/footer, lesbar tekst og luft samler identiteten; kundens farger, fonter, bilder og innhold gjør nettstedet unikt.
 
 **Hovedprinsipp:** La innholdet styre designet. Bruk visuelle virkemidler til å skape fokus, variasjon og naturlig progresjon gjennom siden.
 
@@ -93,21 +93,21 @@ Verdiene under er temaets standarder i `assets/css/styles.css`. Vekten for displ
 
 ### Typografi
 
-Én Major Second-skala beregnes fra en flytende `--type-base` og forholdet 1.125 (`--type-ratio`). Ved 16 px rot vokser brødteksten fra 18 px ved 320 px skjermbredde til 19,2 px ved 1280 px og stopper der. Resten av skalaen følger automatisk, og rem tar hensyn til nettleserens skriftinnstillinger. Inter er standard: brødtekst bruker vekt 400 og overskrifter vekt 600. Størrelse, linjehøyde, luft og kontrast skiller nivåene.
+Én Major Second-skala beregnes fra en flytende `--type-base` og forholdet 1.125 (`--type-ratio`). Ved 16 px rot vokser brødteksten fra 18 px ved 320 px skjermbredde til 19,2 px ved 1280 px og stopper der. Resten av skalaen følger automatisk, og rem tar hensyn til nettleserens skriftinnstillinger. Inter er standard: brødtekst bruker vekt 400 og overskrifter vekt 600. Footerens kolonneoverskrifter bruker vekt 500. Størrelse, linjehøyde, luft og kontrast skiller nivåene.
 
 | Formål | Trinn | px ved 320 → 1280 px, 16 px rot | Standard |
 | --- | --- | --- | --- |
 | Metadata og bildetekst | −2 | 14,22 → 15,17 | `text-xs` |
 | Navigasjon, etiketter og knapper | −1 | 16 → 17,07 | `text-sm` |
-| Brødtekst, lister og skjemafelt | 0 | 18 → 19,2 | arvet / `text-base`, linjehøyde 1.6 |
-| Hero-, side- og seksjonsinnledning | +1 | 20,25 → 21,6 | `text-lg`, linjehøyde 1.5 |
+| Brødtekst, lister, skjemafelt og de fleste seksjonsinnledninger | 0 | 18 → 19,2 | arvet / `text-base`, linjehøyde 1.6 |
+| Kort innledning med ekstra vekt | +1 | 20,25 → 21,6 | `text-lg`, linjehøyde 1.5 |
 | H3, underseksjon | +3 | 25,63 → 27,34 | `h3`, linjehøyde 1.3 |
 | H2, seksjon | mellom +4 og +6 | 28,83 → 36,51 | `h2`, linjehøyde 1.2 |
 | H1, hovedoverskrift | mellom +5 og +8 | 32,44 → 44,20 | `h1`, linjehøyde 1.1 |
 
 H1 og H2 vokser jevnt innenfor skalatrinnene, uten et hopp ved 1024 px. H4 bruker +2, H5 +1 og H6 0. Vi hopper over trinn der hierarkiet trenger større forskjell. Et kort kan ha en mindre tittel uten å endre det semantiske overskriftsnivået.
 
-HTML-overskrifter og `.prose` får standardene automatisk. Hero-partialene, standardmalene og seksjonsoverskrift-partialen gir innledning `text-lg`. Lokale maler bruker høyst `text-lg` for innledninger og avsnitt. Lange tekstblokker holdes i en lesbar kolonne, normalt 65–75ch.
+HTML-overskrifter og `.prose` får standardene automatisk. Start avsnitt og seksjonsinnledninger med arvet brødtekststørrelse. En kort innledning kan bruke `text-lg` når den skal fremheves; noen av temaets hero- og standardmaler gjør det. Bruk høyst `text-lg` for innledninger og avsnitt. Lange tekstblokker holdes i en lesbar kolonne, normalt 65–75ch.
 
 Tailwinds `text-xs` til `text-9xl` følger samme skala. De eksisterende rollene er valgfrie aliaser med egen linjehøyde og sperring, ikke en ekstra skala:
 
@@ -194,9 +194,10 @@ Prinsippene gjelder temaets felles komponenter og nettsidene som bruker dem. Pre
 Gjør det umiddelbart tydelig hva som er viktigst. Leseren skal forstå hovedinnholdet ved å skanne siden.
 
 - Gi hovedbudskapet størst visuell vekt.
-- Bruk størrelse, kontrast og luft til å lede oppmerksomheten.
+- Skill overskrifter, brødtekst og sekundær informasjon med tydelige forskjeller i størrelse og vekt. La brødteksten ha normal størrelse og vekt.
 - La sekundær informasjon være visuelt roligere.
 - Begrens antall konkurrerende elementer, og gi innhold som hører sammen, plass til å puste.
+- Hold overskrift, tekst og tilhørende handling nærmere hverandre enn andre grupper og seksjoner. Ikke gjør flere avsnitt store eller fete når størrelse og luft allerede viser hierarkiet.
 - Gi hver seksjon ett tydelig fokus og gjør neste steg lett å finne.
 
 ### 3. Visuell rytme og variasjon
@@ -205,7 +206,7 @@ Velg presentasjonsform ut fra hva innholdet skal formidle.
 
 | Innhold | Aktuell presentasjonsform |
 | --- | --- |
-| Hovedbudskap | Stor hero med tekst, bilde og handling |
+| Hovedbudskap | Hero med tittel, kort ingress og handling; bilde når det støtter budskapet |
 | Tjenester og alternativer | Kort eller ryddig liste |
 | Fremgangsmåte | Nummererte steg eller tidslinje |
 | Fordeler | Kompakte punkter med ikoner |
@@ -216,8 +217,8 @@ Velg presentasjonsform ut fra hva innholdet skal formidle.
 - Vurder hele siden etter at seksjoner legges til eller endres. Kontroller at naboseksjoner er tydelig adskilt, og juster bakgrunner, bokser og luft der innholdet ellers flyter sammen. La variasjonen støtte innholdet, ikke konkurrere om oppmerksomheten.
 - Varier mellom åpne flater, bilder, kort og fremhevede seksjoner.
 - Bruk bakgrunnsfarger til å markere naturlige overganger, ikke som et automatisk annenhver-seksjon-mønster.
-- Når ulike seksjonsbakgrunner skaper rytme, bruk en svært diskret monokromatisk gradient på fargede seksjonsflater for å mykne uttrykket. Hold gradienten innenfor kundens fargepalett, slik at seksjonene fortsatt er tydelig adskilt og innholdet er i fokus.
-- Kontroller kontrasten mellom tekst, handlinger og bakgrunnen gjennom hele gradienten, også der kontrasten er lavest. Gradient skal ikke være eneste måte å formidle informasjon eller tilstand på.
+- Varier gjerne mellom semantiske overflatefarger, og bruk en svært diskret monokromatisk gradient innenfor kundens palett der det mykner overgangen uten å trekke oppmerksomheten fra innholdet.
+- Kontroller kontrasten mellom tekst, handlinger og bakgrunnen over hele flaten, også der kontrasten er lavest. Farge alene skal ikke formidle informasjon eller tilstand.
 - Ikke bruk samme komponentmønster gjennom hele siden eller lange rekker med like kort.
 - La noen seksjoner være enkle og andre mer visuelt fremtredende.
 - Ikke introduser grafiske elementer uten en funksjon.
@@ -254,10 +255,12 @@ Bilder skal støtte historien og gi siden en tydelig identitet.
 Bruk et konsekvent designsystem med fleksibel komposisjon.
 
 - Normal målsetting for innholdsbredde er 1100–1200 px; tilpass til innholdet og temaets felles yttercontainer.
-- Bruk tydelig typografisk hierarki og romslig vertikal avstand mellom seksjoner.
+- Tilpass avstanden mellom grupper og seksjoner til innholdet: nok til å skille dem, men ikke faste store marger som gjør siden unødig lang.
 - Når kort er riktig presentasjonsform, bruk moderate avrundinger og diskret kant eller skygge.
 - Bruk et konsekvent avstandssystem, for eksempel 8 px-baserte steg, gjennom temaets eksisterende avstandsskala. Gi sammenlignbare elementer lik avstand, og juster felles kanter og tekstlinjer mot hverandre.
 - Bruk som utgangspunkt lik luft over og under, og likt innrykk på høyre og venstre side. Bruk lik innvendig padding på alle sider når innholdet trenger en jevn ramme. Behold forskjeller som støtter hierarkiet eller en etablert variant.
+- Velg hero etter innholdet: Et relevant bilde med tittel, kort ingress og knapp kan gi en tydelig inngang, men er ikke en obligatorisk mal.
+- Plasser skjema etter oppgaven: En egen side kan gi plass til bestilling, mens et kort kontaktskjema kan ligge på siden der behovet oppstår.
 - Hold tekstlinjene korte og begrens bredden på lange tekstblokker, ikke nødvendigvis hele seksjonsflaten.
 - Tilpass oppsettet til mobil, nettbrett og desktop.
 - Ikke gjør alle seksjoner like brede, høye eller visuelt tunge. Tilpass komposisjonen til innholdet innenfor den felles rammen.

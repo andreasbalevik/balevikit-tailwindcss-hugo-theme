@@ -171,6 +171,8 @@ A successful build verifies compilation, not the rendered UI. Check the site in 
 
 ## Hero
 
+An image, short introduction and button can make a useful opening when they suit the content; a hero is not mandatory. Choose form placement for the task: for example, a booking form may need its own page, while a short contact form can sit on the page where it is needed. See `DESIGN.md` for the design principles.
+
 Use `components/hero.html` for a left-aligned title, optional description and actions:
 
 ```go-html-template
@@ -289,21 +291,23 @@ Profiles, menus and frame text may also be set under `[languages.<code>.params]`
 
 ### Typography
 
-The theme calculates one Major Second scale from a fluid `--type-base` and `--type-ratio: 1.125`. At a 16px browser default, body text grows smoothly from 18px at 320px to 19.2px at 1280px, then stays bounded. The rest of the scale follows automatically; rem also respects browser font preferences. Inter is the default: body text uses weight 400 and headings use weight 600. H1 and H2 grow smoothly between scale steps instead of jumping at `lg` (1024px).
+The theme calculates one Major Second scale from a fluid `--type-base` and `--type-ratio: 1.125`. At a 16px browser default, body text grows smoothly from 18px at 320px to 19.2px at 1280px, then stays bounded. The rest of the scale follows automatically; rem also respects browser font preferences. Inter is the default: body text uses weight 400 and headings use weight 600. Footer column headings use weight 500. H1 and H2 grow smoothly between scale steps instead of jumping at `lg` (1024px).
 
 | Purpose | Step | Size at 320px → 1280px, 16px root | Default / utility |
 | --- | --- | --- | --- |
 | Metadata, captions | −2 | 14.22 → 15.17px | `text-xs` |
 | Navigation, labels, buttons | −1 | 16 → 17.07px | `text-sm` |
-| Body, lists, form inputs | 0 | 18 → 19.2px | inherited / `text-base` |
-| Hero, page or section introduction | +1 | 20.25 → 21.6px | `text-lg` |
+| Body, lists, form inputs and most section introductions | 0 | 18 → 19.2px | inherited / `text-base` |
+| Short, emphasized introduction | +1 | 20.25 → 21.6px | `text-lg` |
 | H3 / subsection heading | +3 | 25.63 → 27.34px | `h3` / `text-2xl` |
 | H2 / section heading | between +4 and +6 | 28.83 → 36.51px | `h2` |
 | H1 / page title | between +5 and +8 | 32.44 → 44.20px | `h1` |
 
 H4 uses +2, H5 +1 and H6 0. A card title may use +1 or +2 even when its semantic level is H2/H3: HTML heading levels describe the document, not the size of its cards. Skip scale steps when the visual hierarchy needs stronger contrast. Use explicit weight utilities for emphasis, not a heavier default everywhere.
 
-New sites get heading and prose defaults without choosing typography classes. Shared hero components and page layouts use `text-lg` for introductions. In local templates, use at most `text-lg` for introductions and paragraphs. Keep long text in a readable column, normally no wider than 65–75ch.
+New sites get heading and prose defaults without choosing typography classes. Start paragraphs and section introductions at the inherited body size. A short introduction may use `text-lg` when it needs emphasis; some shared hero components and page layouts do so. Use at most `text-lg` for introductions and paragraphs. Keep long text in a readable column, normally no wider than 65–75ch.
+
+Give each section one clear focus. Keep related text, headings and actions closer together than separate groups or sections; use space and heading hierarchy before making more text larger or bolder. Review the page as a whole with real content at mobile and desktop widths.
 
 Existing `text-display-*`, `text-headline-*`, `text-title-*`, `text-body-*` and `text-label-*` classes remain aliases of this scale, including their line heights. Heading-size aliases inherit the element's weight; body and label aliases retain their default weight. They are optional, not another system to configure. Standard `text-xs` through `text-9xl` now follow the theme scale rather than Tailwind's original sizes; remove old responsive body enlargements and check local headings/cards when updating an existing site.
 
