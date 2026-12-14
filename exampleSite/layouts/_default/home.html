@@ -1,7 +1,7 @@
 {{ define "main" }}
 <div class="container">
   <div class="bg-dominant text-on-dominant border border-on-dominant/15 rounded-lg p-6 md:p-12 wrap-anywhere">
-    <h1 class="mt-0 mb-6 text-display-lg-mobile lg:text-display-lg text-balance text-center">{{ .Title }}</h1>
+    <h1 class="mt-0 mb-6 text-4xl text-balance text-center">{{ .Title }}</h1>
     <p class="text-lg text-pretty text-center max-w-3xl mx-auto mb-8">{{ .Description }}</p>
     {{ partial "components/prose-content.html" . }}
   </div>
@@ -12,7 +12,7 @@
      language. Icons are the local Heroicons from the theme. */}}
 <section aria-labelledby="areas-title" class="bg-surface text-on-surface">
   <div class="container">
-    <h2 id="areas-title" class="mt-0 mb-6 text-headline-lg-mobile lg:text-headline-lg text-balance text-center">{{ site.Params.areas_title }}</h2>
+    <h2 id="areas-title" class="mt-0 mb-6 text-3xl text-balance text-center">{{ site.Params.areas_title }}</h2>
     <ul role="list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 list-none p-0 m-0">
       {{ range slice
         (dict "path" "/innhold" "icon" "document-text")

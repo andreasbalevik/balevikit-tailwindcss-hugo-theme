@@ -5,7 +5,7 @@
   {{ $accent := partial "design/color.html" (.accent | default "#164e63") }}
   {{ with .dominant }}
     {{ $variables = $variables | append (printf "--color-dominant:%s;--color-on-dominant:%s" $dominant.hex $dominant.textForeground) }}
-    {{ $rules = $rules | append "@layer base{html{background-color:var(--color-dominant)}body,h1,h2,h3,h4,h5,h6{color:var(--color-on-dominant)}}.prose:not(.prose-invert){--tw-prose-body:var(--color-on-dominant);--tw-prose-headings:var(--color-on-dominant);--tw-prose-bold:var(--color-on-dominant);--tw-prose-counters:var(--color-on-dominant);--tw-prose-bullets:var(--color-on-dominant);--tw-prose-quotes:var(--color-on-dominant);--tw-prose-captions:var(--color-on-dominant);--tw-prose-code:var(--color-on-dominant)}" }}
+    {{ $rules = $rules | append "@layer base{html{background-color:var(--color-dominant)}body{color:var(--color-on-dominant)}}.prose:not(.prose-invert){--tw-prose-body:var(--color-on-dominant);--tw-prose-headings:var(--color-on-dominant);--tw-prose-bold:var(--color-on-dominant);--tw-prose-counters:var(--color-on-dominant);--tw-prose-bullets:var(--color-on-dominant);--tw-prose-quotes:var(--color-on-dominant);--tw-prose-captions:var(--color-on-dominant);--tw-prose-code:var(--color-on-dominant)}" }}
   {{ end }}
 
   {{ with .secondary }}

@@ -11,9 +11,10 @@ Kort bruksguide for AI-agenter som jobber med `balevikit-tailwindcss-hugo-theme`
 
 **Definer felles løsninger ett sted i temaet. Jo færre steder vi må endre, desto enklere er det å vedlikeholde nettstedene.**
 
-Theme er det som samler: header, footer, sidestruktur og gjenbrukbare partials (bilder, prose, SEO). Prosjektet henter strukturen fra theme og lager innholdet selv.
+Theme er det som samler: header, footer, seksjonsramme og gjenbrukbare partials (bilder, prose, SEO). Prosjektet henter strukturen fra theme og lager innholdet selv.
 
 - Gjenbruk theme sine partials og layouts før du bygger lokalt
+- Bruk `components/section.html` for delte seksjoner; se README for luftnivåer og palettbakgrunner
 - Nye ikoner bruker `components/icon.html` (Heroicons Outline). Se DESIGN.md og README for bruk.
 - Lokalt arbeid er innhold: content, prosjektspesifikke seksjoner og komponenter
 - Ikke kopier eller gjenoppfinn det theme allerede dekker
@@ -38,7 +39,7 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 - Enkle profilvalg i `params.design`: dominant, surface, secondary, accent, font_body og font_heading. Se README for målt kontrast, fontvalg og presedens.
 - WCAG 2.2 AA-kontrast gjelder alle nettsteder: minst 4,5:1 for normal tekst, 3:1 for stor tekst og 3:1 for nødvendige ikoner, kontrollgrenser og tilstandsmarkeringer. Mål faktisk bakgrunn også ved transparens, bilder, gradienter, hover og fokus; palettvalidering alene er ikke nok.
 - Eksisterende tokens i `assets/css/custom.css` via `@theme` støttes fortsatt. Prosjektfilen vinner over temaets placeholder; eksplisitt designkonfig vinner for oppgitte egenskaper.
-- Use the theme's single responsive 18–19.2px × 1.125 scale (at a 16px root), self-hosted Inter, default heading weight 600, body weight 400 and body line-height 1.6. HTML headings and prose have defaults; the footer's lighter headings are an intentional exception. Start paragraphs and section introductions at inherited body size; use at most `text-lg` for a short introduction that needs emphasis. Existing named roles remain aliases. Keep site-specific typography overrides in the site's `assets/css/custom.css`, not the theme.
+- Bruk Tailwinds normale teksttokens og standardklasser, Inter og felles relativ root på 112,5 % (18 px ved nettleserstandard 16 px). H1/H2/H3 er `text-4xl`/`text-3xl`/`text-2xl`, vekt 600; brødtekst er `text-base`, vekt 400 og linjehøyde 1.5 uansett headingnivå. Ingress er eksplisitt `text-lg font-normal`, ikke automatisk første avsnitt. Kort beholder kompakt visuell rolle uavhengig av semantisk headingnivå; footerens vekt 500 er et bevisst unntak. Markdown bruker felles prose-standard, ikke generell `prose-lg`. Ikke omdefiner teksttokens, gjeninnfør gamle tekstaliaser eller lag egne prosjektskalaer. Root skalerer også rem-layout; behold containerkontrakt og brytpunkter.
 - Start med naturlig layout og standardklasser i Tailwind. Trenger du kompliserte uttrykk, vurder først om du kan forenkle oppsettet.
 - Når standardklassene ikke dekker et felles behov, definer én Tailwind-klasse i temaet. Bruk `assets/css/custom.css` bare for reelle lokale unntak. Ikke kopier felles regler eller bruk `<style>` i malene.
 - Ta utgangspunkt i temaets felles container, balanserte kolonner og sentrerte seksjonsoverskrifter. Tilpass bredde og justering til innholdet og etablert design som beskrevet i DESIGN.md, og hold lange tekstblokker lesbare.

@@ -5,13 +5,13 @@
     <div class="grid grid-cols-1 gap-12 mb-12 {{ if eq (len .) 2 }}lg:grid-cols-2{{ else if ge (len .) 3 }}lg:grid-cols-3{{ else }}max-w-xl{{ end }}">
       {{ range . }}
       <div class="min-w-0 wrap-anywhere">
-        {{ with .title }}<h2 class="mt-0 mb-6 text-title-lg font-medium text-inherit!">{{ . }}</h2>{{ end }}
+        {{ with .title }}<h2 class="mt-0 mb-6 text-xl font-medium text-inherit!">{{ . }}</h2>{{ end }}
         {{ partial "layout/footer/column.html" (dict "column" . "page" $) }}
       </div>
       {{ end }}
     </div>
     {{ end }}
-    <div class="flex flex-col gap-4 border-t border-on-secondary/30 pt-6 text-label-sm text-on-secondary md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-4 border-t border-on-secondary/30 pt-6 text-sm text-on-secondary md:flex-row md:items-center md:justify-between">
       <p class="wrap-anywhere text-pretty">&copy; {{ now.Year }} {{ site.Title }}. {{ i18n "rights-reserved" }}</p>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
         {{ with site.Params.privacyUrl }}

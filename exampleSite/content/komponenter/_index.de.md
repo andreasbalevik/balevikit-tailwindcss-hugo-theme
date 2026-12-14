@@ -3,6 +3,13 @@ title: "Komponenten"
 description: "Die gemeinsamen Komponenten des Themas, einzeln gezeigt und mit ihren Standardeinstellungen. Keine davon ist speziell an diese Seite angepasst."
 demo:
   hero_label: "Bibliothek für die Komponenten des Themas"
+  colors_title: "Farben, die zusammenpassen"
+  colors_description: "Nutzen Sie ruhige Flächen für gewöhnliche Inhalte und heben Sie einen Abschnitt hervor, wenn sein Inhalt es braucht. Hintergrund, Text und Aktionen müssen zusammenpassen."
+  colors_surface: "Ruhige Fläche"
+  colors_surface_description: "Überschrift, Text und Link nutzen die Vordergrundfarbe der Fläche. Die Akzentfarbe zeigt den nächsten Schritt."
+  colors_secondary: "Hervorgehobene Fläche"
+  colors_secondary_description: "Derselbe Akzentbutton behält einen sichtbaren Rand und Fokusindikator, auch wenn sich die Hintergrundfarben ähneln."
+  colors_action: "Kartenbeispiele ansehen"
   heroes_title: "Hero-Varianten"
   heroes_description: "Dieselbe Partiale zeigt eine Farbfläche oder ein Bild, mit gleichmäßigem Abstand um den Text oder mehr Platz darüber."
   hero_color: "Hero mit Farbhintergrund"
@@ -33,6 +40,6 @@ demo:
 ---
 Oben auf dieser Seite steht der Hero mit Bildpanel (`components/hero.html`). Er ist die einzige Hauptüberschrift der Seite: Der Text liegt auf Mobilgeräten in einem Panel unter dem Foto und ab Tabletgröße auf dem Foto. Ziehen Sie das Fenster in der Breite, um den Wechsel zu sehen.
 
-Unter dem Hero kommen die Komponenten eine nach der anderen. Jede Demo beginnt mit dem Partial-Namen in Monospace, dann Titel und kurze Erklärung, und schließlich die Komponente selbst in einem Rahmen innerhalb des Containers. Die Abschnitte wechseln die Hintergrundfarbe, sodass Sie sehen, wo eine Komponente endet und die nächste beginnt. Die Schaltfläche „Nach oben“ rechts unten kommt aus dem Footer und erscheint, sobald Sie etwas gescrollt haben.
+Unter dem Hero zeigt „Farben, die zusammenpassen“ ruhige und hervorgehobene Flächen mit Text und Aktionen. Danach folgen die Komponenten eine nach der anderen. Jede Demo beginnt mit dem Partial-Namen in Monospace, dann Titel und kurze Erklärung, und schließlich die Komponente selbst in einem Rahmen innerhalb des Containers. Die Abschnitte wechseln die Hintergrundfarbe, sodass Sie sehen, wo eine Komponente endet und die nächste beginnt. Die Schaltfläche „Nach oben“ rechts unten kommt aus dem Footer und erscheint, sobald Sie etwas gescrollt haben.
 
 Der Bildteil der Bibliothek mit Voreinstellungen, eigenen Größen und Karussell liegt auf [Bilder](/de/bilder/).

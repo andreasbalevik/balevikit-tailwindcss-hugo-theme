@@ -4,7 +4,7 @@
 
 <div class="container">
   <div class="bg-dominant text-on-dominant border border-on-dominant/15 rounded-lg p-6 md:p-12 wrap-anywhere">
-    <h1 class="mt-0 mb-6 text-display-lg-mobile lg:text-display-lg text-balance text-center">{{ .Title }}</h1>
+    <h1 class="mt-0 mb-6 text-4xl text-balance text-center">{{ .Title }}</h1>
     <p class="text-lg text-pretty text-center max-w-3xl mx-auto mb-8">{{ .Description }}</p>
     {{ partial "components/prose-content.html" . }}
   </div>
@@ -14,7 +14,7 @@
   <div class="container">
     <header class="text-center">
       <h2 class="mt-0 mb-0 text-balance break-words text-gray-900">{{ $demo.presets_title }}</h2>
-      <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-body-lg text-pretty text-gray-800">{{ $demo.presets_lead }}</p>
+      <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-lg text-pretty text-gray-800">{{ $demo.presets_lead }}</p>
     </header>
     <div class="mt-8 grid gap-8 lg:grid-cols-3">
       {{ range slice
@@ -39,7 +39,7 @@
   <div class="container">
     <header class="text-center">
       <h2 class="mt-0 mb-0 text-balance break-words text-gray-900">{{ $demo.custom_title }}</h2>
-      <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-body-lg text-pretty text-gray-800">{{ $demo.custom_lead }}</p>
+      <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-lg text-pretty text-gray-800">{{ $demo.custom_lead }}</p>
     </header>
     <div class="mt-8 grid gap-8 lg:grid-cols-3 items-start">
       <figure id="custom-wide-example" class="min-w-0 scroll-mt-24 lg:col-span-2">
@@ -77,7 +77,7 @@
   <div class="container">
     <header class="text-center">
       <h2 class="mt-0 mb-0 text-balance break-words text-gray-900">{{ $demo.widths_title }}</h2>
-      <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-body-lg text-pretty text-gray-800">{{ $demo.widths_lead }}</p>
+      <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-lg text-pretty text-gray-800">{{ $demo.widths_lead }}</p>
     </header>
     <div class="mt-8 grid gap-8">
       <figure class="min-w-0 border border-dashed border-on-surface/40 rounded-md p-3">
@@ -113,7 +113,7 @@
   <div class="container">
     <header class="text-center">
       <h2 class="mt-0 mb-0 text-balance break-words text-gray-900">{{ (i18n "gallery") }}</h2>
-      <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-body-lg text-pretty text-gray-800">{{ $demo.carousel_lead }}</p>
+      <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-lg text-pretty text-gray-800">{{ $demo.carousel_lead }}</p>
     </header>
     <div class="mt-8 max-w-3xl mx-auto">
       {{/* Two slides from one demo file: enough to show the controls and the
@@ -133,7 +133,7 @@
   <div class="container">
     <header class="text-center">
       <h2 class="mt-0 mb-0 text-balance break-words text-gray-900">{{ $demo.alt_title }}</h2>
-      <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-body-lg text-pretty text-gray-800">{{ $demo.alt_lead }}</p>
+      <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-lg text-pretty text-gray-800">{{ $demo.alt_lead }}</p>
     </header>
     <div class="mt-8 grid gap-8 md:grid-cols-2 max-w-4xl mx-auto">
       <figure class="min-w-0">
@@ -153,20 +153,20 @@
     <div class="max-w-3xl mx-auto">
       <header class="text-center">
         <h2 class="mt-0 mb-0 text-balance break-words text-gray-900">{{ $demo.breakpoint_title }}</h2>
-        <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-body-lg text-pretty text-gray-800">{{ $demo.breakpoint_lead }}</p>
+        <p class="mt-4 md:mt-5 max-w-2xl mx-auto text-lg text-pretty text-gray-800">{{ $demo.breakpoint_lead }}</p>
       </header>
       <dl class="mt-8 grid gap-4 sm:grid-cols-3 text-center">
         <div class="border border-gray-200 rounded-lg bg-white p-4">
-          <dt class="text-label-lg">≥ 1024 px</dt>
-          <dd class="mt-1 mb-0 text-body-md">Desktop</dd>
+          <dt class="text-sm">≥ 1024 px</dt>
+          <dd class="mt-1 mb-0 text-base">Desktop</dd>
         </div>
         <div class="border border-gray-200 rounded-lg bg-white p-4">
-          <dt class="text-label-lg">≥ 768 px</dt>
-          <dd class="mt-1 mb-0 text-body-md">Tablet</dd>
+          <dt class="text-sm">≥ 768 px</dt>
+          <dd class="mt-1 mb-0 text-base">Tablet</dd>
         </div>
         <div class="border border-gray-200 rounded-lg bg-white p-4">
-          <dt class="text-label-lg">&lt; 768 px</dt>
-          <dd class="mt-1 mb-0 text-body-md">Mobile</dd>
+          <dt class="text-sm">&lt; 768 px</dt>
+          <dd class="mt-1 mb-0 text-base">Mobile</dd>
         </div>
       </dl>
     </div>

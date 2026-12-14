@@ -3,6 +3,13 @@ title: "Komponenter"
 description: "Felleskomponentene i temaet, vist hver for seg med sine standardinnstillinger. Ingen av dem er tilpasset denne siden spesielt."
 demo:
   hero_label: "Bibliotek for temaets komponenter"
+  colors_title: "Farger som hører sammen"
+  colors_description: "Velg rolige flater til vanlig innhold og fremhev en seksjon når innholdet trenger det. Bakgrunn, tekst og handlinger må fungere sammen."
+  colors_surface: "Rolig flate"
+  colors_surface_description: "Overskrift, tekst og lenke bruker flatens forgrunn. Aksentfargen viser neste steg."
+  colors_secondary: "Fremhevet flate"
+  colors_secondary_description: "Samme aksentknapp beholder en synlig kant og fokusmarkering, også når bakgrunnsfargene ligner."
+  colors_action: "Se korteksemplene"
   heroes_title: "Hero i flere varianter"
   heroes_description: "Samme partial kan vise en fargeflate eller et bilde, med jevn luft rundt teksten eller mer plass over."
   hero_color: "Hero med fargebakgrunn"
@@ -33,6 +40,6 @@ demo:
 ---
 Øverst på denne siden står helten med bildepanel (`components/hero.html`). Den er sidens eneste hovedoverskrift: teksten ligger i et panel under fotoet på mobil og oppå fotoet fra nettbrett og oppover. Dra vinduet i bredden for å se skiftet.
 
-Under heroen kommer komponentene én etter én. Hver demo starter med partial-navnet i monospace, deretter en tittel og kort forklaring, og til slutt selve komponenten i en ramme inne i containeren. Seksjonene veksler bakgrunnsfarge, så du ser hvor en komponent slutter og neste begynner. «Til toppen»-knappen nederst til høyre kommer fra footeren og vises så snart du har scrollet litt.
+Under heroen viser «Farger som hører sammen» rolige og fremhevede flater med tekst og handlinger. Deretter kommer komponentene én etter én. Hver demo starter med partial-navnet i monospace, deretter en tittel og kort forklaring, og til slutt selve komponenten i en ramme inne i containeren. Seksjonene veksler bakgrunnsfarge, så du ser hvor en komponent slutter og neste begynner. «Til toppen»-knappen nederst til høyre kommer fra footeren og vises så snart du har scrollet litt.
 
 Bildedelen av biblioteket, med forhåndsinnstillinger, egendefinerte størrelser og karusell, ligger på [Bilder](/bilder/).

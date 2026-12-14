@@ -11,7 +11,7 @@
     {{ if .url }}
       <a href="{{ partial "layout/link.html" .url }}" class="block h-full text-gray-900 no-underline focus-visible:outline-2 focus-visible:outline-offset-4">
         {{ templates.Inner . }}
-        <div class="px-6 pb-6 text-label-lg font-semibold"><span class="underline underline-offset-4">{{ .linkLabel }}</span> {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "inline-block size-5 align-middle") }}</div>
+        <div class="px-6 pb-6 text-sm font-semibold"><span class="underline underline-offset-4">{{ .linkLabel }}</span> {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "inline-block size-5 align-middle") }}</div>
       </a>
     {{ else }}
       {{ templates.Inner . }}
@@ -38,15 +38,15 @@
       {{ with .icon }}
         {{ partial "components/icon.html" (dict "name" . "class" "size-8 shrink-0 text-primary") }}
       {{ end }}
-      {{ printf "<h%d class=\"min-w-0 text-title-lg text-gray-900 text-balance mt-0 mb-0\">" $level | safeHTML }}
+      {{ printf "<h%d class=\"min-w-0 text-xl text-gray-900 text-balance mt-0 mb-0\">" $level | safeHTML }}
         {{ with .url }}<a href="{{ partial "layout/link.html" . }}" class="underline underline-offset-4 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-4">{{ $.title }}</a>{{ else }}{{ .title }}{{ end }}
       {{ printf "</h%d>" $level | safeHTML }}
     </div>
     {{ with .description }}<p class="text-base text-pretty mt-0 mb-0">{{ . }}</p>{{ end }}
     {{ with .date }}
-      {{ if not .IsZero }}<p class="text-label-sm text-gray-700 mt-3 mb-0"><time datetime="{{ .Format "2006-01-02" }}">{{ . | time.Format "2. January 2006" }}</time></p>{{ end }}
+      {{ if not .IsZero }}<p class="text-sm text-gray-700 mt-3 mb-0"><time datetime="{{ .Format "2006-01-02" }}">{{ . | time.Format "2. January 2006" }}</time></p>{{ end }}
     {{ end }}
-    {{ if .url }}{{ with .linkLabel }}<p class="text-label-lg font-semibold mt-4 mb-0" aria-hidden="true">{{ . }} {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "inline-block size-5 align-middle") }}</p>{{ end }}{{ end }}
+    {{ if .url }}{{ with .linkLabel }}<p class="text-sm font-semibold mt-4 mb-0" aria-hidden="true">{{ . }} {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "inline-block size-5 align-middle") }}</p>{{ end }}{{ end }}
   </div>
   {{ end }}
 </article>

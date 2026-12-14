@@ -20,7 +20,7 @@ mitt-prosjekt/
 - **Zero-config SEO** — meta tags, Open Graph, and 10 Schema.org JSON-LD types generated automatically
 - **Tailwind CSS v4** — processed directly by Hugo, no PostCSS config required
 - **Responsive header & footer** — fully configured via `hugo.toml`, no template work needed
-- **Shared type scale** — fluid 18–19.2px × 1.125, with automatic HTML/prose defaults and larger hero introductions; standard Tailwind sizes and existing role classes share one scale in `assets/css/styles.css`
+- **Shared typography** — standard Tailwind sizes, a relative 112.5% root, Inter and consistent HTML/prose defaults in `assets/css/styles.css`
 - **Image pipeline** — automatic WebP conversion and resizing via Hugo's image processing
 - **Multilingual** — English, German and Norwegian Bokmål, plus Nynorsk labels for the shared frame
 - **Tailwind Typography** — beautiful prose styling for markdown content out of the box
@@ -193,6 +193,36 @@ Optional `primary` and `secondary` actions contain `label` and `url`; URLs are v
 
 Images use `components/images/image.html` with the `hero` preset, responsive WebP/JPEG sources and eager loading by default. Check image crops and text contrast against the actual background. Existing calls to `components/hero/image.html` and `components/hero/banner.html` remain supported.
 
+## Sections
+
+Use `components/section.html` for a shared `<section>` wrapper and one inner container. Render section-specific content in a site partial, then pass its output:
+
+```go-html-template
+{{ $content := partial "sections/services-content.html" . }}
+{{ partial "components/section.html" (dict
+    "id" "services"
+    "ariaLabelledby" "services-heading"
+    "spacing" "md"
+    "background" "surface"
+    "class" "border-b border-on-surface/25"
+    "content" $content
+) }}
+```
+
+The content partial owns headings and other section content; it must give `services-heading` to its heading. `spacing` accepts only `sm`, `md` or `lg`, and defaults to `md`. These are spacing levels, not viewport breakpoints. The rem values are top and bottom padding on each side at the theme's 18px root:
+
+| Level | Utilities | Default | At 1024px (`lg:`) | At 1536px (`2xl:`) |
+| --- | --- | --- | --- | --- |
+| `sm` | `!py-8 lg:!py-12 2xl:!py-16` | 36px | 54px | 72px |
+| `md` | `!py-12 lg:!py-16 2xl:!py-20` | 54px | 72px | 90px |
+| `lg` | `!py-16 lg:!py-24 2xl:!py-28` | 72px | 108px | 126px |
+
+`md` matches the theme container's existing 3/4/5rem block padding. `sm` and `lg` provide smaller and larger steps. The partial applies the selected vertical padding to its inner container with important Tailwind utilities, replacing the container's own block padding rather than adding to it; horizontal gutters and maximum width remain intact.
+
+`background` is optional and defaults to `none`. Accepted palette roles are `dominant`, `surface`, `secondary` and `accent`; each applies its matching `text-on-*` foreground. No alternating colours are imposed. Use `class` for additional section classes, `style` for trusted CSS, `dataAttributes` for data-attribute suffix/value pairs, `containerClass` to replace the inner `container` utility, and `id`, `ariaLabel` or `ariaLabelledby` for the section. Set only one of `ariaLabel` and `ariaLabelledby`. Invalid spacing, background roles or data-attribute names stop the Hugo build. For custom image/gradient backgrounds, leave the palette `background` unset and supply a class/style with a readable foreground. Markdown `.prose` has its own colour variables; configure its foreground explicitly on non-dominant surfaces.
+
+More complex sections can keep their existing semantic markup, custom containers or image behaviour until they are deliberately migrated. Avoid wrapping content that already has a section container in another padded container.
+
 ## Cards
 
 Use `components/card.html` for a heading and short description, optionally with an image above the text or a decorative Heroicon beside the heading:
@@ -223,7 +253,7 @@ For custom content, use the card as a Hugo partial decorator and set `content` t
     "linkLabel" "Explore trips"
 ) }}
   <div class="p-6">
-    <h3 class="text-title-lg mt-0">{{ .title }}</h3>
+    <h3 class="text-xl mt-0">{{ .title }}</h3>
     <p>Explore trips on the fjord.</p>
     <ul class="list-disc pl-5 mb-0"><li>Guided trips</li><li>Equipment included</li></ul>
   </div>
@@ -276,10 +306,10 @@ Use optional `params.design` rather than duplicating the frame:
   font_heading = 'serif'
 ```
 
-All six fields are independent and optional. `dominant` controls the page/header surface, `surface` a calm section/card surface (`bg-surface text-on-surface`), `secondary` the footer, and `accent` primary actions and existing primary-token styles. 60–30–10 is a composition guide, not a quota. The `sans` stack uses self-hosted Inter, then system-ui/Segoe UI/sans-serif; `serif` uses Georgia/Times New Roman/serif. No external font service is loaded.
+All six fields are independent and optional. `dominant` controls the page/header surface, `surface` a calm section/card surface, `secondary` the footer and selected highlighted sections, and `accent` primary actions and existing primary-token styles. The site's profile and content determine the balance; no colour percentages or section sequence are required. The `sans` stack uses self-hosted Inter, then system-ui/Segoe UI/sans-serif; `serif` uses Georgia/Times New Roman/serif. No external font service is loaded.
 
-- Palette and layers: pick 3–5 harmonious colours (for example from Coolors or Color Hunt). Layer 1, lightest (60 %): `dominant` for page and header. Layer 2, calm surface: `surface` for alternating sections, cards and content boxes. Layer 3, darkest (30 %): `secondary` for footer and dark contrast sections. Layer 4, action (10 %): `accent` for buttons, active menu links and prose links (≥ 4.5:1 against white). Layer 5, optional detail: one supporting colour used sparingly in the site's `custom.css` (badges/details, never body text).
-- Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, self-hosted Inter; body text scales from 1.125rem to 1.2rem (18–19.2px at a 16px browser default), weight 400, line-height 1.6 and #1f2c3d. Typography defaults are described below.
+- Use calm surfaces for everyday content and colour for deliberate emphasis. A harmonious palette is a starting point, not proof that its foreground/background pairs are readable.
+- Unconfigured defaults: white header, dark blue-grey footer, muted fjord-blue primary, self-hosted Inter; body text is `text-base` (18px at a 16px browser default), weight 400, line-height 1.5 and #1f2c3d. Typography defaults are described below.
 - Colours accept `#RRGGBB`. Dominant/surface use #1f2c3d when it meets 4.5:1 contrast; otherwise they fall back to measured black or white. Secondary retains the contrast-maximizing black or white foreground. Accent must contrast at least 4.5:1 against white; invalid values fail the build. Prose links are underlined and get a readable foreground if the accent lacks contrast on the dominant surface.
 - Configuration overrides **only supplied properties** after custom.css. Explicit `accent` also overrides `--color-primary`. Font-only configuration does not change colours. Explicit text-colour utilities remain effective, and `prose-invert` retains its inverse prose colours.
 - Without a configured font, `--font-body`/`--font-heading` inherit `--font-sans`; existing custom.css font/primary tokens continue to work. Inter is bundled under the SIL Open Font License in `static/fonts/OFL.txt`. To use a different licensed font, supply `@font-face`, the local asset and fallback in custom.css rather than inventing a config font name.
@@ -287,40 +317,73 @@ All six fields are independent and optional. `dominant` controls the page/header
 - **WCAG 2.2 AA contrast is required for every site using the theme.** Normal text, including placeholders and text links, needs at least 4.5:1 against its actual background; large text (at least 24 CSS px, or 18.67 CSS px bold) needs 3:1. Essential icons, control boundaries and visual states need 3:1 against adjacent colours. Do not convey information by colour alone.
 - The palette checks are not a guarantee for unchanged components, CSS overrides, translucent colours, image overlays or local markup. Measure the actual foreground and background in every relevant state, including hover and keyboard focus, and across gradients and images. Keep surfaces and text colours explicit; recheck each site after palette or component changes.
 
+#### Complete surface pairs
+
+Use the background and its foreground together. Ordinary headings and paragraphs inherit the foreground; avoid unrelated grey text on a coloured surface.
+
+| Surface | Wrapper | Text link | Accent-button boundary and focus |
+| --- | --- | --- | --- |
+| Page | `bg-dominant text-on-dominant` | Inherited colour, underlined | `border-on-dominant focus-visible:outline-on-dominant` |
+| Calm section | `bg-surface text-on-surface` | Inherited colour, underlined | `border-on-surface focus-visible:outline-on-surface` |
+| Highlighted section | `bg-secondary text-on-secondary` | Inherited colour, underlined | `border-on-secondary focus-visible:outline-on-secondary` |
+
+Keep the primary action `bg-accent text-on-accent`. Its border separates it from the surrounding surface even when accent and surface colours are similar. The focus outline uses the surface foreground, not the button's text colour. Keep hover readable; the example changes underline rather than making colours translucent.
+
+```html
+<section class="bg-secondary text-on-secondary">
+  <div class="container">
+    <h2>A highlighted section</h2>
+    <p>Use this surface when the content needs emphasis.</p>
+    <a href="#demo-icons" class="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2">See the icons</a>
+    <a href="#demo-cards" class="inline-flex items-center min-h-11 rounded-md border border-on-secondary bg-accent px-5 py-3 text-sm font-semibold text-on-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-secondary">See the card examples</a>
+  </div>
+</section>
+```
+
+This is ordinary HTML, not a new component or required layout. Markdown `.prose` owns its text colours: use explicit `prose-*` colour modifiers on a different surface, or `prose-invert` on a verified dark surface; do not assume that it inherits the wrapper's full pair. The examples at `/komponenter/#demo-colors` show a calm and a highlighted surface with heading, text, link and primary action. Check both in normal, hover and keyboard-focus states.
+
 Profiles, menus and frame text may also be set under `[languages.<code>.params]`. The demo uses different profiles per language to show alternatives; real sites can use one profile for every language.
 
 ### Typography
 
-The theme calculates one Major Second scale from a fluid `--type-base` and `--type-ratio: 1.125`. At a 16px browser default, body text grows smoothly from 18px at 320px to 19.2px at 1280px, then stays bounded. The rest of the scale follows automatically; rem also respects browser font preferences. Inter is the default: body text uses weight 400 and headings use weight 600. Footer column headings use weight 500. H1 and H2 grow smoothly between scale steps instead of jumping at `lg` (1024px).
+The theme keeps Tailwind's normal text tokens and utilities. `html { font-size: 112.5%; }` gives an 18px root when the browser default is 16px, while respecting larger user font preferences. Inter is self-hosted; headings use weight 600, body and introductions 400. Footer column headings retain weight 500.
 
-| Purpose | Step | Size at 320px → 1280px, 16px root | Default / utility |
-| --- | --- | --- | --- |
-| Metadata, captions | −2 | 14.22 → 15.17px | `text-xs` |
-| Navigation, labels, buttons | −1 | 16 → 17.07px | `text-sm` |
-| Body, lists, form inputs and most section introductions | 0 | 18 → 19.2px | inherited / `text-base` |
-| Short, emphasized introduction | +1 | 20.25 → 21.6px | `text-lg` |
-| H3 / subsection heading | +3 | 25.63 → 27.34px | `h3` / `text-2xl` |
-| H2 / section heading | between +4 and +6 | 28.83 → 36.51px | `h2` |
-| H1 / page title | between +5 and +8 | 32.44 → 44.20px | `h1` |
+| Role | Standard | Size / line height at an 18px root |
+| --- | --- | --- |
+| Page H1 | `text-4xl font-semibold` | 40.5 / 45px |
+| Section H2 | `text-3xl font-semibold` | 33.75 / 40.5px |
+| Subsection H3 | `text-2xl font-semibold` | 27 / 36px |
+| H4 / compact card title | `text-xl font-semibold` | 22.5 / 31.5px |
+| H5 | `text-lg font-semibold` | 20.25 / 31.5px |
+| H6 | `text-base font-semibold` | 18 / 27px |
+| Hero introduction (mobile / desktop) | `text-lg md:text-xl font-normal` | 20.25 / 31.5px, then 22.5 / 31.5px |
+| Section introduction | `text-lg font-normal` | 20.25 / 31.5px |
+| Body, lists and inputs | inherited / `text-base font-normal` | 18 / 27px |
+| Navigation / labels | `text-sm font-medium` | 15.75 / 22.5px |
+| Primary action | `text-sm font-semibold` | 15.75 / 22.5px |
+| Metadata / help | `text-sm font-normal` | 15.75 / 22.5px |
 
-H4 uses +2, H5 +1 and H6 0. A card title may use +1 or +2 even when its semantic level is H2/H3: HTML heading levels describe the document, not the size of its cards. Skip scale steps when the visual hierarchy needs stronger contrast. Use explicit weight utilities for emphasis, not a heavier default everywhere.
+Keep the main content hierarchy descending: H1, hero introduction, section H2, section introduction, H3, then H4. The hero introduction grows from `text-lg` on mobile to `text-xl` from `md`; section introductions stay `text-lg`. Supporting paragraphs, labels and actions use their smaller body or label roles, never a size larger than a higher-level heading. HTML heading defaults are responsive-independent. Semantic heading levels still describe the document: the shared card intentionally uses compact `text-xl` at any supported heading level, and the footer keeps compact column headings. Body text stays the same size below every heading. An introduction is an explicit role, never inferred from a paragraph's position after H1.
 
-New sites get heading and prose defaults without choosing typography classes. Start paragraphs and section introductions at the inherited body size. A short introduction may use `text-lg` when it needs emphasis; some shared hero components and page layouts do so. Use at most `text-lg` for introductions and paragraphs. Keep long text in a readable column, normally no wider than 65–75ch.
+Render Markdown through `components/prose-content.html`. The theme extends `prose` once with standard heading/strong modifiers and `text-base`, so articles and ordinary body have the same 18px/27px rhythm. Keep the plugin's paragraph/list spacing. Do not use general `prose-lg`: at root18 it is 20.25px, not 18px. Text blocks have a centered `max-w-2xl` reading measure (756px at root18); media can use the surrounding width. Links retain underlines and keyboard focus.
 
-Give each section one clear focus. Keep related text, headings and actions closer together than separate groups or sections; use space and heading hierarchy before making more text larger or bolder. Review the page as a whole with real content at mobile and desktop widths.
+The old `text-display-*`, `text-headline-*`, `text-title-*`, `text-body-*`, `text-label-*`, `--type-base` and `--type-ratio` are removed. Migrate consumers' templates **and CSS `@apply` references** together with their theme pin; alias removal alone can silently remove styles or stop a build. Recheck existing numeric size classes too: they now use normal Tailwind values.
 
-Existing `text-display-*`, `text-headline-*`, `text-title-*`, `text-body-*` and `text-label-*` classes remain aliases of this scale, including their line heights. Heading-size aliases inherit the element's weight; body and label aliases retain their default weight. They are optional, not another system to configure. Standard `text-xs` through `text-9xl` now follow the theme scale rather than Tailwind's original sizes; remove old responsive body enlargements and check local headings/cards when updating an existing site.
+Keep the shared root and role mapping across sites; do not recreate local scales or global paragraph/heading overrides. A deliberate root exception can use the existing `assets/css/custom.css` entry point, for example `@layer base { html { font-size: 100%; } }`; it must be evaluated across the whole site. Root also scales rem-based padding, gaps, widths and controls. The frame retains its fixed 1280px maximum and existing breakpoints. Author root changes do not by themselves move rem media-query breakpoints, which use the browser's initial font size.
 
-For a deliberate site-specific scale, override the two inputs in `assets/css/custom.css`:
+A published change reaches consumers when their theme submodule pin is updated. To use a local worktree without publication, a consumer can replace the theme import in its local Hugo configuration:
 
-```css
-:root {
-  --type-base: clamp(1.125rem, 1.1rem + 0.125vw, 1.2rem);
-  --type-ratio: 1.125;
-}
+```toml
+# Local preview override, loaded after the site's existing configuration.
+theme = []
+
+[module]
+  replacements = 'github.com/andreasbalevik/balevikit-tailwindcss-hugo-theme -> /absolute/path/to/theme-worktree'
+  [[module.imports]]
+    path = 'github.com/andreasbalevik/balevikit-tailwindcss-hugo-theme'
 ```
 
-For one role, override its alias token via `@theme`, for example `--text-display-lg`. Mobile aliases refer to their corresponding role by default and can still be overridden separately. Overriding a standard scale step such as `--text-xl` also changes the larger sizes calculated from it. Do not copy the scale into each site or add typography settings to Hugo configuration. A theme change reaches consumers when their theme submodule revision is updated. To preview uncommitted shared theme changes from a sibling consumer, run `hugo server --themesDir .. --disableFastRender`; for a build, use `hugo --themesDir .. --minify`.
+Load this file with `--config <site-config>,<local-override>` on each Hugo command. Run `hugo config mounts` to confirm that layouts/assets/static resolve from that worktree, then `hugo --minify` or `hugo server --disableFastRender --port 4001`. A replacement of the legacy short theme name alone is not sufficient: disable the submodule theme and use the full module import as shown. Keep the consumer's local assets and stats mounts. This is a development override, not a theme revision update; remove it when the matching pin is published. The theme's own preview is `npm run dev -- --port 4000`.
 
 ## Header
 

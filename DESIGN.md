@@ -9,60 +9,18 @@ colors:
   neutral-secondary: "#1d3640"
   neutral-border: "#e5e7eb"
 typography:
-  display-lg:
-    fontFamily: Inter
-    fontSize: var(--text-display-lg)
-    fontWeight: 600
-    lineHeight: 1.1
-    letterSpacing: -0.02em
-  headline-lg:
-    fontFamily: Inter
-    fontSize: var(--text-headline-lg)
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: -0.01em
-  headline-md:
-    fontFamily: Inter
-    fontSize: var(--text-headline-md)
-    fontWeight: 600
-    lineHeight: 1.3
-    letterSpacing: -0.005em
-  title-lg:
-    fontFamily: Inter
-    fontSize: var(--text-title-lg)
-    fontWeight: 600
-    lineHeight: 1.35
-    letterSpacing: 0
-  title-md:
-    fontFamily: Inter
-    fontSize: var(--text-title-md)
-    fontWeight: 600
-    lineHeight: 1.4
-    letterSpacing: 0
-  body-lg:
-    fontFamily: Inter
-    fontSize: var(--text-body-lg)
-    fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: 0
-  body-md:
-    fontFamily: Inter
-    fontSize: var(--text-body-md)
-    fontWeight: 400
-    lineHeight: 1.6
-    letterSpacing: 0
-  label-lg:
-    fontFamily: Inter
-    fontSize: var(--text-label-lg)
-    fontWeight: 400
-    lineHeight: 1.4
-    letterSpacing: 0
-  label-sm:
-    fontFamily: Inter
-    fontSize: var(--text-label-sm)
-    fontWeight: 400
-    lineHeight: 1.4
-    letterSpacing: 0.01em
+  root: 112.5%
+  fontFamily: Inter
+  headingWeight: 600
+  bodyWeight: 400
+  pageTitle: text-4xl
+  sectionTitle: text-3xl
+  subsectionTitle: text-2xl
+  cardTitle: text-xl
+  heroIntroduction: text-lg md:text-xl
+  sectionIntroduction: text-lg
+  body: text-base
+  label: text-sm
 rounded:
   sm: 0.25rem
   md: 0.375rem
@@ -73,7 +31,10 @@ spacing:
   sm: 1rem
   md: 2rem
   lg: 3rem
-  section: 4rem
+sectionSpacing:
+  sm: "2rem / 3rem / 4rem"
+  md: "3rem / 4rem / 5rem"
+  lg: "4rem / 6rem / 7rem"
 components: {}
 ---
 
@@ -89,38 +50,31 @@ Balevik IT og Balestrand Fjord Angling er eksempler på hvordan prinsippene kan 
 
 ## Teknisk spesifikasjon
 
-Verdiene under er temaets standarder i `assets/css/styles.css`. Vekten for display-, headline- og title-rollene gjelder når de brukes på overskrifter; ellers arves vekten. Et nettsted overstyrer palett, fonter og enkeltroller i sin egen `custom.css`; det som står her, er rammen alt annet bygges på. Endres en verdi i koden, skal tabellen oppdateres i samme endring.
+Verdiene under er temaets standarder i `assets/css/styles.css`. Overskrifter bruker vekt 600, brødtekst og ingress 400. Palett og fontvalg kan tilpasses per nettsted; tekstrollene og root er felles. Det som står her, er rammen alt annet bygges på. Endres en verdi i koden, skal tabellen oppdateres i samme endring.
 
 ### Typografi
 
-Én Major Second-skala beregnes fra en flytende `--type-base` og forholdet 1.125 (`--type-ratio`). Ved 16 px rot vokser brødteksten fra 18 px ved 320 px skjermbredde til 19,2 px ved 1280 px og stopper der. Resten av skalaen følger automatisk, og rem tar hensyn til nettleserens skriftinnstillinger. Inter er standard: brødtekst bruker vekt 400 og overskrifter vekt 600. Footerens kolonneoverskrifter bruker vekt 500. Størrelse, linjehøyde, luft og kontrast skiller nivåene.
+Temaet bruker Tailwinds normale teksttokens og standardklasser, uten egen flytende skala eller tekstaliaser. Relativ root på 112,5 % gir 18 px ved nettleserstandard 16 px og følger brukerens skriftinnstillinger. Inter er standard. Overskrifter bruker vekt 600; brødtekst og ingress 400. Footerens kolonneoverskrifter beholder vekt 500.
 
-| Formål | Trinn | px ved 320 → 1280 px, 16 px rot | Standard |
-| --- | --- | --- | --- |
-| Metadata og bildetekst | −2 | 14,22 → 15,17 | `text-xs` |
-| Navigasjon, etiketter og knapper | −1 | 16 → 17,07 | `text-sm` |
-| Brødtekst, lister, skjemafelt og de fleste seksjonsinnledninger | 0 | 18 → 19,2 | arvet / `text-base`, linjehøyde 1.6 |
-| Kort innledning med ekstra vekt | +1 | 20,25 → 21,6 | `text-lg`, linjehøyde 1.5 |
-| H3, underseksjon | +3 | 25,63 → 27,34 | `h3`, linjehøyde 1.3 |
-| H2, seksjon | mellom +4 og +6 | 28,83 → 36,51 | `h2`, linjehøyde 1.2 |
-| H1, hovedoverskrift | mellom +5 og +8 | 32,44 → 44,20 | `h1`, linjehøyde 1.1 |
-
-H1 og H2 vokser jevnt innenfor skalatrinnene, uten et hopp ved 1024 px. H4 bruker +2, H5 +1 og H6 0. Vi hopper over trinn der hierarkiet trenger større forskjell. Et kort kan ha en mindre tittel uten å endre det semantiske overskriftsnivået.
-
-HTML-overskrifter og `.prose` får standardene automatisk. Start avsnitt og seksjonsinnledninger med arvet brødtekststørrelse. En kort innledning kan bruke `text-lg` når den skal fremheves; noen av temaets hero- og standardmaler gjør det. Bruk høyst `text-lg` for innledninger og avsnitt. Lange tekstblokker holdes i en lesbar kolonne, normalt 65–75ch.
-
-Tailwinds `text-xs` til `text-9xl` følger samme skala. De eksisterende rollene er valgfrie aliaser med egen linjehøyde og sperring, ikke en ekstra skala:
-
-| Rolle | Trinn / alias | Linjehøyde |
+| Rolle | Standardklasse | Størrelse / linjehøyde ved root18 |
 | --- | --- | --- |
-| `display-lg` / `display-lg-mobile` | flytende mellom +5 og +8 | 1.1 |
-| `headline-lg` / `headline-lg-mobile` | flytende mellom +4 og +6 | 1.2 |
-| `headline-md` | +3 | 1.3 |
-| `title-lg` / `title-md` | +2 / +1 | 1.35 / 1.4 |
-| `body-lg` / `body-md` | +1 / 0 | 1.5 / 1.6 |
-| `label-lg` / `label-sm` | −1 / −2 | 1.4 |
+| H1, sidetittel | `text-4xl` | 40,5 / 45 px |
+| H2, seksjon | `text-3xl` | 33,75 / 40,5 px |
+| H3, underseksjon | `text-2xl` | 27 / 36 px |
+| H4 / kompakt korttittel | `text-xl` | 22,5 / 31,5 px |
+| H5 | `text-lg` | 20,25 / 31,5 px |
+| H6 | `text-base` | 18 / 27 px |
+| Eksplisitt ingress | `text-lg font-normal` | 20,25 / 31,5 px |
+| Brødtekst, lister og input | arvet / `text-base font-normal` | 18 / 27 px |
+| Navigasjon / etikett | `text-sm font-medium` | 15,75 / 22,5 px |
+| Primærhandling | `text-sm font-semibold` | 15,75 / 22,5 px |
+| Hjelpetekst / metadata | `text-sm font-normal` | 15,75 / 22,5 px |
 
-Overstyr inngangsverdiene i nettstedets `assets/css/custom.css` med `:root { --type-base: …; --type-ratio: …; }`. Enkeltroller kan fortsatt overstyres via `@theme`. Mobilaliasene peker som standard på de tilsvarende rollene, men kan overstyres separat. Ikke kopier skalaen til hvert nettsted. Ved oppdatering må gamle lokale størrelser vurderes: en eksisterende `text-5xl` følger nå temaets skala, ikke Tailwinds opprinnelige størrelse.
+Hovedhierarkiet er H1, hero-ingress, seksjon H2, seksjonsingress, H3 og H4. Hero-ingress bruker `text-lg` på mobil og `text-xl` fra `md`; seksjonsingress forblir `text-lg`. Brødtekst, etiketter og handlinger bruker mindre roller, og brødtekst krymper ikke videre etter headingnivå. Ingress er en eksplisitt rolle, ikke automatisk første avsnitt etter H1. Semantiske nivåer beskriver dokumentet; kort bruker bevisst kompakt `text-xl` uavhengig av H2/H3, og footerens kolonneoverskrifter er også kompakte.
+
+Markdown går gjennom `components/prose-content.html`. Typografien samles i `.prose` med standard heading-/strong-modifiers og `text-base`: artikkeltekst og øvrig brødtekst er begge 18/27 px. Pluginens vertikale avstander beholdes. Ikke bruk generell `prose-lg`, som gir 20,25 px ved root18. Tekstblokker sentreres med `max-w-2xl` (756 px ved root18); media kan være bredere. Lenker beholder understreking og fokusmarkering.
+
+Ikke gjeninnfør `--type-base`, `--type-ratio`, tekstaliaser eller lokale parallelle skalaer. Konsumenter må migrere maler og CSS `@apply` samtidig med temapinnen. Root skalerer også rem-basert layout og kontroller, ikke bare tekst. Rammecontaineren beholder maksimum 1280 px og eksisterende brytpunkter. Author-root flytter ikke rem-brytpunkter alene; nettleserens initialfont kan gjøre det. Et nødvendig rootunntak kan bruke eksisterende `custom.css`, men må vurderes på hele nettstedet.
 
 ### Farger
 
@@ -137,10 +91,11 @@ Overstyr inngangsverdiene i nettstedets `assets/css/custom.css` med `:root { --t
 
 ### Rom, bredde og avrunding
 
-- Én yttercontainer: `max-width: 1280px`, `padding-inline` 20 px, fra 1024 px 32 px. `padding-block` 48 px, fra 1024 px 64 px og fra 1536 px 80 px. Header, innhold og footer deler den.
-- Avstander følger Tailwinds 8 px-baserte skala.
+- Én yttercontainer: `max-width: 1280px`, `padding-inline` 1,25rem (22,5 px ved root18), fra 1024 px 2rem (36 px). `padding-block` 3rem (54 px), fra 1024 px 4rem (72 px) og fra 1536 px 5rem (90 px). Header, innhold og footer deler den.
+- Felles seksjoner bruker `components/section.html`: `sm` 2/3/4rem, `md` 3/4/5rem (standard) og `lg` 4/6/7rem ved henholdsvis standardbredde, 1024 px og 1536 px. Dette erstatter containerens block-padding, ikke legger ekstra luft på den. Se README for API, kontrastroller og eksempel.
+- Avstander følger Tailwinds standard rem-utilities (grunntrinn 0,25rem, altså 4,5 px ved root18).
 - Avstand har bevisst to lag, og ingen ekstra tokens: *inni* tekst styrer typografi-pluginen med em-baserte margener (proporsjonalt med elementet), mens avstand *mellom* elementer i maler og komponenter bruker vanlige rem-utilities på samme skala. Containerens padding (over) er definert i `@utility container` og deles av header, innhold og footer. Et eget avstandssystem med tokens er vurdert og forkastet – em/rem-grunnlaget gir allerede proporsjonene, og ekstra tokens ville gitt vedlikehold og læringskostnad uten tilsvarende gevinst.
-- Avrunding: `sm` 4 px, `md` 6 px, `lg` 8 px, `full` for runde handlinger.
+- Avrunding følger Tailwinds standard rem-verdier; `full` brukes for runde handlinger.
 - Dybde: `shadow-sm` på kort og bildefelt, `shadow-md` på listekort og `shadow-lg` bare på elementer som ligger oppå et bilde, som karusellknapper og hero-overlegg. Ingen løft, skalering eller hopp ved hover.
 
 ### Ikoner og bilder
@@ -154,6 +109,7 @@ Overstyr inngangsverdiene i nettstedets `assets/css/custom.css` med `:root { --t
 | --- | --- | --- |
 | Header og navigasjon | `layout/header.html` | Hugo-meny, handlinger, språkvelger; bryter til mobilmeny under 1024 px |
 | Footer | `layout/footer.html` | 1–3 kolonner med kontakt, lenker og åpningstider; `params.phone_sms` gjør telefonnummeret til en SMS-lenke |
+| Seksjon | `components/section.html` | Valgfri palettbakgrunn, `sm`/`md`/`lg`-luft (standard `md`) og én innvendig container |
 | Til toppen | `components/to-top-button.html` | Fast knapp, vises av `theme.js`, holder seg utenfor hakk og hjemindikator |
 | Prosa | `components/prose-content.html` | `prose max-w-none wrap-anywhere`; typografien ligger i `.prose` i `styles.css`, bredden settes av flaten rundt |
 | Ikon | `components/icon.html` | Heroicons Outline, dekorative SVG-er skjules for hjelpemidler |
@@ -225,13 +181,7 @@ Velg presentasjonsform ut fra hva innholdet skal formidle.
 
 ### 4. Farger og dybde
 
-Bruk farger til å skape sammenheng, orientering og en behagelig opplevelse. Fordel den visuelle vekten omtrent slik:
-
-- **60 %:** Lyse, nøytrale bakgrunner.
-- **30 %:** Dempede sekundærfarger og seksjonsflater.
-- **10 %:** Aksentfarge til handlinger og viktige detaljer.
-
-Dette er visuell balanse, ikke en pikselkvote eller et krav om flere seksjoner.
+Bruk rolige, gjerne nøytrale flater til vanlig innhold, og fremhev enkelte seksjoner når innholdet trenger det. La aksentfargen gjøre primærhandlingen lett å finne, også inne i en fremhevet seksjon. Det er ingen fast prosentfordeling eller obligatorisk seksjonsrekkefølge.
 
 Foretrukket utgangspunkt er mørk marineblå til overskrifter og kontrast, hvit og varme lyse gråtoner til hovedflater, dempede blåtoner til seksjoner og kort, og naturlige toner inspirert av fjord, fjell og landskap. Kundens etablerte profil styrer den konkrete paletten.
 
@@ -337,7 +287,7 @@ Bruk temaet som submodul og README-oppsettet for `package.json`, `hugo.toml` og 
 ## Formspråk
 
 - Én tydelig oppgave om gangen. Gi overskrifter, tekst og neste steg luft.
-- Bruk temaets typografistandarder og moderat avrunding. Velg tekstens formål før størrelsestrinn: innledning høyst `text-lg`, brødtekst `text-base`. Navngitte roller er valgfrie aliaser. Hold lang tekst i en lesbar kolonne.
+- Bruk temaets typografistandarder og moderat avrunding. Hero-ingress bruker `text-lg md:text-xl`, seksjonsingress `text-lg` og brødtekst `text-base`. Ikke bruk egne tekstaliaser eller omdefiner Tailwinds størrelsestokens. Hold lang tekst i en lesbar kolonne.
 - Bruk ekte, relevante bilder og korrekte alternativtekster.
 - Hover og fokus er stabile: ingen løft, skalering eller hopp. Respekter redusert bevegelse.
 - Kort, hero, eyebrows og vekslende bakgrunner er ikke obligatoriske.
@@ -351,7 +301,7 @@ Bruk temaet som submodul og README-oppsettet for `package.json`, `hugo.toml` og 
 - Lange tekstblokker har en sentrert lesekolonne på maksimalt 48rem inne i fullbreddeflaten. Prose-bilder og tabeller kan bruke hele bredden.
 - Standardsider bruker en fullbredde, innrammet artikkelflate med luft rundt innholdet. Prosjektspesifikke seksjoner tar utgangspunkt i samme ramme, men kan tilpasses innholdet.
 
-## 60–30–10 og fonter
+## Fargebruk og fonter
 
 `[params.design]` har bare seks valgfrie nøkler:
 
@@ -364,31 +314,34 @@ Bruk temaet som submodul og README-oppsettet for `package.json`, `hugo.toml` og 
 | `font_body` | `sans` eller `serif` for brødtekst. |
 | `font_heading` | `sans` eller `serif` for overskrifter. |
 
-### Palett og lag
+### Palett og lesbare kombinasjoner
 
-Velg 3–5 harmoniske farger (for eksempel fra Coolors eller Color Hunt) og fordel dem i lag:
+Kundens profil og bilder styrer paletten. Rolige flater kan være nøytrale, monokromatiske eller dempet analoge; en tydelig aksent kan gi handlingene særpreg. Fargeharmoni og lesbarhet er forskjellige krav: farger som passer sammen, gir ikke nødvendigvis god kontrast mellom bakgrunn og tekst.
 
-1. **Lysest (60 %)** – `dominant`: sidebakgrunn og header.
-2. **Rolig flate** – `surface`: utvalgte seksjoner, kort og innholdsbokser for dybde. Bruk `bg-surface text-on-surface`.
-3. **Kontrastflate** – `secondary`: footer og eventuelle mørke kontrastseksjoner. De dempede seksjonsflatene og sekundærfargene utgjør samlet omtrent 30 % av den visuelle vekten; mørke flater skal ikke alene fylle denne andelen.
-4. **Handling (10 %)** – `accent`: knapper, aktive menylenker og prosa-lenker; minst 4,5:1 mot hvit.
-5. **Valgfri detalj** – én støttefarge brukt sparsomt i nettstedets `custom.css` (badges, detaljer), aldri brødtekst.
+Bruk eksisterende roller i komplette par:
 
-**Fargeharmoni:**
+| Flate | Bakgrunn og forgrunn |
+| --- | --- |
+| Side og header | `bg-dominant text-on-dominant` |
+| Rolig seksjon eller kort | `bg-surface text-on-surface` |
+| Fremhevet seksjon og footer | `bg-secondary text-on-secondary` |
+| Primærhandling | `bg-accent text-on-accent` |
 
-- **Standard:** Bruk en monokromatisk eller dempet analog palett rundt kundens primærfarge. `dominant`, `surface` og `secondary` holder samme fargetemperatur: lyse tints til `dominant`/`surface` og en mørk shade til `secondary`.
-- **Trenger kunden tydeligere kontrast?** Hold `dominant`, `surface` og `secondary` i en rolig, nøytral eller monokromatisk familie, og bruk komplementærfargen kun på `accent` (minst 4,5:1 mot hvit).
-- **Unngå** mettede komplementærfarger og triadiske/tetradiske paletter på store bakgrunnsflater.
+Vanlige HTML-overskrifter og avsnitt arver flatens forgrunn. La sekundær informasjon bruke samme lesbare farge fremfor generisk grå eller redusert opacity. Understrek tekstlenker; bruk flatens forgrunn når aksenten ikke er lesbar som lenketekst på bakgrunnen.
 
-60–30–10 er visuell balanse, ikke en pikselkvote. Ikke lag seksjoner for å fylle en prosent. Språk og profil er uavhengige valg; demoens oversettelser viser bare ulike alternativer.
+På en fremhevet flate kan aksentknappen ligne bakgrunnen. Behold aksentfargen, men gi knappen en kant i `on-secondary` og en fokusmarkering i samme farge, med avstand fra knappen. På en rolig flate brukes `on-surface` tilsvarende. Knappeteksten bruker fortsatt `on-accent`. README og `/komponenter/#demo-colors` viser standardklassene for hele kombinasjonen, inkludert hover og fokus.
 
-Farger bruker `#RRGGBB`. Temaet bruker `#1f2c3d` på dominant/surface når kontrasten er minst 4,5:1, ellers beregnes svart/hvit forgrunn. På secondary brukes alltid den av svart eller hvit som gir best kontrast og krever minst 4,5:1 mellom accent og hvit for primærhandlinger. Prose-lenker er understreket og bruker accent når den er lesbar mot dominant, ellers flatens forgrunn.
+Markdown/prose har egne tekstfarger. Bruk eksplisitte `prose-*`-fargemodifikatorer på en annen flate, eller `prose-invert` på en kontrollert mørk flate; wrapperens tekstfarge alene er ikke nok.
+
+Velg flater etter innholdet, uten faste fargeprosenter, seksjonsrekkefølge eller kolonneoppsett. Språk og profil er uavhengige valg; demoens oversettelser viser bare ulike alternativer.
+
+Farger bruker `#RRGGBB`. Temaet bruker `#1f2c3d` på dominant/surface når kontrasten er minst 4,5:1, ellers beregnes svart/hvit forgrunn. På secondary brukes alltid den av svart eller hvit som gir best kontrast. Accent må ha minst 4,5:1 mot hvit for primærhandlinger. Prose-lenker er understreket og bruker accent når den er lesbar mot dominant, ellers flatens forgrunn.
 
 **Kontrast er et krav på alle nettsteder som bruker temaet:** WCAG 2.2 AA krever minst 4,5:1 for normal tekst, også plassholdere og lenker, og 3:1 for stor tekst (minst 24 CSS-piksler, eller 18,67 med fet skrift). Nødvendige ikoner, kontrollgrenser og tilstandsmarkeringer skal ha minst 3:1 mot tilstøtende farger. Ikke formidle informasjon bare med farge.
 
-Palettkontrollen er ingen garanti for lokale komponenter, CSS-overstyringer, gjennomsiktige farger eller bildeoverlegg. Mål faktisk forgrunn mot faktisk bakgrunn i normal-, hover- og fokustilstand, og gjennom hele gradienter og bilder. Egne flater må ha eksplisitt tekstfarge, også på overskrifter. Kontroller hvert nettsted på nytt når palett eller komponenter endres.
+Palettkontrollen er ingen garanti for lokale komponenter, CSS-overstyringer, gjennomsiktige farger eller bildeoverlegg. Mål faktisk forgrunn mot faktisk bakgrunn i normal-, hover- og fokustilstand, og gjennom hele gradienter og bilder. Egne flater må ha eksplisitt bakgrunn og forgrunn; vanlige overskrifter arver denne. Kontroller lokale tekstfarger og prose-overstyringer separat. Kontroller hvert nettsted på nytt når palett eller komponenter endres.
 
-`sans` bruker selvhostet Inter med systemfont som fallback; `serif` bruker Georgia/Times New Roman. Standard brødtekst vokser fra 1.125rem til 1.2rem (18–19,2 px ved 16 px rotstørrelse), vekt 400, linjehøyde 1.6 og farge `#1f2c3d`. Typerollene bruker `rem` i ein roleg skala rundt brødteksten. Overskrifter og handlinger kan bruke sterkere vekt for hierarki. Ingen ekstern fonttjeneste er nødvendig. Eksisterende custom.css-tokens støttes; eksplisitte konfigverdier vinner bare for oppgitte egenskaper.
+`sans` bruker selvhostet Inter med systemfont som fallback; `serif` bruker Georgia/Times New Roman. Standard brødtekst bruker `text-base` (18 px ved nettleserstandard 16 px), vekt 400, linjehøyde 1.5 og farge `#1f2c3d`. Tekstrollene bruker Tailwinds normale rem-verdier. Overskrifter og handlinger kan bruke sterkere vekt for hierarki. Ingen ekstern fonttjeneste er nødvendig. Eksisterende custom.css-tokens støttes; eksplisitte konfigverdier vinner bare for oppgitte egenskaper.
 
 ## Header, footer og JavaScript
 

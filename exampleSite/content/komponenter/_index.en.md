@@ -3,6 +3,13 @@ title: "Components"
 description: "The theme's shared components, shown one by one with their default settings. None of them is specially adapted to this page."
 demo:
   hero_label: "Library for the theme's components"
+  colors_title: "Colours that work together"
+  colors_description: "Use calm surfaces for everyday content and highlight a section when its content needs it. Backgrounds, text and actions must work together."
+  colors_surface: "Calm surface"
+  colors_surface_description: "The heading, text and link use the surface foreground. The accent colour shows the next step."
+  colors_secondary: "Highlighted surface"
+  colors_secondary_description: "The same accent button keeps a visible border and focus indicator, even when the background colours are similar."
+  colors_action: "See the card examples"
   heroes_title: "Hero variants"
   heroes_description: "The same partial can show a colour or an image, with even space around the text or more space above it."
   hero_color: "Hero with a colour background"
@@ -33,6 +40,6 @@ demo:
 ---
 At the top of this page is the hero with image panel (`components/hero.html`). It is the page's only main heading: the text sits in a panel below the photo on mobile and on top of the photo from tablet size upwards. Drag the window width to see the shift.
 
-Below the hero the components come one by one. Each demo starts with the partial name in monospace, then a title and short explanation, and finally the component itself in a frame inside the container. The sections alternate background colour, so you can see where one component ends and the next begins. The “Back to top” button at the bottom right comes from the footer and appears as soon as you have scrolled a little.
+Below the hero, “Colours that work together” shows calm and highlighted surfaces with text and actions. The components then follow one by one. Each demo starts with the partial name in monospace, then a title and short explanation, and finally the component itself in a frame inside the container. The sections alternate background colour, so you can see where one component ends and the next begins. The “Back to top” button at the bottom right comes from the footer and appears as soon as you have scrolled a little.
 
 The image part of the library, with presets, custom sizes and the carousel, is on [Images](/en/bilder/).

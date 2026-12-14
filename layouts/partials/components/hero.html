@@ -35,7 +35,7 @@
 {{ $panelPad := "px-5 py-8" }}
 {{ $labelClass := "text-on-secondary md:text-white" }}
 {{ $titleClass := "text-on-secondary md:text-white md:drop-shadow-lg" }}
-{{ $descClass := "text-lg text-on-secondary md:text-white md:drop-shadow" }}
+{{ $descClass := "text-lg md:text-xl text-on-secondary md:text-white md:drop-shadow" }}
 {{ $vardeBoxClass := "bg-white/15 md:bg-white/90 md:backdrop-blur-sm md:shadow" }}
 {{ $vardeImgClass := "w-12 md:w-14" }}
 
@@ -44,7 +44,7 @@
   {{ $panelClass = "relative bg-transparent" }}
   {{ $gradientClass = "absolute inset-x-0 -top-32 bottom-0" }}
   {{ $titleClass = "text-white drop-shadow-lg" }}
-  {{ $descClass = "text-lg text-white drop-shadow" }}
+  {{ $descClass = "text-lg md:text-xl text-white drop-shadow" }}
   {{ $vardeBoxClass = "bg-white/90 backdrop-blur-sm shadow" }}
   {{ $vardeImgClass = "w-14" }}
   {{ $imageBoxClass = "absolute inset-0 max-h-none [&>picture]:block [&>picture]:h-full" }}
@@ -54,7 +54,7 @@
   {{ $panelPad = "px-5 py-5" }}
   {{ $labelClass = "text-gray-700 md:text-white" }}
   {{ $titleClass = "text-gray-900 md:text-white md:drop-shadow-lg" }}
-  {{ $descClass = "text-lg text-gray-700 md:text-white md:drop-shadow" }}
+  {{ $descClass = "text-lg md:text-xl text-gray-700 md:text-white md:drop-shadow" }}
   {{ $vardeBoxClass = "bg-white md:bg-white/90 md:backdrop-blur-sm md:shadow" }}
 {{ end }}
 
@@ -96,7 +96,7 @@
                     {{ range $page.Params.tags }}
                     {{ with site.GetPage (printf "/tags/%s" .) }}
                     <a href="{{ .RelPermalink }}"
-                       class="inline-flex items-center min-h-11 px-3 py-2 rounded-md text-white text-label-sm font-semibold tracking-wide hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                       class="inline-flex items-center min-h-11 px-3 py-2 rounded-md text-white text-sm font-semibold tracking-wide hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                        style="background-color: {{ .Params.color | default "#1d3640" }};">
                         {{ .Title }}
                     </a>
@@ -108,7 +108,7 @@
                 {{ end }}
 
                 {{ with $label }}
-                <p class="text-label-lg {{ $labelClass }} mb-4">{{ . }}</p>
+                <p class="text-sm {{ $labelClass }} mb-4">{{ . }}</p>
                 {{ end }}
 
                 {{ if .sectionHeading }}
@@ -118,15 +118,15 @@
                 {{ end }}
 
                 {{ with $description }}
-                <p class="mt-3 md:mt-4 {{ if $banner }}text-lg text-white{{ else }}{{ $descClass }}{{ end }} max-w-2xl">{{ . }}</p>
+                <p class="mt-3 md:mt-4 {{ if $banner }}text-lg md:text-xl text-white{{ else }}{{ $descClass }}{{ end }} max-w-2xl">{{ . }}</p>
                 {{ end }}
                 {{ if or .primary .secondary }}
                 <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-4">
                     {{ with .primary }}
-                    <a href="{{ partial "layout/link.html" .url }}" class="inline-flex max-w-full items-center justify-center gap-2 text-center text-label-lg font-semibold {{ if or $banner $alwaysOverlay }}bg-white text-primary{{ else }}bg-primary text-white md:bg-white md:text-primary{{ end }} px-4 sm:px-8 py-4 rounded-lg touch-manipulation hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 {{ if or $banner $alwaysOverlay }}focus-visible:outline-white{{ else if eq $mobileBg "white" }}focus-visible:outline-primary md:focus-visible:outline-white{{ else }}focus-visible:outline-on-secondary md:focus-visible:outline-white{{ end }}">{{ .label }} {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "size-5 shrink-0") }}</a>
+                    <a href="{{ partial "layout/link.html" .url }}" class="inline-flex max-w-full items-center justify-center gap-2 text-center text-sm font-semibold {{ if or $banner $alwaysOverlay }}bg-white text-primary{{ else }}bg-primary text-white md:bg-white md:text-primary{{ end }} px-4 sm:px-8 py-4 rounded-lg touch-manipulation hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 {{ if or $banner $alwaysOverlay }}focus-visible:outline-white{{ else if eq $mobileBg "white" }}focus-visible:outline-primary md:focus-visible:outline-white{{ else }}focus-visible:outline-on-secondary md:focus-visible:outline-white{{ end }}">{{ .label }} {{ partial "components/icon.html" (dict "name" "arrow-right" "class" "size-5 shrink-0") }}</a>
                     {{ end }}
                     {{ with .secondary }}
-                    <a href="{{ partial "layout/link.html" .url }}" class="inline-flex max-w-full items-center justify-center text-center text-label-lg border border-current px-8 py-4 rounded-lg touch-manipulation hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 {{ if or $banner $alwaysOverlay }}text-white focus-visible:outline-white{{ else if eq $mobileBg "white" }}text-gray-900 md:text-white focus-visible:outline-gray-900 md:focus-visible:outline-white{{ else }}text-on-secondary md:text-white focus-visible:outline-current{{ end }}">{{ .label }}</a>
+                    <a href="{{ partial "layout/link.html" .url }}" class="inline-flex max-w-full items-center justify-center text-center text-sm font-medium border border-current px-8 py-4 rounded-lg touch-manipulation hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 {{ if or $banner $alwaysOverlay }}text-white focus-visible:outline-white{{ else if eq $mobileBg "white" }}text-gray-900 md:text-white focus-visible:outline-gray-900 md:focus-visible:outline-white{{ else }}text-on-secondary md:text-white focus-visible:outline-current{{ end }}">{{ .label }}</a>
                     {{ end }}
                 </div>
                 {{ end }}

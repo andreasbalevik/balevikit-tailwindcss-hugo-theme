@@ -26,14 +26,6 @@
   src: url('../fonts/inter-latin-italic-wght-normal.woff2') format('woff2');
 }
 
-/* One scale for utilities, HTML defaults and shared components.
-   Override these two inputs in the site's custom.css, not individual steps.
-   Combine rem and viewport units so text responds to screen width and user sizing. */
-:root {
-  --type-base: clamp(1.125rem, 1.1rem + 0.125vw, 1.2rem);
-  --type-ratio: 1.125;
-}
-
 /* Site-specific theme tokens belong in assets/css/custom.css. */
 @theme {
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -57,90 +49,11 @@
   /* Feilfarge for skjemavalidering. 6,4:1 mot kvit, altså AA på normal tekst.
      Overstyr i prosjektets custom.css om kunden har eigen farge. */
   --color-danger: #b91c1c;
-
-  /* Major Second: each step is the previous one multiplied by 1.125.
-     Standard Tailwind size names use this scale too; there is no second ramp. */
-  --text-base: var(--type-base);
-  --text-base--line-height: 1.6;
-  --text-sm: calc(var(--text-base) / var(--type-ratio));
-  --text-sm--line-height: 1.4;
-  --text-xs: calc(var(--text-sm) / var(--type-ratio));
-  --text-xs--line-height: 1.4;
-  --text-lg: calc(var(--text-base) * var(--type-ratio));
-  --text-lg--line-height: 1.5;
-  --text-xl: calc(var(--text-lg) * var(--type-ratio));
-  --text-xl--line-height: 1.5;
-  --text-2xl: calc(var(--text-xl) * var(--type-ratio));
-  --text-2xl--line-height: 1.3;
-  --text-3xl: calc(var(--text-2xl) * var(--type-ratio));
-  --text-3xl--line-height: 1.25;
-  --text-4xl: calc(var(--text-3xl) * var(--type-ratio));
-  --text-4xl--line-height: 1.2;
-  --text-5xl: calc(var(--text-4xl) * var(--type-ratio));
-  --text-5xl--line-height: 1.2;
-  --text-6xl: calc(var(--text-5xl) * var(--type-ratio));
-  --text-6xl--line-height: 1.15;
-  --text-7xl: calc(var(--text-6xl) * var(--type-ratio));
-  --text-7xl--line-height: 1.12;
-  --text-8xl: calc(var(--text-7xl) * var(--type-ratio));
-  --text-8xl--line-height: 1.1;
-  --text-9xl: calc(var(--text-8xl) * var(--type-ratio));
-  --text-9xl--line-height: 1.1;
-
-  /* Existing role classes remain supported as aliases, not a separate scale.
-     Headings get their weight from the element; font-* utilities can override it. */
-  --text-display-lg: clamp(var(--text-4xl), calc(var(--text-4xl) + 1vw - 0.2rem), var(--text-7xl));
-  --text-display-lg--line-height: 1.1;
-  --text-display-lg--letter-spacing: -0.02em;
-
-  --text-display-lg-mobile: var(--text-display-lg);
-  --text-display-lg-mobile--line-height: var(--text-display-lg--line-height);
-  --text-display-lg-mobile--letter-spacing: var(--text-display-lg--letter-spacing);
-
-  --text-headline-lg: clamp(var(--text-3xl), calc(var(--text-3xl) + 0.6vw - 0.12rem), var(--text-5xl));
-  --text-headline-lg--line-height: 1.2;
-  --text-headline-lg--letter-spacing: -0.01em;
-
-  --text-headline-lg-mobile: var(--text-headline-lg);
-  --text-headline-lg-mobile--line-height: var(--text-headline-lg--line-height);
-  --text-headline-lg-mobile--letter-spacing: var(--text-headline-lg--letter-spacing);
-
-  --text-headline-md: var(--text-2xl);
-  --text-headline-md--line-height: 1.3;
-  --text-headline-md--letter-spacing: -0.005em;
-
-  --text-title-lg: var(--text-xl);
-  --text-title-lg--line-height: 1.35;
-  --text-title-lg--letter-spacing: 0em;
-
-  --text-title-md: var(--text-lg);
-  --text-title-md--line-height: 1.4;
-  --text-title-md--letter-spacing: 0em;
-
-  --text-body-lg: var(--text-lg);
-  --text-body-lg--line-height: 1.5;
-  --text-body-lg--letter-spacing: 0em;
-  --text-body-lg--font-weight: 400;
-
-  --text-body-md: var(--text-base);
-  --text-body-md--line-height: 1.6;
-  --text-body-md--letter-spacing: 0em;
-  --text-body-md--font-weight: 400;
-
-  --text-label-lg: var(--text-sm);
-  --text-label-lg--line-height: 1.4;
-  --text-label-lg--letter-spacing: 0em;
-  --text-label-lg--font-weight: 400;
-
-  --text-label-sm: var(--text-xs);
-  --text-label-sm--line-height: 1.4;
-  --text-label-sm--letter-spacing: 0.01em;
-  --text-label-sm--font-weight: 400;
 }
 
 /* One page container for the whole frame. Header, content and footer must
    share the same max width and inline padding, so everything lines up:
-   20px on mobile, 32px (page-margin) from lg. Content uses the project's
+   1.25rem on mobile, 2rem (page-margin) from lg. Content uses the project's
    container-page; keep its values in step with this one. */
 @utility container {
   margin-inline: auto;
@@ -160,6 +73,8 @@
 
 @layer base {
   html {
+    /* Relative root preserves browser font preferences and scales rem layout. */
+    font-size: 112.5%;
     font-feature-settings: 'cv05' 1;
     scroll-behavior: smooth;
     background-color: theme(colors.gray.50);
@@ -170,9 +85,7 @@
   body {
     font-family: var(--font-body);
     color: var(--color-ink);
-    font-size: var(--text-body-md);
-    font-weight: 400;
-    line-height: 1.6;
+    @apply text-base font-normal;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -183,37 +96,12 @@
     scroll-margin-top: 6rem;
   }
 
-  h1 {
-    @apply text-display-lg-mobile;
-
-    @media (min-width: 64rem) {
-      @apply text-display-lg;
-    }
-  }
-
-  h2 {
-    @apply text-headline-lg-mobile;
-
-    @media (min-width: 64rem) {
-      @apply text-headline-lg;
-    }
-  }
-
-  h3 {
-    @apply text-headline-md;
-  }
-
-  h4 {
-    @apply text-title-lg;
-  }
-
-  h5 {
-    @apply text-title-md;
-  }
-
-  h6 {
-    @apply text-body-md font-semibold;
-  }
+  h1 { @apply text-4xl; }
+  h2 { @apply text-3xl; }
+  h3 { @apply text-2xl; }
+  h4 { @apply text-xl; }
+  h5 { @apply text-lg; }
+  h6 { @apply text-base; }
 
   p {
     text-wrap: pretty;
@@ -226,7 +114,7 @@
 }
 
 /* ─── Prose (tailwindcss/typography) ─────────────────────────────────────────
-   All prose configuration lives here. In templates, use:
+   All prose typography lives here, using standard Tailwind modifiers. Use:
      <div class="prose max-w-none">{{ .Content }}</div>
    Container controls width — never combine with max-w-prose.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -234,9 +122,9 @@
 /* Extend the plugin utility so explicit text/prose-* utilities can override
    these defaults. Unlayered CSS would silently defeat site-level choices. */
 @utility prose {
-  font-size: var(--text-body-md);
-  font-weight: 400;
-  line-height: 1.6;
+  @apply text-base font-normal prose-headings:font-semibold prose-strong:font-semibold;
+  @apply prose-h1:text-4xl prose-h2:text-3xl prose-h3:text-2xl prose-h4:text-xl;
+  @apply prose-h5:text-lg prose-h6:text-base;
 
   /* Color palette */
   &:where(:not(.prose-invert)) {
@@ -256,50 +144,13 @@
     --tw-prose-th-borders: theme(colors.gray.300);
     --tw-prose-td-borders: theme(colors.gray.200);
   }
-
-  /* Headings use the same weight and named roles as the rest of the page. */
-  & :where(h1, h2, h3, h4, h5, h6):not(:where([class~="not-prose"] *)) {
-    font-weight: 600;
-  }
-
-  & :where(h1):not(:where([class~="not-prose"] *)) {
-    @apply text-display-lg-mobile;
-
-    @media (min-width: 64rem) {
-      @apply text-display-lg;
-    }
-  }
-
-  & :where(h2):not(:where([class~="not-prose"] *)) {
-    @apply text-headline-lg-mobile;
-
-    @media (min-width: 64rem) {
-      @apply text-headline-lg;
-    }
-  }
-
-  & :where(h3):not(:where([class~="not-prose"] *)) {
-    @apply text-headline-md;
-  }
-
-  & :where(h4):not(:where([class~="not-prose"] *)) {
-    @apply text-title-lg;
-  }
-
-  & :where(h5):not(:where([class~="not-prose"] *)) {
-    @apply text-title-md;
-  }
-
-  & :where(h6):not(:where([class~="not-prose"] *)) {
-    @apply text-body-md font-semibold;
-  }
 }
 
 @layer utilities {
   .prose {
     /* Full-width media, with a centered reading measure for text blocks. */
     & > :where(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote):not(.not-prose):not(:has(img, picture, video)) {
-      @apply max-w-3xl mx-auto;
+      @apply max-w-2xl mx-auto;
     }
 
     /* Links remain distinguishable from surrounding text without color. */
@@ -318,8 +169,7 @@
       box-shadow: theme(boxShadow.sm);
     }
 
-    /* Spacing: no top margin on first element, no bottom margin on last element.
-       These are already prose defaults, but stated explicitly for clarity. */
+    /* Trim after heading modifiers change the plugin's font-size-based ordering. */
     & > :first-child {
       margin-top: 0;
     }
@@ -335,7 +185,7 @@
    ─────────────────────────────────────────────────────────────────────────── */
 
 .field {
-  @apply flex min-w-0 flex-col gap-2 text-label-lg;
+  @apply flex min-w-0 flex-col gap-2 text-sm font-medium;
 }
 
 .field-input {
@@ -349,7 +199,7 @@
 }
 
 .field-error {
-  @apply text-body-md font-normal text-danger;
+  @apply text-base font-normal text-danger;
   display: none;
 }
 

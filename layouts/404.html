@@ -3,16 +3,16 @@
 <div class="container">
   <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-8 md:p-12 max-w-2xl mx-auto text-center">
 
-    <h1 class="text-headline-lg-mobile lg:text-headline-lg text-balance mt-0 mb-4">
+    <h1 class="text-balance mt-0 mb-4">
       404 — {{ i18n "page-not-found" | default "Page not found" }}
     </h1>
 
-    <p class="text-body-lg text-pretty text-gray-700 mb-8">
+    <p class="text-lg text-pretty text-gray-700 mb-8">
       {{ i18n "not-found-description" | default "This page could not be found. Go to the homepage to find your way." }}
     </p>
 
     <a href="{{ site.Home.RelPermalink }}"
-       class="inline-flex items-center gap-2 text-label-lg text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+       class="inline-flex items-center gap-2 text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
       {{ partial "components/icon.html" (dict "name" "arrow-left" "class" "size-5 shrink-0") }}
       {{ i18n "tilbake" | default "Back to homepage" }}
     </a>

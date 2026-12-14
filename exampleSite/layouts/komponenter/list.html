@@ -2,10 +2,11 @@
 {{ $demo := .Params.demo }}
 
 {{/* Component library: only components used in at least two projects in our
-     solutions are shown. Every demo follows the same pattern so the
+     solutions are shown. Component demos follow the same pattern so the
      component is easy to spot: the partial name in mono, a title and
      short explanation, then the component itself in a framed "stage"
-     inside the container. Sections alternate background colour.
+     inside the container. The colour examples show complete surface pairs;
+     section colours are examples, not a required sequence.
 
      The hero with image panel is the page's only h1, so it is the page
      hero itself rather than a framed demo; it is named in the intro
@@ -22,10 +23,19 @@
 
 <div class="container">
   <div class="max-w-3xl mx-auto">
-    <p class="font-mono text-label-sm text-primary mb-2">components/hero.html</p>
+    <p class="font-mono text-sm text-primary mb-2">components/hero.html</p>
     {{ partial "components/prose-content.html" . }}
   </div>
 </div>
+
+{{ $colorsContent := partial "sections/component-colors.html" $demo }}
+{{ partial "components/section.html" (dict
+  "id" "demo-colors"
+  "ariaLabelledby" "demo-colors-title"
+  "spacing" "md"
+  "background" "dominant"
+  "content" $colorsContent
+) }}
 
 <section aria-labelledby="demo-heroes" class="bg-surface text-on-surface">
   <div class="container">
@@ -56,9 +66,9 @@
 <section aria-labelledby="demo-cards">
   <div class="container">
     <div class="max-w-3xl">
-      <p class="font-mono text-label-sm text-primary mb-2">components/card.html</p>
-      <h2 id="demo-cards" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.cards_title }}</h2>
-      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.cards_description }}</p>
+      <p class="font-mono text-sm text-primary mb-2">components/card.html</p>
+      <h2 id="demo-cards" class="mt-0 mb-3 text-3xl text-balance">{{ $demo.cards_title }}</h2>
+      <p class="text-lg text-pretty mt-0 mb-0">{{ $demo.cards_description }}</p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
       {{ range slice
@@ -70,7 +80,7 @@
         (dict "label" $demo.card_text_link "description" $demo.card_link_description "url" "#demo-icons")
       }}
         <div class="rounded-lg bg-surface text-on-surface p-6 md:p-8">
-          <h3 class="text-title-lg text-on-surface mt-0 mb-2">{{ .label }}</h3>
+          <h3 class="text-xl text-on-surface mt-0 mb-2">{{ .label }}</h3>
           <p class="mt-0 mb-6">{{ .description }}</p>
           {{ partial "components/card.html" (dict
             "page" $ "src" .src "alt" "" "icon" .icon "url" .url "headingLevel" 4
@@ -84,7 +94,7 @@
         (dict "label" $demo.card_custom_link "description" $demo.card_link_description "url" "#demo-icons")
       }}
         <div class="rounded-lg bg-surface text-on-surface p-6 md:p-8">
-          <h3 class="text-title-lg text-on-surface mt-0 mb-2">{{ .label }}</h3>
+          <h3 class="text-xl text-on-surface mt-0 mb-2">{{ .label }}</h3>
           <p class="mt-0 mb-6">{{ .description }}</p>
           {{ with partial "components/card.html" (dict
             "content" true "title" $demo.card_example_title "url" .url "linkLabel" $demo.card_custom_action
@@ -97,7 +107,7 @@
             <div class="p-6">
               <div class="flex items-center gap-3 mb-3">
                 {{ partial "components/icon.html" (dict "name" .icon "class" "size-8 shrink-0 text-primary") }}
-                <h4 class="text-title-lg text-gray-900 mt-0 mb-0">{{ .title }}</h4>
+                <h4 class="text-xl text-gray-900 mt-0 mb-0">{{ .title }}</h4>
               </div>
               <p class="text-base mt-0 mb-3">{{ .exampleDescription }}</p>
               <ul class="list-disc pl-5 mb-0">
@@ -115,16 +125,16 @@
 <section aria-labelledby="demo-icons">
   <div class="container">
     <div class="max-w-3xl">
-      <p class="font-mono text-label-sm text-primary mb-2">components/icon.html</p>
-      <h2 id="demo-icons" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.icons_title }}</h2>
-      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.icons_description }}</p>
+      <p class="font-mono text-sm text-primary mb-2">components/icon.html</p>
+      <h2 id="demo-icons" class="mt-0 mb-3 text-3xl text-balance">{{ $demo.icons_title }}</h2>
+      <p class="text-lg text-pretty mt-0 mb-0">{{ $demo.icons_description }}</p>
     </div>
     <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
       <ul role="list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 list-none p-0 m-0 max-w-4xl mx-auto">
         {{ range slice "computer-desktop" "code-bracket-square" "server-stack" "cog-6-tooth" "document-text" "squares-2x2" "photo" "device-phone-mobile" "paper-airplane" "check-badge" }}
           <li class="flex flex-col items-center gap-2 text-center">
             {{ partial "components/icon.html" (dict "name" . "class" "size-10 shrink-0 text-primary") }}
-            <span class="font-mono text-label-sm wrap-anywhere">{{ . }}</span>
+            <span class="font-mono text-sm wrap-anywhere">{{ . }}</span>
           </li>
         {{ end }}
       </ul>
@@ -135,9 +145,9 @@
 <section aria-labelledby="demo-form" class="bg-surface text-on-surface">
   <div class="container">
     <div class="max-w-3xl">
-      <p class="font-mono text-label-sm text-primary mb-2">styles.css · .field / .field-input / .field-error</p>
-      <h2 id="demo-form" class="mt-0 mb-3 text-headline-lg-mobile lg:text-headline-lg text-balance">{{ $demo.form_title }}</h2>
-      <p class="text-body-lg text-pretty mt-0 mb-0">{{ $demo.form_description }}</p>
+      <p class="font-mono text-sm text-primary mb-2">styles.css · .field / .field-input / .field-error</p>
+      <h2 id="demo-form" class="mt-0 mb-3 text-3xl text-balance">{{ $demo.form_title }}</h2>
+      <p class="text-lg text-pretty mt-0 mb-0">{{ $demo.form_description }}</p>
     </div>
     <div class="mt-8 overflow-hidden rounded-lg border border-on-dominant/20 bg-white shadow-sm p-6 md:p-10">
       <form class="grid gap-6 max-w-2xl mx-auto" onsubmit="return false">

@@ -1,0 +1,19 @@
+<h2 id="demo-colors-title">{{ .colors_title }}</h2>
+<p>{{ .colors_description }}</p>
+<div class="grid gap-6 md:grid-cols-2 mt-8">
+  {{ range slice
+    (dict "title" .colors_surface "description" .colors_surface_description
+      "surface" "bg-surface text-on-surface" "border" "border-on-surface" "focus" "focus-visible:outline-on-surface")
+    (dict "title" .colors_secondary "description" .colors_secondary_description
+      "surface" "bg-secondary text-on-secondary" "border" "border-on-secondary" "focus" "focus-visible:outline-on-secondary")
+  }}
+    <div class="rounded-lg p-6 md:p-8 {{ .surface }}">
+      <h3 class="text-xl mt-0 mb-3">{{ .title }}</h3>
+      <p class="mt-0 mb-4">{{ .description }}</p>
+      <p class="mt-0 mb-6">
+        <a href="#demo-icons" class="underline underline-offset-2 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2">{{ $.card_custom_action }}</a>
+      </p>
+      <a href="#demo-cards" class="inline-flex items-center min-h-11 rounded-md border bg-accent px-5 py-3 text-sm font-semibold text-on-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 {{ .border }} {{ .focus }}">{{ $.colors_action }}</a>
+    </div>
+  {{ end }}
+</div>

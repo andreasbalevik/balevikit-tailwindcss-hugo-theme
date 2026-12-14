@@ -19,7 +19,7 @@
         <img src="{{ $logo1x.RelPermalink }}" srcset="{{ $logo1x.RelPermalink }} 1x, {{ $logo2x.RelPermalink }} 2x" width="{{ $logo1x.Width }}" height="{{ $logo1x.Height }}" alt="" class="h-9! w-auto max-w-full shrink-0 object-contain lg:h-10!">
       {{ end }}
       {{ if or (not $logo) site.Params.logo_title }}
-        <span class="min-w-[min(100%,6rem)] flex-1 text-title-md wrap-anywhere lg:text-title-lg">{{ site.Title }}</span>
+        <span class="min-w-[min(100%,6rem)] flex-1 text-lg wrap-anywhere lg:text-xl">{{ site.Title }}</span>
       {{ end }}
     </a>
 
@@ -32,7 +32,7 @@
             {{ $active := or ($page.IsMenuCurrent "main" .) (eq $page.RelPermalink .URL) }}
             {{ $ancestor := $page.HasMenuCurrent "main" . }}
             <li>
-              <a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 lg:max-xl:px-2 text-label-lg font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current {{ if or $active $ancestor }}text-primary{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
+              <a href="{{ .URL }}" class="flex min-h-11 items-center rounded-md px-3 py-2 lg:max-xl:px-2 text-sm font-medium wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current {{ if or $active $ancestor }}text-primary{{ end }}" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a>
               {{ with .Children }}
               <ul class="pl-4">
                 {{ range . }}
@@ -50,7 +50,7 @@
             {{ $kind := . }}
             {{ with index $header . }}
               {{ if and .label .url }}
-              <a href="{{ partial "layout/link.html" .url }}" class="inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-md border px-4 py-2 text-label-lg wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant {{ if eq $kind "primary" }}border-accent bg-accent font-semibold text-on-accent{{ else }}border-primary font-medium text-primary hover:bg-primary/20{{ end }}">{{ with .icon }}{{ with index $icons . }}{{ partial "components/icon.html" (dict "name" . "class" "h-4 w-4 shrink-0") }}{{ else }}{{ warnf "params.header.%s.icon %q is not supported" $kind . }}{{ end }}{{ end }}{{ .label }}</a>
+              <a href="{{ partial "layout/link.html" .url }}" class="inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-dominant {{ if eq $kind "primary" }}border-accent bg-accent font-semibold text-on-accent{{ else }}border-primary font-medium text-primary hover:bg-primary/20{{ end }}">{{ with .icon }}{{ with index $icons . }}{{ partial "components/icon.html" (dict "name" . "class" "h-4 w-4 shrink-0") }}{{ else }}{{ warnf "params.header.%s.icon %q is not supported" $kind . }}{{ end }}{{ end }}{{ .label }}</a>
               {{ end }}
             {{ end }}
           {{ end }}

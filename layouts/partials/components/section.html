@@ -1,0 +1,51 @@
+{{- $spacing := .spacing | default "md" -}}
+{{- if not (in (slice "sm" "md" "lg") $spacing) -}}
+  {{- errorf "components/section.html: spacing must be sm, md or lg; got %v" $spacing -}}
+{{- end -}}
+
+{{- $background := .background | default "none" -}}
+{{- if not (in (slice "none" "dominant" "surface" "secondary" "accent") $background) -}}
+  {{- errorf "components/section.html: background must be none, dominant, surface, secondary or accent; got %v" $background -}}
+{{- end -}}
+
+{{- if and .ariaLabel .ariaLabelledby -}}
+  {{- errorf "components/section.html: set ariaLabel or ariaLabelledby, not both" -}}
+{{- end -}}
+{{- if not .content -}}
+  {{- errorf "components/section.html: content is required; pass the output of a content partial" -}}
+{{- end -}}
+
+{{- $dataAttributes := .dataAttributes | default dict -}}
+{{- range $name, $value := $dataAttributes -}}
+  {{- if not (findRE `^[a-z][a-z0-9-]*$` $name) -}}
+    {{- errorf "components/section.html: invalid data attribute name %q" $name -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $spacingClasses := dict
+  "sm" "!py-8 lg:!py-12 2xl:!py-16"
+  "md" "!py-12 lg:!py-16 2xl:!py-20"
+  "lg" "!py-16 lg:!py-24 2xl:!py-28"
+-}}
+{{- $backgroundClasses := dict
+  "none" ""
+  "dominant" "bg-dominant text-on-dominant"
+  "surface" "bg-surface text-on-surface"
+  "secondary" "bg-secondary text-on-secondary"
+  "accent" "bg-accent text-on-accent"
+-}}
+{{- $sectionClass := strings.TrimSpace (printf "%s %s" (index $backgroundClasses $background) (.class | default "")) -}}
+{{- $containerClass := .containerClass | default "container" -}}
+
+<section
+  {{- with .id }} id="{{ . }}"{{ end -}}
+  {{- with .ariaLabel }} aria-label="{{ . }}"{{ end -}}
+  {{- with .ariaLabelledby }} aria-labelledby="{{ . }}"{{ end -}}
+  {{- with $sectionClass }} class="{{ . }}"{{ end -}}
+  {{- with .style }} style="{{ . | safeCSS }}"{{ end -}}
+  {{- range $name, $value := $dataAttributes }} data-{{ $name }}="{{ $value }}"{{ end -}}
+>
+  <div class="{{ $containerClass }} {{ index $spacingClasses $spacing }}">
+    {{ .content }}
+  </div>
+</section>

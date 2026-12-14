@@ -26,11 +26,11 @@ Bruk `DESIGN.md` for visuell retning, [writing-content.md](../writing-content.md
 
 ## Styling
 
-- `[params.design]`: bare `dominant`, `secondary`, `accent`, `font_body`, `font_heading`. Fonter er `sans`/`serif`; alle valg er valgfrie.
-- 60–30–10 er komposisjon, ikke kvote. Ingen ekstraroller eller separate designsystemer.
+- `[params.design]`: bare `dominant`, `surface`, `secondary`, `accent`, `font_body`, `font_heading`. Fonter er `sans`/`serif`; alle valg er valgfrie.
+- Bruk komplette bakgrunn-/forgrunn-par fra README. Rolige flater og enkelte fremhevede seksjoner velges etter innholdet, uten faste fargeprosenter eller seksjonsrekkefølge. Aksentknappen må ha lesbar tekst, synlig kant og fokus mot flaten den står på. Ingen ekstraroller eller separate designsystemer.
 - Eksplisitte konfigegenskaper vinner over custom.css; utelatte egenskaper arver. Fontvalg alene endrer ikke paletten.
 - Følg [temaets hovedprinsipp og regler for styling](../AGENTS.md#hovedprinsipp).
-- Use the theme's single responsive Major Second scale: 18–19.2px at a 16px root, ratio 1.125, Inter, heading weight 600, body weight 400 and body line-height 1.6. HTML headings and prose have defaults; introductions and paragraphs use at most `text-lg`, body text `text-base`. Standard Tailwind sizes and existing named roles share this scale. Keep site-specific overrides in `assets/css/custom.css`; preserve semantic hierarchy and accessible contrast.
+- Bruk Tailwinds normale teksttokens og standardklasser, Inter og felles relativ root på 112,5 % (18 px ved nettleserstandard 16 px). H1/H2/H3 er `text-4xl`/`text-3xl`/`text-2xl`, vekt 600; brødtekst er `text-base`, vekt 400 og linjehøyde 1.5 uansett headingnivå. Ingress er eksplisitt `text-lg font-normal`, ikke automatisk første avsnitt. Kort beholder kompakt visuell rolle uavhengig av semantisk headingnivå; footerens vekt 500 er et bevisst unntak. Markdown bruker felles prose-standard, ikke generell `prose-lg`. Ikke omdefiner teksttokens, gjeninnfør gamle tekstaliaser eller lag egne prosjektskalaer. Root skalerer også rem-layout; behold containerkontrakt og brytpunkter.
 - Render `.Content` med `components/prose-content.html`; hold h1 og UI utenfor prose.
 - Nye flater må ha eksplisitt lesbar tekst. Mål lenker, ikoner og fokus mot faktisk bakgrunn; konfigvalidering dekker ikke bildeoverlegg og lokale komponenter.
 
