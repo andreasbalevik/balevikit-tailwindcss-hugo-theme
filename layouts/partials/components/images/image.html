@@ -8,22 +8,28 @@
       "preset" "hero"
     ) }}
 
-    Usage with custom sizes:
+    Usage with custom crops (desktop/tablet/mobile dimensions):
     {{ partial "components/images/image.html" (dict
       "src" .src
       "alt" .alt
-      "sizes" (dict
-        "desktop" (dict "width" 1250 "height" 625)
-        "tablet" (dict "width" 768 "height" 512)
-        "mobile" (dict "width" 640 "height" 480)
+      "crops" (dict
+        "desktop" (dict "width" 1600 "height" 700)
+        "tablet" (dict "width" 1200 "height" 800)
+        "mobile" (dict "width" 800 "height" 600)
       )
     ) }}
 
-    Available presets:
-    - "hero"      : Full width banner/hero (16:9 desktop @1920x1080, 3:2 tablet, 8:5 mobile @640x400)
-    - "square"    : Square crop (1:1 all breakpoints)
-    - "card"      : Cards in grid (~1.39:1 desktop, 3:2 mobile @480x320)
-    - "thumbnail" : Small thumbnails (3:2 constant)
+    Presets are lists of tiers, one per Tailwind breakpoint. Each tier carries
+    its own minimum width, crop ratio, width ladder and sizes attribute:
+
+      tier   min    hero                          card
+      base     0    8:5     640, 1280      100vw    720:520   480, 960         100vw
+      md     768    3:2     1024, 1536     100vw    720:520   480, 720, 1080   50vw
+      lg    1024    16:9    1280, 1920, 2560 100vw  720:520   480, 720, 1080, 1440   33vw
+
+    "square" (1:1, 400/600/1200, 600px) and "thumbnail" (3:2, 320/480/720,
+    720px) have a single base tier. Adding sm (640), xl (1280) or 2xl (1536)
+    later means adding a tier dict; the rendering code stays the same.
 
     Parameters:
     - "src"          : image path, looked up in assets and then in the page's
@@ -31,8 +37,13 @@
     - "alt"          : always emitted. Empty is only for genuinely decorative or
                        redundant images, never a substitute for a description
     - "page"         : optional page context for page-bundle resources
-    - "preset"       : one of the presets above
-    - "sizes"        : custom desktop/tablet/mobile dimensions, overrides preset
+    - "preset"       : one of "hero", "card", "square", "thumbnail"
+    - "crops"        : custom desktop/tablet/mobile dimensions, overrides the
+                       preset. They become three tiers (min 1024/768/0) with
+                       their own ratio each, the three widths form the ladder
+                       and sizes becomes 100vw
+    - "sizes"        : a sizes string that overrides the preset in every tier,
+                       e.g. "100vw" for a card that spans the full width
     - "imgClass"     : override CSS classes on the <img> element
                        Default: "w-full h-auto object-cover"
     - "anchor"       : crop anchor for Fill, e.g. "Top". Default: centered
@@ -40,59 +51,98 @@
     - "fetchpriority": "high" | "auto" | "low". Default: high for hero, else auto
 
     Variant policy:
-    - Every preset gets a middle tier from 640px up, so a card is never served a
-      photo narrower than the single-column grid.
-    - Every preset gets 2x variants. components/images/utils/fill-size.html caps
-      each derivative at the source size, so a small CMS upload is never
-      upscaled into a larger, equally soft file.
+    - One <source> pair (WebP, then JPEG) per tier above base, widest tier
+      first, with "media" from the tier's min width. The base tier has no media
+      and also supplies the <img> fallback and its srcset.
+    - A different ratio per tier only shifts the visible crop where the image
+      fills a fixed box with object-cover (hero), so there is no layout shift.
+      Presets whose box height comes from the <img> attributes (card) keep one
+      ratio across all tiers and vary only sizes.
+    - The <img> width/height come from the base tier's largest step, which is
+      what a phone actually gets; the browser reserves the box from it.
+    - Widths are served with w descriptors plus sizes, so the browser picks a
+      step from layout width and pixel density. The w descriptor is the actual
+      width after capping, not the requested one.
+    - One quality per step, chosen by the width after capping in fill-size.html
+      and not by position in the ladder: under 640 px gets 75, under 1280 px
+      gets 80, the rest gets 85. "thumbnail" stays at 82 for every step. Steps
+      that collapse to the same dimension then share one quality, so Hugo
+      caches one file.
+    - components/images/utils/fill-size.html caps each derivative at the source
+      size, so a small CMS upload is never upscaled into a larger, equally soft
+      file.
 */}}
 
 {{ $presets := dict
   "hero" (dict
-    "desktop" (dict "width" 1920 "height" 1080)
-    "tablet" (dict "width" 768 "height" 512)
-    "mobile" (dict "width" 640 "height" 400)
-  )
-  "square" (dict
-    "desktop" (dict "width" 600 "height" 600)
-    "tablet" (dict "width" 600 "height" 600)
-    "mobile" (dict "width" 400 "height" 400)
+    "tiers" (slice
+      (dict "min" 0 "ratio" (div 8.0 5.0) "widths" (slice 640 1280) "sizes" "100vw")
+      (dict "min" 768 "ratio" (div 3.0 2.0) "widths" (slice 1024 1536) "sizes" "100vw")
+      (dict "min" 1024 "ratio" (div 16.0 9.0) "widths" (slice 1280 1920 2560) "sizes" "100vw")
+    )
   )
   "card" (dict
-    "desktop" (dict "width" 720 "height" 520)
-    "tablet" (dict "width" 720 "height" 520)
-    "mobile" (dict "width" 480 "height" 320)
+    "tiers" (slice
+      (dict "min" 0 "ratio" (div 720.0 520.0) "widths" (slice 480 960) "sizes" "100vw")
+      (dict "min" 768 "ratio" (div 720.0 520.0) "widths" (slice 480 720 1080) "sizes" "50vw")
+      (dict "min" 1024 "ratio" (div 720.0 520.0) "widths" (slice 480 720 1080 1440) "sizes" "33vw")
+    )
+  )
+  "square" (dict
+    "tiers" (slice
+      (dict "min" 0 "ratio" 1.0 "widths" (slice 400 600 1200) "sizes" "600px")
+    )
   )
   "thumbnail" (dict
-    "desktop" (dict "width" 720 "height" 480)
-    "tablet" (dict "width" 720 "height" 480)
-    "mobile" (dict "width" 560 "height" 373)
+    "tiers" (slice
+      (dict "min" 0 "ratio" (div 3.0 2.0) "widths" (slice 320 480 720) "sizes" "720px")
+    )
   )
 }}
 
-{{/* Use preset or custom sizes */}}
-{{ $sizes := .sizes }}
-{{ if and (not $sizes) .preset }}
-  {{ $sizes = index $presets .preset }}
+{{/* Preset, or the card preset when nothing usable is passed */}}
+{{ $preset := .preset | default "card" }}
+{{ $spec := index $presets $preset | default (index $presets "card") }}
+{{ $tiers := $spec.tiers }}
+
+{{/* A sizes string overrides the preset in every tier */}}
+{{ $sizesOverride := "" }}
+{{ with .sizes }}
+  {{ if reflect.IsMap . }}
+    {{ errorf "components/images/image.html: \"sizes\" is a string now; pass custom dimensions as \"crops\"" }}
+  {{ else }}
+    {{ $sizesOverride = . }}
+  {{ end }}
 {{ end }}
 
-{{/* Fallback to "card" preset if nothing specified */}}
-{{ if not $sizes }}
-  {{ $sizes = index $presets "card" }}
+{{/* Custom dimensions override the preset: three tiers, one ratio each */}}
+{{ with .crops }}
+  {{ $crops := . }}
+  {{ if or (not $crops.desktop) (not $crops.tablet) (not $crops.mobile) }}
+    {{ errorf "components/images/image.html: \"crops\" needs desktop, tablet and mobile" }}
+  {{ end }}
+  {{ $customWidths := sort (slice $crops.desktop.width $crops.tablet.width $crops.mobile.width) }}
+  {{ $tiers = slice
+    (dict "min" 0 "ratio" (div (float $crops.mobile.width) (float $crops.mobile.height)) "widths" $customWidths "sizes" "100vw")
+    (dict "min" 768 "ratio" (div (float $crops.tablet.width) (float $crops.tablet.height)) "widths" $customWidths "sizes" "100vw")
+    (dict "min" 1024 "ratio" (div (float $crops.desktop.width) (float $crops.desktop.height)) "widths" $customWidths "sizes" "100vw")
+  }}
 {{ end }}
 
 {{/* Loading hints: preset-based defaults, overridable per call */}}
 {{ $loading := .loading | default (cond (eq .preset "hero") "eager" "lazy") }}
 {{ $fetchpriority := .fetchpriority | default (cond (eq .preset "hero") "high" "auto") }}
 {{ $alt := .alt | default "" }}
+{{ $imgClass := .imgClass | default "w-full h-auto object-cover" }}
 
 {{/* Optional crop anchor, e.g. "Top". Empty keeps the previous spec string. */}}
 {{ $anchor := "" }}
 {{ if .anchor }}{{ $anchor = printf " %s" .anchor }}{{ end }}
 
-{{/* Process image */}}
-{{ $contrast := site.Params.contrast | default 5 }}
-{{ $filter := images.Contrast $contrast }}
+{{/* Process image. contrast = 0 turns the filter off; isset keeps an explicit
+     0 instead of falling back to the default. */}}
+{{ $contrast := 5 }}
+{{ if isset site.Params "contrast" }}{{ $contrast = site.Params.contrast }}{{ end }}
 {{ $image := resources.GetMatch .src }}
 {{ with .page }}
   {{ with .Resources.GetMatch $.src }}{{ $image = . }}{{ end }}
@@ -101,89 +151,58 @@
   {{ warnf "Image not found: %q" .src }}
   {{ return }}
 {{ end }}
-{{ $image = $image | images.Filter $filter }}
+{{ if $contrast }}{{ $image = $image | images.Filter (images.Contrast $contrast) }}{{ end }}
 
-{{/* Generate responsive images in WebP and JPEG */}}
-{{ $desktopQuality := 85 }}
-{{ $tabletQuality := 80 }}
-{{ $mobileQuality := 75 }}
-{{ if eq .preset "thumbnail" }}
-  {{ $desktopQuality = 88 }}
-  {{ $tabletQuality = 85 }}
-  {{ $mobileQuality = 82 }}
+{{/* Build one width ladder in WebP and JPEG per tier, smallest step first */}}
+{{ $isThumbnail := eq .preset "thumbnail" }}
+{{ $built := slice }}
+{{ range $tier := $tiers }}
+  {{ $ratio := $tier.ratio }}
+  {{ $widths := $tier.widths }}
+  {{ $tierSizes := $sizesOverride | default $tier.sizes }}
+  {{ $webpSet := slice }}
+  {{ $jpegSet := slice }}
+  {{ $leadJpeg := false }}
+  {{ range $width := $widths }}
+    {{ $height := int (math.Round (div (float $width) $ratio)) }}
+    {{ $crop := partial "components/images/utils/fill-size.html" (dict "image" $image "width" $width "height" $height) }}
+    {{/* Quality keys on the capped width, so steps that collapse to the same
+         dimension in fill-size.html also share one quality and one file. */}}
+    {{ $quality := 80 }}
+    {{ if lt $crop.width 640 }}{{ $quality = 75 }}{{ else if ge $crop.width 1280 }}{{ $quality = 85 }}{{ end }}
+    {{ if $isThumbnail }}{{ $quality = 82 }}{{ end }}
+    {{ $webp := $image.Fill (printf "%dx%d%s q%d webp" $crop.width $crop.height $anchor $quality) }}
+    {{ $jpeg := $image.Fill (printf "%dx%d%s q%d jpeg" $crop.width $crop.height $anchor $quality) }}
+    {{ $webpSet = $webpSet | append (printf "%s %dw" $webp.RelPermalink $webp.Width) }}
+    {{ $jpegSet = $jpegSet | append (printf "%s %dw" $jpeg.RelPermalink $jpeg.Width) }}
+    {{ $leadJpeg = $jpeg }}
+  {{ end }}
+  {{ $built = $built | append (dict
+    "min" $tier.min
+    "sizes" $tierSizes
+    "webp" (delimit $webpSet ", ")
+    "jpeg" (delimit $jpegSet ", ")
+    "lead" $leadJpeg
+  ) }}
 {{ end }}
-{{ $desktop := partial "components/images/utils/fill-size.html" (dict "image" $image "width" $sizes.desktop.width "height" $sizes.desktop.height) }}
-{{ $tablet := partial "components/images/utils/fill-size.html" (dict "image" $image "width" $sizes.tablet.width "height" $sizes.tablet.height) }}
-{{ $mobile := partial "components/images/utils/fill-size.html" (dict "image" $image "width" $sizes.mobile.width "height" $sizes.mobile.height) }}
-{{ $desktop2x := partial "components/images/utils/fill-size.html" (dict "image" $image "width" (mul $sizes.desktop.width 2) "height" (mul $sizes.desktop.height 2)) }}
-{{ $tablet2x := partial "components/images/utils/fill-size.html" (dict "image" $image "width" (mul $sizes.tablet.width 2) "height" (mul $sizes.tablet.height 2)) }}
-{{ $mobile2x := partial "components/images/utils/fill-size.html" (dict "image" $image "width" (mul $sizes.mobile.width 2) "height" (mul $sizes.mobile.height 2)) }}
-{{ $desktopWebp := $image.Fill (printf "%dx%d%s q%d webp" $desktop.width $desktop.height $anchor $desktopQuality) }}
-{{ $desktopJpeg := $image.Fill (printf "%dx%d%s q%d jpeg" $desktop.width $desktop.height $anchor $desktopQuality) }}
-{{ $tabletWebp := $image.Fill (printf "%dx%d%s q%d webp" $tablet.width $tablet.height $anchor $tabletQuality) }}
-{{ $tabletJpeg := $image.Fill (printf "%dx%d%s q%d jpeg" $tablet.width $tablet.height $anchor $tabletQuality) }}
-{{ $mobileWebp := $image.Fill (printf "%dx%d%s q%d webp" $mobile.width $mobile.height $anchor $mobileQuality) }}
-{{ $mobileJpeg := $image.Fill (printf "%dx%d%s q%d jpeg" $mobile.width $mobile.height $anchor $mobileQuality) }}
-
-{{ $desktopWebp2x := $image.Fill (printf "%dx%d%s q75 webp" $desktop2x.width $desktop2x.height $anchor) }}
-{{ $desktopJpeg2x := $image.Fill (printf "%dx%d%s q75 jpeg" $desktop2x.width $desktop2x.height $anchor) }}
-{{ $tabletWebp2x := $image.Fill (printf "%dx%d%s q70 webp" $tablet2x.width $tablet2x.height $anchor) }}
-{{ $tabletJpeg2x := $image.Fill (printf "%dx%d%s q70 jpeg" $tablet2x.width $tablet2x.height $anchor) }}
-{{ $mobileWebp2x := $image.Fill (printf "%dx%d%s q65 webp" $mobile2x.width $mobile2x.height $anchor) }}
-{{ $mobileJpeg2x := $image.Fill (printf "%dx%d%s q65 jpeg" $mobile2x.width $mobile2x.height $anchor) }}
-
-{{ $desktopWebpSrcset := printf "%s 1x, %s 2x" $desktopWebp.RelPermalink $desktopWebp2x.RelPermalink }}
-{{ $desktopJpegSrcset := printf "%s 1x, %s 2x" $desktopJpeg.RelPermalink $desktopJpeg2x.RelPermalink }}
-{{ $tabletWebpSrcset := printf "%s 1x, %s 2x" $tabletWebp.RelPermalink $tabletWebp2x.RelPermalink }}
-{{ $tabletJpegSrcset := printf "%s 1x, %s 2x" $tabletJpeg.RelPermalink $tabletJpeg2x.RelPermalink }}
-{{ $mobileWebpSrcset := printf "%s 1x, %s 2x" $mobileWebp.RelPermalink $mobileWebp2x.RelPermalink }}
-{{ $mobileJpegSrcset := printf "%s 1x, %s 2x" $mobileJpeg.RelPermalink $mobileJpeg2x.RelPermalink }}
-
-{{/* Determine if we need breakpoints (desktop/tablet/mobile are different) */}}
-{{ $needsBreakpoints := or (eq .preset "hero") (ne $sizes.desktop.width $sizes.mobile.width) (ne $sizes.desktop.height $sizes.mobile.height) (ne $sizes.tablet.width $sizes.mobile.width) (ne $sizes.tablet.height $sizes.mobile.height) }}
+{{ $built = sort $built "min" }}
+{{ $base := index $built 0 }}
 
 <picture>
-  {{ if $needsBreakpoints }}
-    <!-- Desktop: lg breakpoint (1024px+) -->
-    <source media="(min-width: 1024px)"
-            srcset="{{ $desktopWebpSrcset }}"
-            type="image/webp"
-            width="{{ $desktopWebp.Width }}"
-            height="{{ $desktopWebp.Height }}">
-    <source media="(min-width: 1024px)"
-            srcset="{{ $desktopJpegSrcset }}"
-            type="image/jpeg"
-            width="{{ $desktopJpeg.Width }}"
-            height="{{ $desktopJpeg.Height }}">
-
-    <!-- Tablet: md breakpoint (640px+) -->
-    <source media="(min-width: 640px)"
-            srcset="{{ $tabletWebpSrcset }}"
-            type="image/webp"
-            width="{{ $tabletWebp.Width }}"
-            height="{{ $tabletWebp.Height }}">
-    <source media="(min-width: 640px)"
-            srcset="{{ $tabletJpegSrcset }}"
-            type="image/jpeg"
-            width="{{ $tabletJpeg.Width }}"
-            height="{{ $tabletJpeg.Height }}">
-  {{ end }}
-
-  <!-- Mobile WebP -->
-  <source srcset="{{ $mobileWebpSrcset }}"
-          type="image/webp"
-          width="{{ $mobileWebp.Width }}"
-          height="{{ $mobileWebp.Height }}">
-
-  <!-- Mobile JPEG fallback -->
-  {{ $imgClass := .imgClass | default "w-full h-auto object-cover" }}
+  {{- range collections.Reverse (after 1 $built) }}
+  <source media="(min-width:{{ .min }}px)" type="image/webp" srcset="{{ .webp }}" sizes="{{ .sizes }}">
+  <source media="(min-width:{{ .min }}px)" type="image/jpeg" srcset="{{ .jpeg }}" sizes="{{ .sizes }}">
+  {{- end }}
+  <source type="image/webp" srcset="{{ $base.webp }}" sizes="{{ $base.sizes }}">
+  <source type="image/jpeg" srcset="{{ $base.jpeg }}" sizes="{{ $base.sizes }}">
   <img class="{{ $imgClass }}"
        loading="{{ $loading }}"
        decoding="async"
        fetchpriority="{{ $fetchpriority }}"
        alt="{{ $alt }}"
-       src="{{ $mobileJpeg.RelPermalink }}"
-       srcset="{{ $mobileJpegSrcset }}"
-       width="{{ $mobileJpeg.Width }}"
-       height="{{ $mobileJpeg.Height }}">
+       src="{{ $base.lead.RelPermalink }}"
+       srcset="{{ $base.jpeg }}"
+       sizes="{{ $base.sizes }}"
+       width="{{ $base.lead.Width }}"
+       height="{{ $base.lead.Height }}">
 </picture>

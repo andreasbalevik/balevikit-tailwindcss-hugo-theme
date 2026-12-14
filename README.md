@@ -209,7 +209,7 @@ Use `components/card.html` for a heading and short description, optionally with 
 ) }}
 ```
 
-`title` is required. Omit `src` for a text-only card, or use `icon` with a Heroicon name instead of `src`. Set `alt` to describe an informative image, or to an empty string when it is decorative. Pass `page` for page-bundle images. Images use the `card` preset and lazy loading; a missing image produces a Hugo warning. The heading defaults to `h2`; choose `headingLevel` from 2–6 to fit the page hierarchy.
+`title` is required. Omit `src` for a text-only card, or use `icon` with a Heroicon name instead of `src`. Set `alt` to describe an informative image, or to an empty string when it is decorative. Pass `page` for page-bundle images. Images use the `card` preset and lazy loading; a missing image produces a Hugo warning. Pass `sizes` (e.g. `"100vw"` or `"50vw"`) when the card sits outside the one-third grid column the `card` preset assumes for `sizes`. The heading defaults to `h2`; choose `headingLevel` from 2–6 to fit the page hierarchy.
 
 Omit `url` for a non-interactive card. URLs accept relative paths and `http`, `https`, `tel` and `mailto` schemes. With `url`, the heading is a link and the entire card is its click target; do not put other interactive controls inside it. Optional `linkLabel` adds a visible action cue, and `date` accepts a Hugo date.
 

@@ -26,9 +26,11 @@
   {{ if and .src .icon }}
     {{ errorf "components/card.html: use either src or icon, not both" }}
   {{ end }}
+  {{/* "sizes" is optional: pass it when the card is wider or narrower than the
+       one-third column the card preset assumes (e.g. "100vw", "50vw"). */}}
   {{ with .src }}
     <div class="overflow-hidden rounded-t-lg">
-      {{ partial "components/images/image.html" (dict "page" $.page "src" . "alt" $.alt "preset" "card" "imgClass" "w-full h-auto object-cover") }}
+      {{ partial "components/images/image.html" (dict "page" $.page "src" . "alt" $.alt "preset" "card" "sizes" $.sizes "imgClass" "w-full h-auto object-cover") }}
     </div>
   {{ end }}
   <div class="p-6">

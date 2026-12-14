@@ -74,6 +74,7 @@
           <p class="mt-0 mb-6">{{ .description }}</p>
           {{ partial "components/card.html" (dict
             "page" $ "src" .src "alt" "" "icon" .icon "url" .url "headingLevel" 4
+            "sizes" "(min-width:768px) 50vw, 100vw"
             "title" $demo.card_example_title "description" $demo.card_example_description
           ) }}
         </div>
@@ -91,7 +92,7 @@
             "itemOne" $demo.card_custom_item_one "itemTwo" $demo.card_custom_item_two
           ) }}
             <div class="overflow-hidden rounded-t-lg">
-              {{ partial "components/images/image.html" (dict "page" .page "src" .src "alt" "" "preset" "card" "imgClass" "w-full h-auto object-cover") }}
+              {{ partial "components/images/image.html" (dict "page" .page "src" .src "alt" "" "preset" "card" "sizes" "(min-width:768px) 50vw, 100vw" "imgClass" "w-full h-auto object-cover") }}
             </div>
             <div class="p-6">
               <div class="flex items-center gap-3 mb-3">
