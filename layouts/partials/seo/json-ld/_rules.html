@@ -30,6 +30,17 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
+{{- with .Params.faq_grupper -}}
+  {{- range . -}}
+    {{- with .sporsmal -}}
+      {{- range . -}}
+        {{- if and .question .answer -}}
+          {{- $faqItems = $faqItems | append . -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 
 {{- $hasVideo := false -}}
 {{- with .Page.Params.video -}}

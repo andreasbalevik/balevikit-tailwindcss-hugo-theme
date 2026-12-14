@@ -11,6 +11,15 @@
     {{ if and .question .answer }}{{ $faqItems = $faqItems | append . }}{{ end }}
   {{ end }}
 {{ end }}
+{{ with .Params.faq_grupper }}
+  {{ range . }}
+    {{ with .sporsmal }}
+      {{ range . }}
+        {{ if and .question .answer }}{{ $faqItems = $faqItems | append . }}{{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
 {{ with $faqItems }}
   {{ $questions := slice }}
   {{ range . }}
