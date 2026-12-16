@@ -25,6 +25,7 @@
   {{- end -}}
 {{- end -}}
 {{- if eq .Kind "404" -}}
+  {{- $title = printf "%s | %s" (i18n "page-not-found") site.Title -}}
   {{- $description = i18n "not-found-description" -}}
 {{- end -}}
 {{- $author := site.Params.author | default site.Title -}}
@@ -223,7 +224,7 @@
 <meta name="theme-color" content="{{ site.Params.theme_color | default "#0369a1" }}">
 
 <!-- FAVICONS -->
-{{- with site.Params.logo -}}
+{{- with (site.Params.favicon | default site.Params.logo) -}}
   {{- with resources.Get . -}}
     {{- $fav16 := resources.Copy "favicon/favicon-16x16.png" (.Fit "16x16") -}}
     {{- $fav32 := resources.Copy "favicon/favicon-32x32.png" (.Fit "32x32") -}}
