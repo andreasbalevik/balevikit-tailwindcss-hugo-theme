@@ -27,7 +27,10 @@
       md     768    3:2     1024, 1536     100vw    720:520   480, 720, 1080   50vw
       lg    1024    16:9    1280, 1920, 2560 100vw  720:520   480, 720, 1080, 1440   33vw
 
-    "square" (1:1, 400/600/1200, 600px) and "thumbnail" (3:2, 320/480/720,
+    "column" mirrors card's ladder at a 3:2 ratio with sizes 100vw / 50vw /
+    42vw for images sitting in a content column (5/12 wide at lg). Override
+    "sizes" for other spans (58vw for 7/12, a px cap for narrow centered
+    columns). "square" (1:1, 400/600/1200, 600px) and "thumbnail" (3:2, 320/480/720,
     720px) have a single base tier. Adding sm (640), xl (1280) or 2xl (1536)
     later means adding a tier dict; the rendering code stays the same.
 
@@ -37,7 +40,7 @@
     - "alt"          : always emitted. Empty is only for genuinely decorative or
                        redundant images, never a substitute for a description
     - "page"         : optional page context for page-bundle resources
-    - "preset"       : one of "hero", "card", "square", "thumbnail"
+    - "preset"       : one of "hero", "card", "column", "square", "thumbnail"
     - "crops"        : custom desktop/tablet/mobile dimensions, overrides the
                        preset. They become three tiers (min 1024/768/0) with
                        their own ratio each, the three widths form the ladder
@@ -86,6 +89,13 @@
       (dict "min" 0 "ratio" (div 720.0 520.0) "widths" (slice 480 960) "sizes" "100vw")
       (dict "min" 768 "ratio" (div 720.0 520.0) "widths" (slice 480 720 1080) "sizes" "50vw")
       (dict "min" 1024 "ratio" (div 720.0 520.0) "widths" (slice 480 720 1080 1440) "sizes" "33vw")
+    )
+  )
+  "column" (dict
+    "tiers" (slice
+      (dict "min" 0 "ratio" (div 3.0 2.0) "widths" (slice 480 960) "sizes" "100vw")
+      (dict "min" 768 "ratio" (div 3.0 2.0) "widths" (slice 480 720 1080) "sizes" "50vw")
+      (dict "min" 1024 "ratio" (div 3.0 2.0) "widths" (slice 480 720 1080 1440) "sizes" "42vw")
     )
   )
   "square" (dict
