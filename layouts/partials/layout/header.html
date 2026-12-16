@@ -16,7 +16,7 @@
       {{ with $logo }}
         {{ $logo1x := .Resize "x64 webp" }}
         {{ $logo2x := .Resize "x128 webp" }}
-        <img src="{{ $logo1x.RelPermalink }}" srcset="{{ $logo1x.RelPermalink }} 1x, {{ $logo2x.RelPermalink }} 2x" width="{{ $logo1x.Width }}" height="{{ $logo1x.Height }}" alt="" class="h-9! w-auto max-w-full shrink-0 object-contain lg:h-10!">
+        <img src="{{ $logo1x.RelPermalink }}" srcset="{{ $logo1x.RelPermalink }} 1x, {{ $logo2x.RelPermalink }} 2x" width="{{ $logo1x.Width }}" height="{{ $logo1x.Height }}" alt="{{ site.Title }}" class="h-9! w-auto max-w-full shrink-0 object-contain lg:h-10!">
       {{ end }}
       {{ if or (not $logo) site.Params.logo_title }}
         <span class="min-w-[min(100%,6rem)] flex-1 text-lg wrap-anywhere lg:text-xl">{{ site.Title }}</span>

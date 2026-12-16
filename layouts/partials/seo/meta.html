@@ -18,7 +18,8 @@
     {{/* Only the derived summary is capped. An explicit description is never
          truncated behind the author's back. */}}
     {{- $description = .Summary | plainify | replaceRE `\s+` " " | strings.TrimSpace | truncate 160 -}}
-  {{- else -}}
+  {{- end -}}
+  {{- if not $description -}}
     {{- with site.Params.description -}}
       {{- $description = . | plainify | replaceRE `\s+` " " | strings.TrimSpace -}}
     {{- end -}}
@@ -92,6 +93,29 @@
 {{- end -}}
 
 {{- if not $socialImage -}}
+  {{- /* Reuse the page's own image (bilete, or hero.bilete on the front
+    page) before falling back to site-level defaults. */ -}}
+  {{- $pageBilete := .Page.Params.bilete | default ((.Page.Params.hero | default dict).bilete | default dict) -}}
+  {{- with $pageBilete.src -}}
+    {{- $img := resources.GetMatch . -}}
+    {{- if $img -}}
+      {{- $socialImageAlt = $pageBilete.alt | default "" -}}
+      {{- if reflect.IsImageResourceProcessable $img -}}
+        {{- $img = $img.Fill "1200x630 q85 webp" -}}
+      {{- end -}}
+      {{- $socialImage = $img.Permalink -}}
+      {{- $socialImageType = printf "%s" $img.MediaType -}}
+      {{- if reflect.IsImageResourceWithMeta $img -}}
+        {{- $socialImageWidth = $img.Width -}}
+        {{- $socialImageHeight = $img.Height -}}
+      {{- end -}}
+    {{- else -}}
+      {{- warnf "SEO: %s cannot find page image %q, using site fallback" $.RelPermalink . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $socialImage -}}
   {{- with site.Params.ogimage -}}
     {{- $socialImageAlt = site.Params.ogImageAlt | default "" -}}
     {{- $img := resources.GetMatch . -}}
@@ -158,11 +182,15 @@
 {{- end }}
 
 <!-- SEO METADATA -->
+{{- if not (partial "seo/is-noindex.html" $robots) }}
 <meta name="description" content="{{ $description }}">
+{{- end }}
 <meta name="author" content="{{ $author }}">
 <meta name="publisher" content="{{ $publisher }}">
 <meta property="og:title" content="{{ $title }}">
+{{- if not (partial "seo/is-noindex.html" $robots) }}
 <meta property="og:description" content="{{ $description }}">
+{{- end }}
 {{ $rules := partial "seo/json-ld/_rules.html" . }}
 {{ if or $rules.article $rules.blogPosting }}
 <meta property="og:type" content="article">
@@ -200,7 +228,9 @@
 <meta name="twitter:card" content="{{ site.Params.twitter_card | default "summary_large_image" }}">
 {{ with site.Params.twitter_handle }}<meta name="twitter:site" content="{{ . }}">{{ end }}
 <meta name="twitter:title" content="{{ $title }}">
+{{- if not (partial "seo/is-noindex.html" $robots) }}
 <meta name="twitter:description" content="{{ $description }}">
+{{- end }}
 {{ if $socialImage }}
 <meta name="twitter:image" content="{{ $socialImage }}">
 {{ if $socialImageAlt }}<meta name="twitter:image:alt" content="{{ $socialImageAlt }}">{{ end }}
