@@ -246,14 +246,19 @@ Sjekkliste før ein ny innhaldstype vert sett opp – svar på desse fyrst:
 **4. Generer sider frå adapterar når noko allereie finst.** Detaljesider per teneste, temasider per tagg, FAQ-side av alle spørsmålsgrupper og kontaktsida kan alle genererast av content adapters frå den eine kjelda. Bladfilene som ber dataa får `render: never` (+ `list: never` der dei heller ikkje skal i lister), så dei aldri vert publiserte dobbelt. Ein redaktør endrar éin stad; resten fylgjer automatisk, eventuelt med alias frå gamal adresse. Ramma i ein adapter er enkel – les kjeldefilene ein gong, filtrer skjulte oppføringar, og legg til genererte sider med parametra frå kjelda:
 
 ```gotmpl
-{{ $kjelder := site.GetPage "/utleige" }}
-{{ range $kjelder.RegularPages }}
-  {{ if and (ne .Params.skjul true) .Title }}
-    {{ $.AddPage (dict
-      "path" .File.ContentBaseName
-      "layout" "rental-group"
-      "params" (dict "intro" .Params.intro "alternativ" .Params.alternativ)
-    ) }}
+{{ range $fil := os.ReadDir "content/utleige" }}
+  {{ if and (hasSuffix $fil.Name ".md") (ne $fil.Name "_index.md") }}
+    {{ $fm := unmarshal (index (split (os.ReadFile (printf "content/utleige/%s" $fil.Name)) "---") 1) }}
+    {{ if and (ne $fm.skjul true) $fm.title }}
+      {{ $.AddPage (dict
+        "path" ($fil.Name | replaceRE "\\.md$" "")
+        "kind" "page"
+        "type" "utleige"
+        "layout" "rental-group"
+        "title" $fm.title
+        "params" (dict "intro" $fm.intro "alternativ" $fm.alternativ)
+      ) }}
+    {{ end }}
   {{ end }}
 {{ end }}
 ```
