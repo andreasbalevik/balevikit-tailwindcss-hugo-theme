@@ -28,6 +28,7 @@ Theme legges til som git-submodul i `themes/balevikit-tailwindcss-hugo-theme`.
 - `config.toml`/`hugo.toml` med `theme = 'balevikit-tailwindcss-hugo-theme'`, `[build]` (buildStats + cachebusters) og stats-mount fra `hugo_stats.json` til `assets/notwatching/hugo_stats.json`, samt lokal assets-mount (se README)
 - `package.json` med `install`-skript som kjører `npm install` i theme-mappen, og `tailwindcss` + `@tailwindcss/cli` som devDependencies (Hugo kjører Tailwind-klienten fra prosjektets `node_modules`)
 - `content/_index.md`
+- Valfritt: Decap CMS-oppsett mot Netlify (Identity + Git Gateway), sjå `docs/decap-cms.md`
 
 ### Innhold
 

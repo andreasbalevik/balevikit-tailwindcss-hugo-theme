@@ -1,0 +1,116 @@
+# Decap CMS-oppsett (Netlify)
+
+Decap CMS lar redaktørar endre innhald i nettlesaren. Backend `git-gateway` skriv commitane rett til GitHub-repoet, og Netlify byggjer nettsida på nytt etter kvart lagring. Oppsettet under er testa i produksjon på to nettstader (desember 2026).
+
+Føresetnader:
+
+- Hugo-nettside med temaet, liggande i eit GitHub-repo.
+- Netlify-området byggjer frå same repo.
+
+## 1. Admin-sida: `static/admin/index.html`
+
+Lag fila med nøyaktig denne rekkjefølgja på scripta:
+
+```html
+<!doctype html>
+<html lang="nn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Innhaldsredigering</title>
+    <!-- Netlify Identity-widgeten må lastast før Decap, elles skjer ingenting ved innlogging. -->
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+    <!-- Decap CMS -->
+    <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
+  </head>
+  <body>
+    <noscript>Du må aktivere JavaScript i nettlesaren for å redigere innhaldet.</noscript>
+  </body>
+</html>
+```
+
+Reglar:
+
+- Identity-widgeten **må** lastast før Decap-scriptet. Utan skjer ingenting når brukaren klikkar på Login.
+- Pinna Decap-versjonen eksakt. Unngå flytande område som `^3.0.0`.
+- `noindex, nofollow` så admin-sida ikkje vert indeksert.
+
+## 2. Backend: `static/admin/config.yml`
+
+```yaml
+backend:
+  name: git-gateway
+  branch: main # må samsvare med standardgreina i repoet (main eller master)
+publish_mode: simple
+locale: nn_no # tilpass grensesnittspråket
+site_url: https://example.com
+display_url: https://example.com
+media_folder: assets/images
+public_folder: images
+```
+
+Merk:
+
+- `branch` må samsvare med standardgreina i repoet. `main` mot `master` er den vanlegaste feilen.
+- `media_folder` er staden i repoet der opplastingar hamnar, `public_folder` er URL-prefixen dei vert refererte med. Med Hugo sin biletepipeline: set `media_folder` til `assets/images` og `public_folder` til `images`, så prosesserer Hugo filene ved bygg (WebP, srcset). Automatisk komprimering i Decap (`media_processing`) er valfri og unødvendig med Hugo-pipeline; ho kan òg bryte temaet sin bilete-partial om ho gjev eksterne URL-ar.
+- `commit_messages` er valfrit, men gjer Git-historikken lesbar:
+
+```yaml
+backend:
+  commit_messages:
+    create: 'CMS: opprett {{collection}} “{{slug}}”'
+    update: 'CMS: oppdater {{collection}} “{{slug}}”'
+    delete: 'CMS: slett {{collection}} “{{slug}}”'
+    uploadMedia: 'CMS: last opp “{{path}}”'
+    deleteMedia: 'CMS: slett bilde “{{path}}”'
+```
+
+## 3. Aktiver i Netlify (gjeld berre éin gong)
+
+1. **Site configuration → Identity** og slå på **Enable Identity**.
+2. Same stad, under tenestene: **Git Gateway → Enable**.
+3. **Identity → Invite users**: inviter e-postadressene til redaktørane.
+4. Redaktøren opnar invitasjons-eposten, stadfestar og lagar passord (`autoconfirm` er av som standard), og går deretter til `/admin/`.
+
+Test på `netlify.app`-domenet inntil eige domene peikar til Netlify. På eit domene som framleis peikar til ein annan host, høyrer `/admin/` til den gamle sida.
+
+## 4. Samlingar som driv Hugo automatisk
+
+- Bruk fil-samlingar (`file:`) for enkelt-sider (framside, kontakt, personvern) og folder-samlingar (`folder:`) for seriar (tenester, utleige).
+- Avgrens folder-samlingar med `filter` på eit felt, til dømes `kategori`, slik at `_index.md` i same mappa ikkje kan øydeleggast ved eit uhell frå itemsamlinga.
+- Skal mappa berre vere data og ikkje eigne sider, seier `_index.md` i mappa:
+
+```toml
+[cascade]
+  [cascade.build]
+    render = 'never'
+    list = 'always'
+```
+
+Då dukkar nye filer opp i templatenes range-løkker (prisliste, val i bestillingsskjema) utan å bli publiserte sider eller kome i sitemap.
+
+- Slugs for norske titlar:
+
+```yaml
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_symbol: '-'
+```
+
+## 5. Verifisering
+
+- Opna `https://<netlify-domenet>/admin/` og kontroller at Login opnar Identity-widgeten.
+- Logga inn, gjer ei lita testendring og lagra. Det skal dukke opp ein commit på GitHub, Netlify byggjer om, og endringa er live i løpet av om lag eit minutt.
+- Merk: innlogging via Git Gateway fungerer berre på den deploya sida, ikkje mot lokal `hugo server`.
+
+## 6. Feilsøking
+
+| Symptom                                     | Sannsynleg årsak                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------ |
+| Ingenting skjer ved klikk på Login          | Identity-widget manglar i `index.html`, eller er lasta etter Decap            |
+| Backend-feil om grein/branch                | `branch` i config samsvarer ikkje med standardgreina i repoet                 |
+| Login loop rett etter invitasjon            | Invitasjonen er ikkje godteken/stadfesta enno                                 |
+| 404 på `/.netlify/git/config` ved manuell curl | Normalt utan token; seier ingenting om gatewayen er på eller av             |
+| Bilete frå mediebiblioteket får feil URL    | `media_folder`/`public_folder` samsvarer ikkje med kvar Hugo-prosjektet held assets |
