@@ -79,7 +79,64 @@ backend:
 
 Test på `netlify.app`-domenet inntil eige domene peikar til Netlify. På eit domene som framleis peikar til ein annan host, høyrer `/admin/` til den gamle sida.
 
-## 4. Samlingar som driv Hugo automatisk
+## 4. Eiga innloggingsside (tilrådd)
+
+Temaet har ein ferdig innloggingsside (`layouts/_default/login.html`) med nettsidelogoen og sitenamnet frå prosjektet. Ho erstattar widget-knappen: besøkande på `/admin/` vert sende til `/login/`, loggar inn der, og kjem tilbake til `/admin/` med sesjonen i nettlesaren. Decap brukar same sesjonen vidare, så admin-sida treng ingen endringar.
+
+Sett opp i prosjektet:
+
+1. Lag `content/login/_index.md`:
+
+```yaml
+---
+layout: login
+robots: noindex, follow
+sitemap:
+  disable: true
+---
+```
+
+2. Legg desse redirect-reglane **fyrst** i `netlify.toml` (rekkjefølgja tel):
+
+```toml
+[[redirects]]
+  from = "/login"
+  to = "/login/"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/login/*"
+  to = "/login/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/:splat"
+  status = 200
+  force = true
+  conditions = {Role = ["admin"]}
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/login/"
+  status = 401
+  force = true
+```
+
+3. I Netlify Identity: opprett rolla `admin` (eller namnet du brukar ovanfor) og tildel ho til kvar redaktørbrukar. Utan rolla slepp ikkje brukarane forbi redirecten til `/admin/`.
+
+Slik verkar det:
+
+- Uinnlogga treff på `/admin/*` vert skrivne om til `/login/` (401). Etter innlogging set `@netlify/identity` ein `nf_jwt`-cookie; brukarar med rolla får 200-gjennomgang til `/admin/`, og Decap finn same sesjonen i `localStorage`.
+- Logo, faviconar og CSS vert publiserte under `/login/` av `login-assets`-partialen frå logo- og favicon-params i prosjektet. Ingen eigne login-filer trengst i prosjektet.
+- `@netlify/identity` vert lasta frå CDN via importmap i layouten (versjon 2.0.1), så prosjektet treng ingen npm-avhengnad for innloggingssida.
+- Heile nettsida bak innlogging (medlemssider): bruk `/*` i staden for `/admin/*` i dei to siste reglane.
+- `site.Params.credit` (tabell med `label` og `url`) gjev valfri kredittlenke nedst på innloggingssida.
+- Logikken (invitasjon, gjenoppretting, feilmeldingar, ventetilstand) er testa med `npm test` i temaet.
+
+## 5. Samlingar som driv Hugo automatisk
 
 - Bruk fil-samlingar (`file:`) for enkelt-sider (framside, kontakt, personvern) og folder-samlingar (`folder:`) for seriar (tenester, utleige).
 - Avgrens folder-samlingar med `filter` på eit felt, til dømes `kategori`, slik at `_index.md` i same mappa ikkje kan øydeleggast ved eit uhell frå itemsamlinga.
@@ -103,13 +160,13 @@ slug:
   sanitize_symbol: '-'
 ```
 
-## 5. Verifisering
+## 6. Verifisering
 
 - Opna `https://<netlify-domenet>/admin/` og kontroller at Login opnar Identity-widgeten.
 - Logga inn, gjer ei lita testendring og lagra. Det skal dukke opp ein commit på GitHub, Netlify byggjer om, og endringa er live i løpet av om lag eit minutt.
 - Merk: innlogging via Git Gateway fungerer berre på den deploya sida, ikkje mot lokal `hugo server`.
 
-## 6. Feilsøking
+## 7. Feilsøking
 
 | Symptom                                     | Sannsynleg årsak                                                               |
 | ------------------------------------------- | ------------------------------------------------------------------------------ |

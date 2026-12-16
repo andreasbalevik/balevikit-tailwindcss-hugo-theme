@@ -1,0 +1,25 @@
+{{/*
+  Publishes the assets the login layout references under /login/ (accessible before
+  authentication): the site logo as webp, login favicons from the favicon/logo param,
+  and the compiled site CSS.
+*/}}
+{{- with site.Params.logo }}
+  {{- with resources.Get . }}
+    {{- $publishedLogo := (.Resize "x160 webp" | resources.Copy "login/logo.webp").RelPermalink }}
+  {{- end }}
+{{- end }}
+{{- with (site.Params.favicon | default site.Params.logo) }}
+  {{- with resources.Get . }}
+    {{- $favicon := . }}
+    {{- range slice 16 32 }}
+      {{- $publishedIcon := ($favicon.Fit (printf "%dx%d" . .) | resources.Copy (printf "login/favicon-%dx%d.png" . .)).RelPermalink }}
+    {{- end }}
+    {{- $publishedAppleIcon := ($favicon.Fit "180x180" | resources.Copy "login/apple-touch-icon.png").RelPermalink }}
+  {{- end }}
+{{- end }}
+{{- with resources.Get "css/styles.css" }}
+  {{- $opts := dict "inlineImports" true "optimize" (not hugo.IsDevelopment) }}
+  {{- with . | css.TailwindCSS $opts }}
+    {{- $publishedCSS := (resources.FromString "login/css/styles.css" .Content).RelPermalink }}
+  {{- end }}
+{{- end }}
