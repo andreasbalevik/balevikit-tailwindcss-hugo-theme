@@ -17,8 +17,9 @@ Temaet har ein ferdig standardversjon i `static/admin/index.html` (widget i head
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>Innhaldsredigering</title>
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+    <title>Administrasjon</title>
+    <link rel="cms-config-url" type="text/yaml" href="/admin/config.yml" />
     <!-- Netlify Identity-widgeten må lastast før Decap, elles skjer ingenting ved innlogging. -->
     <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   </head>
@@ -35,7 +36,7 @@ Reglar:
 - Identity-widgeten **må** lastast før Decap-scriptet. Utan skjer ingenting når brukaren klikkar på Login.
 - Decap-scriptet skal stå nedst i `<body>`, ikkje i `<head>`. I head feilar oppstarten med `document.body is null`.
 - Pinna Decap-versjonen eksakt. Unngå flytande område som `^3.0.0`.
-- `noindex, nofollow` så admin-sida ikkje vert indeksert.
+- `noindex, nofollow, noarchive, nosnippet, noimageindex` så admin-sida ikkje vert indeksert eller arkivert.
 
 ## 2. Backend: `static/admin/config.yml`
 
@@ -47,6 +48,7 @@ publish_mode: simple
 locale: nn_no # tilpass grensesnittspråket
 site_url: https://example.com
 display_url: https://example.com
+logo_url: /images/logo.png
 media_folder: assets/images
 public_folder: images
 ```
