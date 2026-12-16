@@ -175,4 +175,5 @@ slug:
 | Backend-feil om grein/branch                | `branch` i config samsvarer ikkje med standardgreina i repoet                 |
 | Login loop rett etter invitasjon            | Invitasjonen er ikkje godteken/stadfesta enno                                 |
 | 404 på `/.netlify/git/config` ved manuell curl | Normalt utan token; seier ingenting om gatewayen er på eller av             |
+| Invitasjonslenke gjer ingenting etter klikk | Lenka landar på ei side utan Identity-widget eller på feil domene. Temaet lastar widgeten automatisk på vanlege sider når URL-en har token i hash (`#invite_token=…`). Site URL i Identity-innstillingane må peike på domenet lenka skal lande på (til dømes `netlify.app`-domenet inntil eige domene peikar til Netlify); send invitasjonen på nytt etter endring |
 | Bilete frå mediebiblioteket får feil URL    | `media_folder`/`public_folder` samsvarer ikkje med kvar Hugo-prosjektet held assets |

@@ -11,6 +11,16 @@
   {{ partial "design/css.html" . }}
   {{ partial "utils/js.html" . }}
 
+  {{/* Netlify Identity invite/recovery links land on the site root with a token in the URL
+       hash. Load the widget only then, so normal visits stay light and no third-party script
+       runs before consent. The widget opens the set-password modal itself when it finds a token. */}}
+  <script>
+    if (/#(invite_token|recovery_token|confirmation_token|access_token)=/.test(location.hash)) {
+      var identityWidget = document.createElement('script');
+      identityWidget.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
+      document.head.appendChild(identityWidget);
+    }
+  </script>
   {{ partial "custom-script-head.html" . }}
 </head>
 
