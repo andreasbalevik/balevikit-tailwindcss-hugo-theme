@@ -1,6 +1,6 @@
 # Balevik IT theme
 
-Bruk `DESIGN.md` for visuell retning, [writing-content.md](../writing-content.md) for skrivestil og innholdsprinsipper, `AGENTS.md` for arbeidsdeling og `README.md` for oppsett og komponentbruk.
+Bruk `DESIGN.md` for visuell retning, [writing-content.md](../writing-content.md) for skrivestil og innholdsprinsipper, `AGENTS.md` for arbeidsdeling, `README.md` for oppsett og komponentbruk, og [docs/decap-cms.md](../docs/decap-cms.md) for Decap CMS-oppsett og innhaldsstruktur (særleg §9).
 
 ## Skrivestil og innhold
 
