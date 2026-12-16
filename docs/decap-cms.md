@@ -26,7 +26,7 @@ Temaet har ein ferdig standardversjon i `static/admin/index.html` (widget i head
   <body>
     <noscript>Du må aktivere JavaScript i nettlesaren for å redigere innhaldet.</noscript>
     <!-- Decap CMS nedst i body. I head feilar bootstrap fordi document.body enno ikkje finst. -->
-    <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
+    <script src="https://unpkg.com/decap-cms@^3/dist/decap-cms.js"></script>
   </body>
 </html>
 ```
@@ -35,7 +35,7 @@ Reglar:
 
 - Identity-widgeten **må** lastast før Decap-scriptet. Utan skjer ingenting når brukaren klikkar på Login.
 - Decap-scriptet skal stå nedst i `<body>`, ikkje i `<head>`. I head feilar oppstarten med `document.body is null`.
-- Pinna Decap-versjonen eksakt. Unngå flytande område som `^3.0.0`.
+- Bruk `decap-cms@^3` (flytande 3.x) eller ein pinna eksakt 3.x-versjon. Unngå `@latest`.
 - `noindex, nofollow, noarchive, nosnippet, noimageindex` så admin-sida ikkje vert indeksert eller arkivert.
 
 ## 2. Backend: `static/admin/config.yml`
