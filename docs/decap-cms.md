@@ -9,7 +9,7 @@ Føresetnader:
 
 ## 1. Admin-sida: `static/admin/index.html`
 
-Lag fila med nøyaktig denne rekkjefølgja på scripta:
+Temaet har ein ferdig standardversjon i `static/admin/index.html` (widget i head, Decap nedst i body). Eit prosjekt kan overstyre fila med eigen `static/admin/index.html` for eiga tittel, språk eller branding — Hugo prioriterer prosjektfila framfor temafila. Skal du ha eigen fil, bruk nøyaktig denne rekkjefølgja på scripta:
 
 ```html
 <!doctype html>
@@ -54,6 +54,7 @@ public_folder: images
 Merk:
 
 - `branch` må samsvare med standardgreina i repoet. `main` mot `master` er den vanlegaste feilen.
+- Set `logo_url: /images/logo.png` så logoen til nettsida vert vist på innloggingsskjermen. Temaet publiserer logo-ressursen på denne staden via SEO-metaen (og-biletet), så URL-en finst så lenge `logo` er sett i prosjektet.
 - `media_folder` er staden i repoet der opplastingar hamnar, `public_folder` er URL-prefixen dei vert refererte med. Med Hugo sin biletepipeline: set `media_folder` til `assets/images` og `public_folder` til `images`, så prosesserer Hugo filene ved bygg (WebP, srcset). Automatisk komprimering i Decap (`media_processing`) er valfri og unødvendig med Hugo-pipeline; ho kan òg bryte temaet sin bilete-partial om ho gjev eksterne URL-ar.
 - `commit_messages` er valfrit, men gjer Git-historikken lesbar:
 
