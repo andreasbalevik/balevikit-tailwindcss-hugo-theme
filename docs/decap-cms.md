@@ -21,11 +21,11 @@ Lag fila med nøyaktig denne rekkjefølgja på scripta:
     <title>Innhaldsredigering</title>
     <!-- Netlify Identity-widgeten må lastast før Decap, elles skjer ingenting ved innlogging. -->
     <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
-    <!-- Decap CMS -->
-    <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
   </head>
   <body>
     <noscript>Du må aktivere JavaScript i nettlesaren for å redigere innhaldet.</noscript>
+    <!-- Decap CMS nedst i body. I head feilar bootstrap fordi document.body enno ikkje finst. -->
+    <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
   </body>
 </html>
 ```
@@ -33,6 +33,7 @@ Lag fila med nøyaktig denne rekkjefølgja på scripta:
 Reglar:
 
 - Identity-widgeten **må** lastast før Decap-scriptet. Utan skjer ingenting når brukaren klikkar på Login.
+- Decap-scriptet skal stå nedst i `<body>`, ikkje i `<head>`. I head feilar oppstarten med `document.body is null`.
 - Pinna Decap-versjonen eksakt. Unngå flytande område som `^3.0.0`.
 - `noindex, nofollow` så admin-sida ikkje vert indeksert.
 
@@ -110,6 +111,7 @@ slug:
 | Symptom                                     | Sannsynleg årsak                                                               |
 | ------------------------------------------- | ------------------------------------------------------------------------------ |
 | Ingenting skjer ved klikk på Login          | Identity-widget manglar i `index.html`, eller er lasta etter Decap            |
+| `can't access property "appendChild", document.body is null` | Decap-scriptet står i `<head>`; flytt det nedst i `<body>` |
 | Backend-feil om grein/branch                | `branch` i config samsvarer ikkje med standardgreina i repoet                 |
 | Login loop rett etter invitasjon            | Invitasjonen er ikkje godteken/stadfesta enno                                 |
 | 404 på `/.netlify/git/config` ved manuell curl | Normalt utan token; seier ingenting om gatewayen er på eller av             |
