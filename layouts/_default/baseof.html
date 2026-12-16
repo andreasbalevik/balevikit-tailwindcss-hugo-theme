@@ -11,25 +11,11 @@
   {{ partial "design/css.html" . }}
   {{ partial "utils/js.html" . }}
 
-  {{/* Netlify Identity invite/recovery links may land on the site root with a token in the URL
-       hash. Load the widget only then, so normal visits stay light and no third-party script
-       runs before consent. The widget opens the set-password modal itself when it finds a token,
-       and after login we send the user to /admin/ where Decap takes over. The preferred setup is
-       Site URL = https://<domain>/admin/ in the Identity settings, so links land there directly. */}}
-  <script>
-    if (/#(invite_token|recovery_token|confirmation_token|access_token)=/.test(location.hash)) {
-      var identityWidget = document.createElement('script');
-      identityWidget.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
-      identityWidget.onload = function () {
-        if (window.netlifyIdentity) {
-          window.netlifyIdentity.on('login', function () {
-            document.location.href = '/admin/';
-          });
-        }
-      };
-      document.head.appendChild(identityWidget);
-    }
-  </script>
+  {{/* Theme default: handle Netlify Identity invite/recovery links that land on regular
+       pages. See docs/decap-cms.md §1. Custom login pages handle tokens themselves. */}}
+  {{ if ne .Layout "login" }}
+    {{ partial "utils/identity-invite-loader.html" . }}
+  {{ end }}
   {{ partial "custom-script-head.html" . }}
 </head>
 

@@ -1,0 +1,23 @@
+{{/* Netlify Identity invite/recovery links may land on any page with a token in the URL
+     hash (#invite_token=…, #recovery_token=…, #confirmation_token=…, #access_token=…).
+     Load the widget only then, so normal visits stay light and no third-party script
+     runs before consent. The widget opens the set-password modal itself when it finds
+     a token, and after login we send the user to /admin/ where Decap takes over.
+     The preferred dashboard setting is Site URL = https://<domain>/admin/, so links
+     land there directly; this loader is the fallback for root-landing links.
+     Projects with their own invite handling (e.g. a custom login page) can disable
+     this by overriding this partial with an empty file. */}}
+<script>
+  if (/#(invite_token|recovery_token|confirmation_token|access_token)=/.test(location.hash)) {
+    var identityWidget = document.createElement('script');
+    identityWidget.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
+    identityWidget.onload = function () {
+      if (window.netlifyIdentity) {
+        window.netlifyIdentity.on('login', function () {
+          document.location.href = '/admin/';
+        });
+      }
+    };
+    document.head.appendChild(identityWidget);
+  }
+</script>

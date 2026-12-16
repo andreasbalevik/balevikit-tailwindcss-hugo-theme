@@ -37,6 +37,7 @@ Reglar:
 - Decap-scriptet skal stå nedst i `<body>`, ikkje i `<head>`. I head feilar oppstarten med `document.body is null`.
 - Bruk `decap-cms@^3` (flytande 3.x) eller ein pinna eksakt 3.x-versjon. Unngå `@latest`.
 - `noindex, nofollow, noarchive, nosnippet, noimageindex` så admin-sida ikkje vert indeksert eller arkivert.
+- Temaet leverer admin-sida og invitasjons-handtering som standard, så eit nytt prosjekt treng ingen eigne filer for å få invitasjonsflyten til å virke. Invitasjonslenker kan lande på ei vanleg side med token i hash (`#invite_token=…`); temaets `utils/identity-invite-loader.html` lastar då Identity-widgeten, opnar passordboksen og sender brukaren til `/admin/` etter innlogging. Loaderen går ikkje på login-sida (layout `login`), som handterar tokenar sjølv. Prosjekt med eiga invitasjons-handtering slår loaderen av ved å leggje ein tom `layouts/partials/utils/identity-invite-loader.html` i prosjektet.
 
 ## 2. Backend: `static/admin/config.yml`
 
@@ -75,7 +76,7 @@ backend:
 1. **Site configuration → Identity** og slå på **Enable Identity**.
 2. Same stad, under tenestene: **Git Gateway → Enable**.
 3. **Identity → Invite users**: inviter e-postadressene til redaktørane.
-4. Sett **Site URL** i Identity-innstillingane til `https://<domene>/admin/`. Då landar invitasjons- og gjenopprettingslenker rett på admin-sida, der widgeten opnar passordboksen og Decap tek over etter innlogging. Lenker som likevel landar på forsida (token i hash), vert handterte av temaet: widgeten lastast berre då, og sender brukaren til `/admin/` etter innlogging.
+4. Sjekk at **Site URL** i Identity-innstillingane har rett domene (til dømes `https://<netlify-domenet>` inntil eige domene peikar til Netlify). Stien er valfri: med `/admin/` landar lenkene rett i CMS-et, og landar dei på ei vanleg side, handterer temaet dei automatisk (sjå §1).
 5. Redaktøren opnar invitasjons-eposten, stadfestar og lagar passord (`autoconfirm` er av som standard), og går deretter til `/admin/`.
 
 Test på `netlify.app`-domenet inntil eige domene peikar til Netlify. På eit domene som framleis peikar til ein annan host, høyrer `/admin/` til den gamle sida.
@@ -176,5 +177,5 @@ slug:
 | Backend-feil om grein/branch                | `branch` i config samsvarer ikkje med standardgreina i repoet                 |
 | Login loop rett etter invitasjon            | Invitasjonen er ikkje godteken/stadfesta enno                                 |
 | 404 på `/.netlify/git/config` ved manuell curl | Normalt utan token; seier ingenting om gatewayen er på eller av             |
-| Invitasjonslenke gjer ingenting etter klikk | Lenka landar på ei side utan Identity-widget eller på feil domene. Temaet lastar widgeten automatisk på vanlege sider når URL-en har token i hash (`#invite_token=…`). Site URL i Identity-innstillingane bør peike rett på `https://<domene>/admin/` (til dømes `netlify.app`-domenet inntil eige domene peikar til Netlify), så lenka landar i CMS-et med ein gong. Landar ho på forsida, sender temaet brukaren til `/admin/` etter innlogging; send invitasjonen på nytt etter endring |
+| Invitasjonslenke gjer ingenting etter klikk | Lenka landar på ei side utan Identity-widget eller på feil domene. Temaet lastar widgeten automatisk på vanlege sider når URL-en har token i hash (`#invite_token=…`). Site URL i Identity-innstillingane må ha rett domene (til dømes `netlify.app`-domenet inntil eige domene peikar til Netlify). Stien er valfri: temaet lastar widgeten ved token i hash og sender brukaren til `/admin/` etter innlogging, men `/admin/` som Site URL-sti er enklast fordi lenka då landar rett i CMS-et; send invitasjonen på nytt etter endring |
 | Bilete frå mediebiblioteket får feil URL    | `media_folder`/`public_folder` samsvarer ikkje med kvar Hugo-prosjektet held assets |
