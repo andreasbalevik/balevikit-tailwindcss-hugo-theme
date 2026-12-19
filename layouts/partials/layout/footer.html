@@ -2,7 +2,7 @@
 <footer class="bg-secondary text-on-secondary">
   <div class="container">
     {{ with $columns }}
-    <div class="grid grid-cols-1 gap-12 mb-12 {{ if eq (len .) 2 }}lg:grid-cols-2{{ else if ge (len .) 3 }}lg:grid-cols-3{{ else }}max-w-xl{{ end }}">
+    <div class="grid grid-cols-1 gap-12 mb-12 {{ if eq (len .) 2 }}md:grid-cols-2{{ else if ge (len .) 3 }}md:grid-cols-2 lg:grid-cols-3{{ else }}max-w-xl{{ end }}">
       {{ range . }}
       <div class="min-w-0 wrap-anywhere">
         {{ with .title }}<h2 class="mt-0 mb-6 text-xl font-medium text-inherit!">{{ . }}</h2>{{ end }}

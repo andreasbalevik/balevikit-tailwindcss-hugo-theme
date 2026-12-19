@@ -68,7 +68,7 @@
   {{ $gradientClass = "absolute inset-0" }}
   {{ $gradient = .gradient | default "from-primary via-primary/95 to-primary/80" }}
 {{ end }}
-<div{{ with .id }} id="{{ . }}"{{ end }} class="relative overflow-hidden {{ if $banner }}bg-primary text-white{{ else if .tall }}md:flex md:flex-col md:justify-end md:min-h-[clamp(34rem,72svh,46rem)] {{ if $alwaysOverlay }}flex flex-col justify-end min-h-[34rem]{{ end }}{{ else }}md:flex md:flex-col md:justify-end md:min-h-[min(66.667vw,620px)] lg:min-h-[min(56.25vw,700px)] {{ if $alwaysOverlay }}flex flex-col justify-end min-h-[360px] sm:min-h-[440px]{{ end }}{{ end }}">
+<div{{ with .id }} id="{{ . }}"{{ end }} class="relative overflow-hidden only:flex-1 {{ if $banner }}bg-primary text-white{{ else if .tall }}md:flex md:flex-col md:justify-end md:min-h-[clamp(34rem,72svh,46rem)] {{ if $alwaysOverlay }}flex flex-col justify-end min-h-[34rem]{{ end }}{{ else }}md:flex md:flex-col md:justify-end md:min-h-[min(66.667vw,620px)] lg:min-h-[min(56.25vw,700px)] {{ if $alwaysOverlay }}flex flex-col justify-end min-h-[360px] sm:min-h-[440px]{{ end }}{{ end }}">
     {{ with $src }}
     <div class="{{ $imageBoxClass }}">
         {{ partial "components/images/image.html" (dict "page" $page "src" . "alt" $alt "preset" "hero" "imgClass" $imgClass "loading" $.loading "fetchpriority" $.fetchpriority) }}
